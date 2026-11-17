@@ -1,0 +1,947 @@
+from pathlib import Path
+import json
+import urllib.request
+import urllib.error
+import os
+from typing import Any
+
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+
+from live_recommendations import generate_live_recommendations
+
+
+# ============================================================
+# PROJECT PATHS
+# ============================================================
+
+ENGINE_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = ENGINE_DIR.parent
+RESEARCH_DIR = PROJECT_ROOT / "research"
+DATA_DIR = RESEARCH_DIR / "data"
+
+
+# ============================================================
+# DATA FILES
+# ============================================================
+
+LEARNERS_FILE = DATA_DIR / "learners.csv"
+COMPETENCIES_FILE = DATA_DIR / "competencies.csv"
+ASSESSMENTS_FILE = DATA_DIR / "assessments.csv"
+GAP_RESULTS_FILE = DATA_DIR / "gap_results.csv"
+COURSES_FILE = DATA_DIR / "courses.csv"
+
+
+# ============================================================
+# FASTAPI APPLICATION
+# ============================================================
+
+app = FastAPI(
+    title="StatIQ AI Next Gen Engine",
+    description=(
+        "Research-backed competency analysis and personalized "
+        "learning engine for StatIQ AI."
+    ),
+    version="1.0.0",
+)
+
+
+# ============================================================
+# CORS
+# ============================================================
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ============================================================
+# DATA HELPERS
+# ============================================================
+
+def load_csv(path: Path) -> pd.DataFrame:
+    """
+    Load a CSV file and raise a clear error if it does not exist.
+    """
+
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Required research file was not found: {path}"
+        )
+
+    return pd.read_csv(path)
+
+
+def clean_value(value: Any) -> Any:
+    """
+    Convert pandas/numpy values into JSON-safe Python values.
+    """
+
+    if pd.isna(value):
+        return None
+
+    if hasattr(value, "item"):
+        try:
+            return value.item()
+        except Exception:
+            pass
+
+    return value
+
+
+def dataframe_to_records(df: pd.DataFrame) -> list[dict[str, Any]]:
+    """
+    Convert a DataFrame to JSON-safe dictionaries.
+    """
+
+    records = df.to_dict(orient="records")
+
+    cleaned = []
+
+    for record in records:
+        cleaned_record = {
+            key: clean_value(value)
+            for key, value in record.items()
+        }
+
+        cleaned.append(cleaned_record)
+
+    return cleaned
+
+
+# ============================================================
+# DATA VALIDATION
+# ============================================================
+
+def validate_research_files() -> dict[str, Any]:
+    """
+    Check whether the research dataset required by this engine exists.
+    """
+
+    files = {
+        "learners": LEARNERS_FILE,
+        "competencies": COMPETENCIES_FILE,
+        "assessments": ASSESSMENTS_FILE,
+        "gap_results": GAP_RESULTS_FILE,
+        "courses": COURSES_FILE,
+    }
+
+    status = {}
+
+    for name, path in files.items():
+        status[name] = {
+            "exists": path.exists(),
+            "path": str(path),
+        }
+
+    return status
+
+
+# ============================================================
+# HEALTH
+# ============================================================
+
+@app.get("/")
+def root():
+    return {
+        "service": "StatIQ AI Next Gen Engine",
+        "status": "running",
+        "version": "1.0.0",
+    }
+
+
+@app.get("/health")
+def health():
+    files = validate_research_files()
+
+    all_available = all(
+        item["exists"]
+        for item in files.values()
+    )
+
+    return {
+        "status": "healthy" if all_available else "degraded",
+        "service": "statiq-nextgen-engine",
+        "research_data_available": all_available,
+        "files": files,
+    }
+
+
+# ============================================================
+# LEARNERS
+# ============================================================
+
+@app.get("/api/v1/learners")
+def get_learners():
+    """
+    Return the synthetic learners available to the research prototype.
+    """
+
+    try:
+        learners = load_csv(LEARNERS_FILE)
+
+        return {
+            "count": len(learners),
+            "learners": dataframe_to_records(learners),
+        }
+
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error),
+        )
+
+
+@app.get("/api/v1/learners/{learner_id}")
+def get_learner(learner_id: str):
+    """
+    Return a single learner profile.
+    """
+
+    try:
+        learners = load_csv(LEARNERS_FILE)
+
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error),
+        )
+
+    if "learner_id" not in learners.columns:
+        raise HTTPException(
+            status_code=500,
+            detail="learners.csv does not contain learner_id.",
+        )
+
+    learner = learners[
+        learners["learner_id"].astype(str) == str(learner_id)
+    ]
+
+    if learner.empty:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Learner '{learner_id}' was not found.",
+        )
+
+    return {
+        "learner": dataframe_to_records(learner)[0],
+    }
+
+
+# ============================================================
+# COMPETENCY PROFILE
+# ============================================================
+
+@app.get("/api/v1/competencies/{learner_id}")
+def get_competencies(learner_id: str):
+    """
+    Return the competency profile of a learner.
+
+    Current competency values are derived from the learner's
+    pre-assessment results.
+
+    Required competency values and role weights are derived
+    from the role competency mapping.
+    """
+
+    try:
+        learners = load_csv(LEARNERS_FILE)
+        competencies = load_csv(COMPETENCIES_FILE)
+        assessments = load_csv(ASSESSMENTS_FILE)
+        gaps = load_csv(GAP_RESULTS_FILE)
+
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error),
+        )
+
+    # --------------------------------------------------------
+    # Find learner
+    # --------------------------------------------------------
+
+    if "learner_id" not in learners.columns:
+        raise HTTPException(
+            status_code=500,
+            detail="learners.csv does not contain learner_id.",
+        )
+
+    learner_rows = learners[
+        learners["learner_id"].astype(str) == str(learner_id)
+    ]
+
+    if learner_rows.empty:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Learner '{learner_id}' was not found.",
+        )
+
+    learner = learner_rows.iloc[0]
+
+    role = (
+        str(learner["role"])
+        if "role" in learner.index
+        else None
+    )
+
+    # --------------------------------------------------------
+    # Determine learner assessments
+    # --------------------------------------------------------
+
+    learner_assessments = assessments[
+        assessments["learner_id"].astype(str) == str(learner_id)
+    ].copy()
+
+    if "assessment_type" in learner_assessments.columns:
+        learner_assessments = learner_assessments[
+            learner_assessments["assessment_type"]
+            .astype(str)
+            .str.lower()
+            == "pre"
+        ]
+
+    # --------------------------------------------------------
+    # Use gap results as authoritative requirement information
+    # --------------------------------------------------------
+
+    learner_gaps = gaps[
+        gaps["learner_id"].astype(str) == str(learner_id)
+    ].copy()
+
+    # --------------------------------------------------------
+    # Prepare competency names
+    # --------------------------------------------------------
+
+    competency_name_map = {}
+
+    if {
+        "competency_id",
+        "name",
+    }.issubset(competencies.columns):
+
+        competency_name_map = dict(
+            zip(
+                competencies["competency_id"].astype(str),
+                competencies["name"].astype(str),
+            )
+        )
+
+    # --------------------------------------------------------
+    # Build profile
+    # --------------------------------------------------------
+
+    profile = []
+
+    competency_ids = set()
+
+    if "competency_id" in learner_assessments.columns:
+        competency_ids.update(
+            learner_assessments["competency_id"]
+            .astype(str)
+            .tolist()
+        )
+
+    if "competency_id" in learner_gaps.columns:
+        competency_ids.update(
+            learner_gaps["competency_id"]
+            .astype(str)
+            .tolist()
+        )
+
+    for competency_id in sorted(competency_ids):
+
+        assessment_rows = learner_assessments[
+            learner_assessments["competency_id"].astype(str)
+            == competency_id
+        ]
+
+        gap_rows = learner_gaps[
+            learner_gaps["competency_id"].astype(str)
+            == competency_id
+        ]
+
+        current_score = None
+
+        if not assessment_rows.empty and "score" in assessment_rows.columns:
+            current_score = float(
+                assessment_rows.iloc[-1]["score"]
+            )
+
+        required_score = None
+        gap = None
+        priority_score = None
+        priority = None
+        role_weight = None
+        importance = None
+
+        if not gap_rows.empty:
+
+            row = gap_rows.iloc[0]
+
+            if "required_score" in gap_rows.columns:
+                required_score = clean_value(
+                    row["required_score"]
+                )
+
+            if "gap" in gap_rows.columns:
+                gap = clean_value(row["gap"])
+
+            if "priority_score" in gap_rows.columns:
+                priority_score = clean_value(
+                    row["priority_score"]
+                )
+
+            if "priority" in gap_rows.columns:
+                priority = clean_value(row["priority"])
+
+            if "role_weight" in gap_rows.columns:
+                role_weight = clean_value(
+                    row["role_weight"]
+                )
+
+            if "competency_importance" in gap_rows.columns:
+                importance = clean_value(
+                    row["competency_importance"]
+                )
+
+        if required_score is None and current_score is not None and gap is not None:
+            required_score = current_score + float(gap)
+
+        if gap is None and current_score is not None and required_score is not None:
+            gap = max(
+                0,
+                float(required_score) - float(current_score),
+            )
+
+        if priority is None and gap is not None:
+            if gap >= 80:
+                priority = "High"
+            elif gap >= 40:
+                priority = "Medium"
+            elif gap > 0:
+                priority = "Low"
+            else:
+                priority = "No Gap"
+
+        profile.append(
+            {
+                "competency_id": competency_id,
+                "competency": competency_name_map.get(
+                    competency_id,
+                    competency_id,
+                ),
+                "current_score": current_score,
+                "required_score": required_score,
+                "gap": gap,
+                "priority": priority,
+                "priority_score": priority_score,
+                "role_weight": role_weight,
+                "importance": importance,
+            }
+        )
+
+    return {
+        "learner_id": str(learner_id),
+        "role": role,
+        "competency_count": len(profile),
+        "competencies": profile,
+    }
+
+
+# ============================================================
+# SKILL GAPS
+# ============================================================
+
+@app.get("/api/v1/skill-gaps/{learner_id}")
+def get_skill_gaps(learner_id: str):
+    """
+    Return prioritized competency gaps for a learner.
+    """
+
+    try:
+        learners = load_csv(LEARNERS_FILE)
+        competencies = load_csv(COMPETENCIES_FILE)
+        gaps = load_csv(GAP_RESULTS_FILE)
+
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error),
+        )
+
+    learner_exists = (
+        learners["learner_id"]
+        .astype(str)
+        .eq(str(learner_id))
+        .any()
+    )
+
+    if not learner_exists:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Learner '{learner_id}' was not found.",
+        )
+
+    learner_gaps = gaps[
+        gaps["learner_id"].astype(str) == str(learner_id)
+    ].copy()
+
+    if learner_gaps.empty:
+        return {
+            "learner_id": str(learner_id),
+            "count": 0,
+            "gaps": [],
+        }
+
+    # --------------------------------------------------------
+    # Competency name mapping
+    # --------------------------------------------------------
+
+    competency_name_map = {}
+
+    if {
+        "competency_id",
+        "name",
+    }.issubset(competencies.columns):
+
+        competency_name_map = dict(
+            zip(
+                competencies["competency_id"].astype(str),
+                competencies["name"].astype(str),
+            )
+        )
+
+    # --------------------------------------------------------
+    # Add readable competency names
+    # --------------------------------------------------------
+
+    learner_gaps["competency"] = (
+        learner_gaps["competency_id"]
+        .astype(str)
+        .map(competency_name_map)
+        .fillna(
+            learner_gaps["competency_id"].astype(str)
+        )
+    )
+
+    # --------------------------------------------------------
+    # Sort by priority score
+    # --------------------------------------------------------
+
+    if "priority_score" in learner_gaps.columns:
+
+        learner_gaps["priority_score"] = pd.to_numeric(
+            learner_gaps["priority_score"],
+            errors="coerce",
+        )
+
+        learner_gaps = learner_gaps.sort_values(
+            "priority_score",
+            ascending=False,
+        )
+
+    # --------------------------------------------------------
+    # Return only useful fields when available
+    # --------------------------------------------------------
+
+    preferred_columns = [
+        "competency_id",
+        "competency",
+        "current_score",
+        "required_score",
+        "gap",
+        "priority_score",
+        "priority",
+        "role_weight",
+        "competency_importance",
+    ]
+
+    available_columns = [
+        column
+        for column in preferred_columns
+        if column in learner_gaps.columns
+    ]
+
+    result = learner_gaps[available_columns].copy()
+
+    return {
+        "learner_id": str(learner_id),
+        "count": len(result),
+        "gaps": dataframe_to_records(result),
+    }
+
+
+# ============================================================
+# PERSONALIZED RECOMMENDATIONS
+# ============================================================
+
+RECOMMENDATION_RESULTS_FILE = (
+    DATA_DIR / "recommendation_results.csv"
+)
+
+
+@app.get("/api/v1/recommendations/{learner_id}")
+def get_recommendations(
+    learner_id: str,
+    limit: int = 5,
+):
+    """
+    Return personalized course recommendations generated
+    by the validated StatIQ AI research recommendation model.
+    """
+
+    try:
+        learners = load_csv(LEARNERS_FILE)
+        recommendations = load_csv(
+            RECOMMENDATION_RESULTS_FILE
+        )
+
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error),
+        )
+
+    # --------------------------------------------------------
+    # Validate learner
+    # --------------------------------------------------------
+
+    learner_exists = (
+        learners["learner_id"]
+        .astype(str)
+        .eq(str(learner_id))
+        .any()
+    )
+
+    if not learner_exists:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Learner '{learner_id}' was not found.",
+        )
+
+    # --------------------------------------------------------
+    # Validate recommendation dataset
+    # --------------------------------------------------------
+
+    required_columns = {
+        "learner_id",
+        "course_id",
+        "course_title",
+        "competency",
+        "gap_score",
+        "final_score",
+    }
+
+    missing_columns = required_columns.difference(
+        recommendations.columns
+    )
+
+    if missing_columns:
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "recommendation_results.csv is missing "
+                f"columns: {sorted(missing_columns)}"
+            ),
+        )
+
+    # --------------------------------------------------------
+    # Filter learner
+    # --------------------------------------------------------
+
+    learner_recommendations = recommendations[
+        recommendations["learner_id"].astype(str)
+        == str(learner_id)
+    ].copy()
+
+    if learner_recommendations.empty:
+        return {
+            "learner_id": str(learner_id),
+            "count": 0,
+            "recommendations": [],
+        }
+
+    # --------------------------------------------------------
+    # Sort by recommendation rank when available
+    # --------------------------------------------------------
+
+    if "recommendation_rank" in learner_recommendations.columns:
+
+        learner_recommendations[
+            "recommendation_rank"
+        ] = pd.to_numeric(
+            learner_recommendations[
+                "recommendation_rank"
+            ],
+            errors="coerce",
+        )
+
+        learner_recommendations = (
+            learner_recommendations.sort_values(
+                "recommendation_rank"
+            )
+        )
+
+    elif "final_score" in learner_recommendations.columns:
+
+        learner_recommendations[
+            "final_score"
+        ] = pd.to_numeric(
+            learner_recommendations[
+                "final_score"
+            ],
+            errors="coerce",
+        )
+
+        learner_recommendations = (
+            learner_recommendations.sort_values(
+                "final_score",
+                ascending=False,
+            )
+        )
+
+    # --------------------------------------------------------
+    # Limit results
+    # --------------------------------------------------------
+
+    limit = max(1, min(limit, 20))
+
+    learner_recommendations = (
+        learner_recommendations.head(limit)
+    )
+
+    # --------------------------------------------------------
+    # Build product-friendly response
+    # --------------------------------------------------------
+
+    result = []
+
+    for index, row in learner_recommendations.iterrows():
+
+        rank = (
+            clean_value(row["recommendation_rank"])
+            if "recommendation_rank"
+            in learner_recommendations.columns
+            else len(result) + 1
+        )
+
+        result.append(
+            {
+                "rank": rank,
+                "course_id": clean_value(
+                    row["course_id"]
+                ),
+                "course_title": clean_value(
+                    row["course_title"]
+                ),
+                "competency": clean_value(
+                    row["competency"]
+                ),
+                "gap_score": clean_value(
+                    row["gap_score"]
+                ),
+                "final_score": clean_value(
+                    row["final_score"]
+                ),
+            }
+        )
+
+    return {
+        "learner_id": str(learner_id),
+        "count": len(result),
+        "recommendations": result,
+        "source": "StatIQ AI research recommendation engine",
+    }
+
+# ============================================================
+# RESEARCH DATA INFORMATION
+# ============================================================
+
+# ============================================================
+# LIVE PERSONALIZED RECOMMENDATIONS
+# ============================================================
+
+@app.post("/api/v1/live-recommendations")
+def get_live_recommendations(payload: dict[str, Any]):
+    """
+    Generate personalized recommendations from the authenticated
+    application's current competency state.
+
+    This endpoint does not modify any research CSV files.
+    It applies the same deterministic recommendation methodology
+    used by the research recommendation engine to live learner data.
+    """
+
+    try:
+        learner_id = str(
+            payload.get("learner_id", "")
+        ).strip()
+
+        competencies = payload.get(
+            "competencies",
+            [],
+        )
+
+        learning_history = payload.get(
+            "learning_history",
+            [],
+        )
+
+        if not learner_id:
+            raise HTTPException(
+                status_code=400,
+                detail="learner_id is required.",
+            )
+
+        if not isinstance(competencies, list):
+            raise HTTPException(
+                status_code=400,
+                detail="competencies must be an array.",
+            )
+
+        if not isinstance(learning_history, list):
+            raise HTTPException(
+                status_code=400,
+                detail="learning_history must be an array.",
+            )
+
+        try:
+            limit = int(
+                payload.get("limit", 5)
+            )
+        except (TypeError, ValueError):
+            limit = 5
+
+        courses = load_csv(COURSES_FILE)
+        competency_metadata = load_csv(
+            COMPETENCIES_FILE
+        )
+
+        result = generate_live_recommendations(
+            learner_id=learner_id,
+            competencies=competencies,
+            learning_history=learning_history,
+            courses_df=courses,
+            competency_metadata_df=competency_metadata,
+            limit=limit,
+        )
+
+        return result
+
+    except HTTPException:
+        raise
+
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error),
+        )
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Live recommendation generation failed: "
+                f"{error}"
+            ),
+        )
+
+
+@app.get("/api/v1/research/status")
+def research_status():
+    """
+    Return basic information about the research datasets
+    used by the Next Gen engine.
+    """
+
+    files = validate_research_files()
+
+    dataset_info = {}
+
+    for name, path in {
+        "learners": LEARNERS_FILE,
+        "competencies": COMPETENCIES_FILE,
+        "assessments": ASSESSMENTS_FILE,
+        "gap_results": GAP_RESULTS_FILE,
+        "courses": COURSES_FILE,
+    }.items():
+
+        if path.exists():
+            try:
+                dataframe = pd.read_csv(path)
+
+                dataset_info[name] = {
+                    "exists": True,
+                    "rows": len(dataframe),
+                    "columns": list(dataframe.columns),
+                }
+
+            except Exception as error:
+                dataset_info[name] = {
+                    "exists": True,
+                    "error": str(error),
+                }
+
+        else:
+            dataset_info[name] = {
+                "exists": False,
+            }
+
+    return {
+        "research_directory": str(RESEARCH_DIR),
+        "data_directory": str(DATA_DIR),
+        "datasets": dataset_info,
+    }
+
+
+@app.post("/api/v1/tutor/chat")
+async def tutor_chat(request: Request):
+    """
+    Proxy requests to the local llama-server.
+    """
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
+
+    # Format the payload for llama-server OpenAI compatible API
+    # llama-server expects {"messages": [{"role": "user", "content": "..."}]}
+    
+    # We will pass whatever messages come in directly to the local LLM
+    payload = {
+        "messages": body.get("messages", []),
+        "temperature": body.get("temperature", 0.3),
+        "max_tokens": body.get("max_tokens", 1024),
+    }
+
+    # Prepare request for llama-server
+    llm_base_url = os.environ.get("LLM_BASE_URL", "http://127.0.0.1:8082").rstrip('/')
+    
+    req = urllib.request.Request(
+        f"{llm_base_url}/v1/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"}
+    )
+
+    try:
+        with urllib.request.urlopen(req) as response:
+            result = json.loads(response.read().decode("utf-8"))
+            return result
+    except urllib.error.URLError as e:
+        # llama-server is not running or failed
+        print(f"Error connecting to llama-server at {llm_base_url}: {e}")
+        port = llm_base_url.split(":")[-1]
+        raise HTTPException(
+            status_code=503,
+            detail=f"Local AI Tutor is offline or unavailable. Please ensure llama-server is running on port {port}."
+        )

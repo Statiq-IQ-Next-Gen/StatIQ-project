@@ -1,23 +1,20 @@
 import "dotenv/config";
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/mysql2";
+import { migrate } from "drizzle-orm/mysql2/migrator";
+import mysql from "mysql2/promise";
 
 async function main() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not set");
 
-  const sql = postgres(connectionString, { max: 1 });
-  const db = drizzle(sql);
+  const connection = await mysql.createConnection({ uri: connectionString });
+  const db = drizzle({ client: connection });
 
-  console.log("Enabling pgvector extension (if not already enabled)...");
-  await sql`CREATE EXTENSION IF NOT EXISTS vector;`;
-
-  console.log("Running migrations from ./drizzle ...");
+  console.log("Running MySQL migrations from ./drizzle ...");
   await migrate(db, { migrationsFolder: "./drizzle" });
 
   console.log("Migrations complete.");
-  await sql.end();
+  await connection.end();
 }
 
 main().catch((err) => {

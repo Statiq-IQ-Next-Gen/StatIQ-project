@@ -1,0 +1,98 @@
+{
+  "name": "StatIQ AI — Competency Intelligence",
+  "short_name": "StatIQ AI",
+  "description": "AI-powered competency passport, skill-gap analysis, personalized learning and workforce intelligence for India's Official Statistical System.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0c0e12",
+  "theme_color": "#10b981",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": ["education", "productivity", "government", "utilities"],
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Learner Workspace",
+      "short_name": "Learner",
+      "description": "Access your competency passport, skill gaps, and active courses",
+      "url": "/learner",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Trainer Studio",
+      "short_name": "Trainer",
+      "description": "MoSPI curriculum studio, quiz generator and cohort analytics",
+      "url": "/trainer",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Admin Command Center",
+      "short_name": "Admin",
+      "description": "National skill heatmap, institutional risk analytics and eSankhyiki",
+      "url": "/admin",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Course Catalogue",
+      "short_name": "Courses",
+      "description": "Browse MoSPI-aligned official statistical courses",
+      "url": "/courses",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/dashboard.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "StatIQ AI Competency Dashboard"
+    },
+    {
+      "src": "/hero.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "StatIQ AI Intelligence Platform"
+    }
+  ]
+}

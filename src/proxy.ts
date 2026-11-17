@@ -5,6 +5,7 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/token";
 function isPublicApi(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith("/api/auth") || pathname.startsWith("/api/integrations")) return true;
+  if (pathname.startsWith("/api/certificates/verify")) return true;
   if (pathname.startsWith("/api/sources")) return true;
   if (pathname.startsWith("/api/lab")) return true;
   if (pathname.startsWith("/api/datasets") || pathname.startsWith("/api/statistics")) return true;

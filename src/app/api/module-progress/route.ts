@@ -9,18 +9,21 @@ import { getSession } from "@/lib/auth/session";
  */
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session?.employeeId) return fail("UNAUTHENTICATED", "Sign in required.", 401);
+  if (!session) return fail("UNAUTHENTICATED", "Sign in required.", 401);
+  const employee = db.resolveEmployeeForSession(session);
+  const employeeId = employee?.id || session.employeeId || session.id;
+
   const body = await request.json();
   const { courseId, moduleKey, videoPositionSeconds, watchedSeconds, status } = body;
   if (!courseId || !moduleKey) return fail("INVALID_INPUT", "courseId and moduleKey are required.", 400);
 
   const now = new Date().toISOString();
-  const existing = db.getModuleProgress(session.employeeId, courseId, moduleKey);
+  const existing = db.getModuleProgress(employeeId, courseId, moduleKey);
   const isCompleted = status === "COMPLETED" || (watchedSeconds && watchedSeconds > 0 && watchedSeconds >= (existing?.watchedSeconds ?? 0) * 0.9);
 
   const record = db.upsertModuleProgress({
     id: existing?.id ?? `mp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    employeeId: session.employeeId,
+    employeeId: employeeId,
     courseId,
     moduleKey,
     status: status ?? (isCompleted ? "COMPLETED" : "IN_PROGRESS"),
@@ -51,9 +54,11 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
   const session = await getSession();
-  if (!session?.employeeId) return fail("UNAUTHENTICATED", "Sign in required.", 401);
+  if (!session) return fail("UNAUTHENTICATED", "Sign in required.", 401);
+  const employee = db.resolveEmployeeForSession(session);
+  const employeeId = employee?.id || session.employeeId || session.id;
   const { searchParams } = new URL(request.url);
   const courseId = searchParams.get("courseId") ?? undefined;
-  const progress = db.listModuleProgress(session.employeeId, courseId);
+  const progress = db.listModuleProgress(employeeId, courseId);
   return ok({ progress });
 }

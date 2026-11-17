@@ -35,7 +35,10 @@ function pythonInvocation(): { command: string; args: string[] } {
   if (process.env.PYTHON_EXECUTABLE) {
     return { command: process.env.PYTHON_EXECUTABLE, args: [] };
   }
-  return { command: "py", args: ["-3.14"] };
+  if (process.platform === "win32") {
+    return { command: "py", args: ["-3"] };
+  }
+  return { command: "python3", args: [] };
 }
 
 function scriptPath() {

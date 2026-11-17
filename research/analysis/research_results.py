@@ -1,0 +1,1300 @@
+from pathlib import Path
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+# ============================================================
+# PATHS
+# ============================================================
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+DATA_DIR = BASE_DIR / "research" / "data"
+RESULTS_DIR = BASE_DIR / "research" / "results"
+CHARTS_DIR = RESULTS_DIR / "charts"
+
+
+# ============================================================
+# INPUT FILES
+# ============================================================
+
+RECOMMENDATION_FILE = (
+    DATA_DIR / "recommendation_evaluation_summary.csv"
+)
+
+PERSONALIZATION_FILE = (
+    DATA_DIR / "personalization_evaluation_summary.csv"
+)
+
+INDEPENDENT_RECOMMENDATION_FILE = (
+    RESULTS_DIR
+    / "independent_recommendation_evaluation_summary.csv"
+)
+
+MCQ_FILE = (
+    DATA_DIR / "mcq_evaluation_summary.csv"
+)
+
+LEARNING_GAIN_FILE = (
+    DATA_DIR / "learning_gain_summary.csv"
+)
+
+
+# ============================================================
+# OUTPUT FILES
+# ============================================================
+
+RECOMMENDATION_OUTPUT = (
+    RESULTS_DIR / "recommendation_comparison.csv"
+)
+
+PERSONALIZATION_OUTPUT = (
+    RESULTS_DIR / "personalization_comparison.csv"
+)
+
+INDEPENDENT_RECOMMENDATION_OUTPUT = (
+    RESULTS_DIR
+    / "independent_recommendation_comparison.csv"
+)
+
+MCQ_OUTPUT = (
+    RESULTS_DIR / "mcq_quality_results.csv"
+)
+
+LEARNING_GAIN_OUTPUT = (
+    RESULTS_DIR / "learning_gain_results.csv"
+)
+
+RESEARCH_SUMMARY_OUTPUT = (
+    RESULTS_DIR / "research_summary.csv"
+)
+
+
+# ============================================================
+# CHART FILES
+# ============================================================
+
+RECOMMENDATION_CHART = (
+    CHARTS_DIR / "recommendation_metrics.png"
+)
+
+PERSONALIZATION_CHART = (
+    CHARTS_DIR / "personalization_metrics.png"
+)
+
+INDEPENDENT_RECOMMENDATION_CHART = (
+    CHARTS_DIR / "independent_recommendation_metrics.png"
+)
+
+MCQ_CHART = (
+    CHARTS_DIR / "mcq_quality.png"
+)
+
+LEARNING_GAIN_CHART = (
+    CHARTS_DIR / "learning_gain.png"
+)
+
+
+# ============================================================
+# HELPERS
+# ============================================================
+
+def ensure_directories():
+    """Create required output directories."""
+
+    RESULTS_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    CHARTS_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+
+def validate_file(file_path, description):
+    """Check whether an input file exists."""
+
+    if not file_path.exists():
+        raise FileNotFoundError(
+            f"{description} not found:\n{file_path}"
+        )
+
+
+def normalize_metric_value(value):
+    """
+    Convert numeric-looking values to numeric values.
+
+    Keeps non-numeric values unchanged.
+    """
+
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return value
+
+
+# ============================================================
+# RECOMMENDATION ANALYSIS
+# ============================================================
+
+def analyze_recommendations(df):
+    """
+    Prepare recommendation evaluation results.
+
+    Expected columns:
+
+        method
+        k
+        precision
+        recall
+        ndcg
+        competency_coverage
+    """
+
+    required_columns = {
+        "method",
+        "k",
+        "precision",
+        "recall",
+        "ndcg",
+        "competency_coverage",
+    }
+
+    missing = required_columns - set(df.columns)
+
+    if missing:
+        raise ValueError(
+            "Recommendation evaluation is missing columns: "
+            f"{sorted(missing)}"
+        )
+
+    result = df.copy()
+
+    result["research_area"] = "Recommendation"
+
+    return result
+
+
+# ============================================================
+# PERSONALIZATION ANALYSIS
+# ============================================================
+
+def analyze_personalization(df):
+    """
+    Prepare personalization evaluation results.
+
+    Expected columns:
+
+        method
+        k
+        gap_alignment
+        high_priority_gap_coverage
+        average_recommended_gap
+    """
+
+    required_columns = {
+        "method",
+        "k",
+        "gap_alignment",
+        "high_priority_gap_coverage",
+        "average_recommended_gap",
+    }
+
+    missing = required_columns - set(df.columns)
+
+    if missing:
+        raise ValueError(
+            "Personalization evaluation is missing columns: "
+            f"{sorted(missing)}"
+        )
+
+    result = df.copy()
+
+    result["research_area"] = "Personalization"
+
+    return result
+
+
+# ============================================================
+# INDEPENDENT RECOMMENDATION ANALYSIS
+# ============================================================
+
+def analyze_independent_recommendations(df):
+    """
+    Prepare independent recommendation evaluation.
+
+    The independent evaluation summary generated by the
+    evaluation script contains K=5 results.
+    """
+
+    required_columns = {
+        "method",
+        "precision",
+        "recall",
+        "ndcg",
+        "relevant_course_coverage",
+        "evaluated_learners",
+    }
+
+    missing = required_columns - set(df.columns)
+
+    if missing:
+        raise ValueError(
+            "Independent recommendation evaluation is missing "
+            f"columns: {sorted(missing)}"
+        )
+
+    result = df.copy()
+
+    # The summary file is specifically the K=5 comparison.
+    result["k"] = 5
+
+    result["research_area"] = (
+        "Independent Recommendation"
+    )
+
+    return result
+
+
+# ============================================================
+# LONG-FORMAT SUMMARY CONVERSION
+# ============================================================
+
+def long_summary_to_dict(df, description):
+    """
+    Convert a summary file with:
+
+        metric,value
+
+    into:
+
+        {
+            metric_name: numeric_value
+        }
+
+    This is used for MCQ and learning-gain summaries.
+    """
+
+    required_columns = {
+        "metric",
+        "value",
+    }
+
+    missing = required_columns - set(df.columns)
+
+    if missing:
+        raise ValueError(
+            f"{description} is missing columns: "
+            f"{sorted(missing)}"
+        )
+
+    result = {}
+
+    for _, row in df.iterrows():
+
+        metric = str(row["metric"]).strip()
+
+        result[metric] = normalize_metric_value(
+            row["value"]
+        )
+
+    return result
+
+
+# ============================================================
+# MCQ ANALYSIS
+# ============================================================
+
+def analyze_mcqs(df):
+    """
+    Prepare MCQ evaluation results.
+
+    The source file is long format:
+
+        metric,value
+
+    The returned DataFrame contains one row with the metric
+    names as columns.
+    """
+
+    metrics = long_summary_to_dict(
+        df,
+        "MCQ evaluation",
+    )
+
+    result = pd.DataFrame(
+        [metrics]
+    )
+
+    result["research_area"] = (
+        "MCQ Generation"
+    )
+
+    return result
+
+
+# ============================================================
+# LEARNING GAIN ANALYSIS
+# ============================================================
+
+def analyze_learning_gain(df):
+    """
+    Prepare learning-gain evaluation results.
+
+    The source file is long format:
+
+        metric,value
+
+    The returned DataFrame contains one row with the metric
+    names as columns.
+    """
+
+    metrics = long_summary_to_dict(
+        df,
+        "Learning-gain evaluation",
+    )
+
+    result = pd.DataFrame(
+        [metrics]
+    )
+
+    result["research_area"] = (
+        "Learning Gain"
+    )
+
+    return result
+
+
+# ============================================================
+# RECOMMENDATION CHART
+# ============================================================
+
+def create_recommendation_chart(df):
+    """Create recommendation comparison chart at K=5."""
+
+    chart_df = df[
+        df["k"] == 5
+    ].copy()
+
+    if chart_df.empty:
+        raise ValueError(
+            "No K=5 recommendation results available."
+        )
+
+    metrics = [
+        "precision",
+        "recall",
+        "ndcg",
+        "competency_coverage",
+    ]
+
+    labels = [
+        "Precision@5",
+        "Recall@5",
+        "NDCG@5",
+        "Competency Coverage@5",
+    ]
+
+    methods = chart_df["method"].tolist()
+
+    x = range(len(methods))
+    width = 0.18
+
+    plt.figure(
+        figsize=(12, 7)
+    )
+
+    for index, metric in enumerate(metrics):
+
+        values = chart_df[metric].tolist()
+
+        positions = [
+            i + (index - 1.5) * width
+            for i in x
+        ]
+
+        plt.bar(
+            positions,
+            values,
+            width=width,
+            label=labels[index],
+        )
+
+    plt.xticks(
+        list(x),
+        methods,
+        rotation=15,
+    )
+
+    plt.ylim(
+        0,
+        1.05,
+    )
+
+    plt.ylabel("Score")
+
+    plt.title(
+        "Recommendation Performance Comparison @5"
+    )
+
+    plt.legend()
+
+    plt.tight_layout()
+
+    plt.savefig(
+        RECOMMENDATION_CHART,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close()
+
+
+# ============================================================
+# PERSONALIZATION CHART
+# ============================================================
+
+def create_personalization_chart(df):
+    """Create personalization comparison chart at K=5."""
+
+    chart_df = df[
+        df["k"] == 5
+    ].copy()
+
+    if chart_df.empty:
+        raise ValueError(
+            "No K=5 personalization results available."
+        )
+
+    metrics = [
+        "gap_alignment",
+        "high_priority_gap_coverage",
+    ]
+
+    labels = [
+        "Gap Alignment@5",
+        "High-Priority Gap Coverage@5",
+    ]
+
+    methods = chart_df["method"].tolist()
+
+    x = range(len(methods))
+    width = 0.30
+
+    plt.figure(
+        figsize=(11, 7)
+    )
+
+    for index, metric in enumerate(metrics):
+
+        values = chart_df[metric].tolist()
+
+        positions = [
+            i + (index - 0.5) * width
+            for i in x
+        ]
+
+        plt.bar(
+            positions,
+            values,
+            width=width,
+            label=labels[index],
+        )
+
+    plt.xticks(
+        list(x),
+        methods,
+        rotation=15,
+    )
+
+    plt.ylim(
+        0,
+        1.05,
+    )
+
+    plt.ylabel("Score")
+
+    plt.title(
+        "Personalization Performance Comparison @5"
+    )
+
+    plt.legend()
+
+    plt.tight_layout()
+
+    plt.savefig(
+        PERSONALIZATION_CHART,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close()
+
+
+# ============================================================
+# INDEPENDENT RECOMMENDATION CHART
+# ============================================================
+
+def create_independent_recommendation_chart(df):
+    """Create independent recommendation chart at K=5."""
+
+    chart_df = df[
+        df["k"] == 5
+    ].copy()
+
+    if chart_df.empty:
+        raise ValueError(
+            "No K=5 independent recommendation results available."
+        )
+
+    metrics = [
+        "precision",
+        "recall",
+        "ndcg",
+        "relevant_course_coverage",
+    ]
+
+    labels = [
+        "Precision@5",
+        "Recall@5",
+        "NDCG@5",
+        "Relevant Course Coverage@5",
+    ]
+
+    methods = chart_df["method"].tolist()
+
+    x = range(len(methods))
+    width = 0.18
+
+    plt.figure(
+        figsize=(12, 7)
+    )
+
+    for index, metric in enumerate(metrics):
+
+        values = chart_df[metric].tolist()
+
+        positions = [
+            i + (index - 1.5) * width
+            for i in x
+        ]
+
+        plt.bar(
+            positions,
+            values,
+            width=width,
+            label=labels[index],
+        )
+
+    plt.xticks(
+        list(x),
+        methods,
+        rotation=15,
+    )
+
+    plt.ylim(
+        0,
+        1.05,
+    )
+
+    plt.ylabel("Score")
+
+    plt.title(
+        "Independent Recommendation Evaluation @5"
+    )
+
+    plt.legend()
+
+    plt.tight_layout()
+
+    plt.savefig(
+        INDEPENDENT_RECOMMENDATION_CHART,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close()
+
+
+# ============================================================
+# MCQ CHART
+# ============================================================
+
+def create_mcq_chart(df):
+    """
+    Create MCQ quality chart.
+
+    These are automated structural/rule-based metrics.
+    """
+
+    if df.empty:
+        print(
+            "Warning: MCQ evaluation is empty. "
+            "Skipping MCQ chart."
+        )
+        return
+
+    row = df.iloc[0]
+
+    metric_columns = [
+        (
+            "Correct Answer Validity",
+            "Correct Answer Validity",
+        ),
+        (
+            "Option Uniqueness",
+            "Option Uniqueness",
+        ),
+        (
+            "Average Distractor Quality",
+            "Average Distractor Quality",
+        ),
+        (
+            "Average Relevance",
+            "Average Relevance",
+        ),
+        (
+            "Source Traceability",
+            "Source Traceability",
+        ),
+        (
+            "Average Quality Score",
+            "Average Quality Score",
+        ),
+    ]
+
+    labels = []
+    values = []
+
+    for label, column in metric_columns:
+
+        if column in df.columns:
+
+            labels.append(label)
+
+            values.append(
+                float(row[column])
+            )
+
+    if not values:
+        print(
+            "Warning: no MCQ quality metrics found. "
+            "Skipping MCQ chart."
+        )
+        return
+
+    plt.figure(
+        figsize=(12, 7)
+    )
+
+    plt.bar(
+        range(len(labels)),
+        values,
+    )
+
+    plt.xticks(
+        range(len(labels)),
+        labels,
+        rotation=35,
+        ha="right",
+    )
+
+    plt.ylim(
+        0,
+        1.05,
+    )
+
+    plt.ylabel("Score")
+
+    plt.title(
+        "Automated MCQ Quality Evaluation"
+    )
+
+    plt.tight_layout()
+
+    plt.savefig(
+        MCQ_CHART,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close()
+
+
+# ============================================================
+# LEARNING GAIN CHART
+# ============================================================
+
+def create_learning_gain_chart(df):
+    """
+    Create synthetic learning-gain pre/post chart.
+    """
+
+    if df.empty:
+        print(
+            "Warning: learning-gain evaluation is empty. "
+            "Skipping learning-gain chart."
+        )
+        return
+
+    row = df.iloc[0]
+
+    pre_column = "Average Pre-Test Score"
+    post_column = "Average Post-Test Score"
+
+    if (
+        pre_column not in df.columns
+        or post_column not in df.columns
+    ):
+        print(
+            "Warning: learning-gain score columns not found. "
+            "Skipping learning-gain chart."
+        )
+        return
+
+    pre_score = float(
+        row[pre_column]
+    )
+
+    post_score = float(
+        row[post_column]
+    )
+
+    plt.figure(
+        figsize=(8, 6)
+    )
+
+    plt.bar(
+        ["Pre-Test", "Post-Test"],
+        [pre_score, post_score],
+    )
+
+    plt.ylim(
+        0,
+        100,
+    )
+
+    plt.ylabel("Average Score")
+
+    plt.title(
+        "Synthetic Pre/Post Learning-Gain Validation"
+    )
+
+    plt.tight_layout()
+
+    plt.savefig(
+        LEARNING_GAIN_CHART,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close()
+
+
+# ============================================================
+# RESEARCH SUMMARY
+# ============================================================
+
+def create_research_summary(
+    recommendation_df,
+    personalization_df,
+    independent_recommendation_df,
+    mcq_df,
+    learning_df,
+):
+    """
+    Create one consolidated research summary.
+
+    Recommendation:
+        K=5
+
+    Independent Recommendation:
+        K=5
+
+    Personalization:
+        K=5
+
+    MCQ:
+        All available summary metrics
+
+    Learning Gain:
+        All available summary metrics
+    """
+
+    rows = []
+
+    # ========================================================
+    # RECOMMENDATION
+    # ========================================================
+
+    recommendation_k5 = recommendation_df[
+        recommendation_df["k"] == 5
+    ]
+
+    for _, row in recommendation_k5.iterrows():
+
+        method = row["method"]
+
+        rows.extend(
+            [
+                {
+                    "research_area": "Recommendation",
+                    "method": method,
+                    "metric": "Precision@5",
+                    "value": row["precision"],
+                },
+                {
+                    "research_area": "Recommendation",
+                    "method": method,
+                    "metric": "Recall@5",
+                    "value": row["recall"],
+                },
+                {
+                    "research_area": "Recommendation",
+                    "method": method,
+                    "metric": "NDCG@5",
+                    "value": row["ndcg"],
+                },
+                {
+                    "research_area": "Recommendation",
+                    "method": method,
+                    "metric": "Competency Coverage@5",
+                    "value": row[
+                        "competency_coverage"
+                    ],
+                },
+            ]
+        )
+
+    # ========================================================
+    # INDEPENDENT RECOMMENDATION
+    # ========================================================
+
+    independent_k5 = (
+        independent_recommendation_df[
+            independent_recommendation_df["k"] == 5
+        ]
+    )
+
+    for _, row in independent_k5.iterrows():
+
+        method = row["method"]
+
+        rows.extend(
+            [
+                {
+                    "research_area": (
+                        "Independent Recommendation"
+                    ),
+                    "method": method,
+                    "metric": "Precision@5",
+                    "value": row["precision"],
+                },
+                {
+                    "research_area": (
+                        "Independent Recommendation"
+                    ),
+                    "method": method,
+                    "metric": "Recall@5",
+                    "value": row["recall"],
+                },
+                {
+                    "research_area": (
+                        "Independent Recommendation"
+                    ),
+                    "method": method,
+                    "metric": "NDCG@5",
+                    "value": row["ndcg"],
+                },
+                {
+                    "research_area": (
+                        "Independent Recommendation"
+                    ),
+                    "method": method,
+                    "metric": (
+                        "Relevant Course Coverage@5"
+                    ),
+                    "value": row[
+                        "relevant_course_coverage"
+                    ],
+                },
+            ]
+        )
+
+    # ========================================================
+    # PERSONALIZATION
+    # ========================================================
+
+    personalization_k5 = personalization_df[
+        personalization_df["k"] == 5
+    ]
+
+    for _, row in personalization_k5.iterrows():
+
+        method = row["method"]
+
+        rows.extend(
+            [
+                {
+                    "research_area": "Personalization",
+                    "method": method,
+                    "metric": "Gap Alignment@5",
+                    "value": row[
+                        "gap_alignment"
+                    ],
+                },
+                {
+                    "research_area": "Personalization",
+                    "method": method,
+                    "metric": (
+                        "High-Priority Gap Coverage@5"
+                    ),
+                    "value": row[
+                        "high_priority_gap_coverage"
+                    ],
+                },
+                {
+                    "research_area": "Personalization",
+                    "method": method,
+                    "metric": (
+                        "Average Recommended Gap@5"
+                    ),
+                    "value": row[
+                        "average_recommended_gap"
+                    ],
+                },
+            ]
+        )
+
+    # ========================================================
+    # MCQ GENERATION
+    # ========================================================
+
+    if not mcq_df.empty:
+
+        row = mcq_df.iloc[0]
+
+        mcq_metrics = [
+            "Total Questions",
+            "Correct Answer Validity",
+            "Option Uniqueness",
+            "Average Distractor Quality",
+            "Average Relevance",
+            "Source Traceability",
+            "Duplicate Rate",
+            "Average Quality Score",
+            "Easy Questions",
+            "Medium Questions",
+            "Hard Questions",
+            "High Quality Questions",
+            "Medium Quality Questions",
+            "Questions Needing Review",
+        ]
+
+        for metric in mcq_metrics:
+
+            if metric in mcq_df.columns:
+
+                rows.append(
+                    {
+                        "research_area": (
+                            "MCQ Generation"
+                        ),
+                        "method": "Rule-Based NLP",
+                        "metric": metric,
+                        "value": row[metric],
+                    }
+                )
+
+    # ========================================================
+    # LEARNING GAIN
+    # ========================================================
+
+    if not learning_df.empty:
+
+        row = learning_df.iloc[0]
+
+        learning_metrics = [
+            "Total learner-competency records",
+            "Average Pre-Test Score",
+            "Average Post-Test Score",
+            "Average Absolute Improvement",
+            "Average Improvement Percentage",
+            "Average Gap Reduction",
+            "Average Gap Reduction Percentage",
+            "Records Achieving Competency Target",
+            "Records Showing Improvement",
+        ]
+
+        for metric in learning_metrics:
+
+            if metric in learning_df.columns:
+
+                rows.append(
+                    {
+                        "research_area": (
+                            "Learning Gain"
+                        ),
+                        "method": (
+                            "Synthetic Pre/Post"
+                        ),
+                        "metric": metric,
+                        "value": row[metric],
+                    }
+                )
+
+    return pd.DataFrame(rows)
+
+
+# ============================================================
+# MAIN
+# ============================================================
+
+def main():
+
+    print("=" * 70)
+    print("StatIQ AI - Research Results Analysis")
+    print("=" * 70)
+
+    ensure_directories()
+
+    # ========================================================
+    # LOAD FILES
+    # ========================================================
+
+    print()
+    print("Loading recommendation evaluation...")
+
+    validate_file(
+        RECOMMENDATION_FILE,
+        "Recommendation evaluation",
+    )
+
+    recommendation_raw = pd.read_csv(
+        RECOMMENDATION_FILE
+    )
+
+    print("Loading personalization evaluation...")
+
+    validate_file(
+        PERSONALIZATION_FILE,
+        "Personalization evaluation",
+    )
+
+    personalization_raw = pd.read_csv(
+        PERSONALIZATION_FILE
+    )
+
+    print(
+        "Loading independent recommendation evaluation..."
+    )
+
+    validate_file(
+        INDEPENDENT_RECOMMENDATION_FILE,
+        "Independent recommendation evaluation",
+    )
+
+    independent_raw = pd.read_csv(
+        INDEPENDENT_RECOMMENDATION_FILE
+    )
+
+    print("Loading MCQ evaluation...")
+
+    validate_file(
+        MCQ_FILE,
+        "MCQ evaluation",
+    )
+
+    mcq_raw = pd.read_csv(
+        MCQ_FILE
+    )
+
+    print("Loading learning-gain evaluation...")
+
+    validate_file(
+        LEARNING_GAIN_FILE,
+        "Learning-gain evaluation",
+    )
+
+    learning_raw = pd.read_csv(
+        LEARNING_GAIN_FILE
+    )
+
+    # ========================================================
+    # ANALYZE
+    # ========================================================
+
+    recommendation_df = analyze_recommendations(
+        recommendation_raw
+    )
+
+    personalization_df = analyze_personalization(
+        personalization_raw
+    )
+
+    independent_df = (
+        analyze_independent_recommendations(
+            independent_raw
+        )
+    )
+
+    mcq_df = analyze_mcqs(
+        mcq_raw
+    )
+
+    learning_df = analyze_learning_gain(
+        learning_raw
+    )
+
+    # ========================================================
+    # CHARTS
+    # ========================================================
+
+    print()
+    print("Creating recommendation chart...")
+
+    create_recommendation_chart(
+        recommendation_df
+    )
+
+    print("Creating personalization chart...")
+
+    create_personalization_chart(
+        personalization_df
+    )
+
+    print(
+        "Creating independent recommendation chart..."
+    )
+
+    create_independent_recommendation_chart(
+        independent_df
+    )
+
+    print("Creating MCQ quality chart...")
+
+    create_mcq_chart(
+        mcq_df
+    )
+
+    print("Creating learning gain chart...")
+
+    create_learning_gain_chart(
+        learning_df
+    )
+
+    # ========================================================
+    # SAVE COMPARISON FILES
+    # ========================================================
+
+    recommendation_df.to_csv(
+        RECOMMENDATION_OUTPUT,
+        index=False,
+    )
+
+    personalization_df.to_csv(
+        PERSONALIZATION_OUTPUT,
+        index=False,
+    )
+
+    independent_df.to_csv(
+        INDEPENDENT_RECOMMENDATION_OUTPUT,
+        index=False,
+    )
+
+    mcq_df.to_csv(
+        MCQ_OUTPUT,
+        index=False,
+    )
+
+    learning_df.to_csv(
+        LEARNING_GAIN_OUTPUT,
+        index=False,
+    )
+
+    # ========================================================
+    # FINAL RESEARCH SUMMARY
+    # ========================================================
+
+    research_summary = create_research_summary(
+        recommendation_df,
+        personalization_df,
+        independent_df,
+        mcq_df,
+        learning_df,
+    )
+
+    research_summary.to_csv(
+        RESEARCH_SUMMARY_OUTPUT,
+        index=False,
+    )
+
+    # ========================================================
+    # DISPLAY SUMMARY
+    # ========================================================
+
+    print()
+    print("=" * 70)
+    print("RESEARCH SUMMARY")
+    print("=" * 70)
+
+    print(
+        research_summary.to_string(
+            index=False
+        )
+    )
+
+    # ========================================================
+    # OUTPUT FILES
+    # ========================================================
+
+    print()
+    print("=" * 70)
+    print("OUTPUT FILES")
+    print("=" * 70)
+
+    print()
+    print("Results folder:")
+    print(RESULTS_DIR)
+
+    print()
+    print("Recommendation comparison:")
+    print(RECOMMENDATION_OUTPUT)
+
+    print()
+    print("Independent recommendation comparison:")
+    print(
+        INDEPENDENT_RECOMMENDATION_OUTPUT
+    )
+
+    print()
+    print("Personalization comparison:")
+    print(PERSONALIZATION_OUTPUT)
+
+    print()
+    print("MCQ results:")
+    print(MCQ_OUTPUT)
+
+    print()
+    print("Learning gain:")
+    print(LEARNING_GAIN_OUTPUT)
+
+    print()
+    print("Research summary:")
+    print(RESEARCH_SUMMARY_OUTPUT)
+
+    print()
+    print("Charts:")
+    print(CHARTS_DIR)
+
+    print()
+    print("=" * 70)
+    print("RESEARCH ANALYSIS COMPLETED")
+    print("=" * 70)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,10 @@
+method,k,precision,recall,ndcg,competency_coverage,research_area
+Content-Based,1,1.0,0.0667,1.0,0.2,Recommendation
+Content-Based,3,1.0,0.2,1.0,0.2,Recommendation
+Content-Based,5,1.0,0.3327668,0.9988908,0.3992,Recommendation
+Generic,1,0.422,0.0281473999999999,0.422,0.0844,Recommendation
+Generic,3,0.422,0.0844,0.422,0.0844,Recommendation
+Generic,5,0.422,0.1406526,0.422,0.1688,Recommendation
+Proposed StatIQ,1,1.0,0.0667,1.0,0.2,Recommendation
+Proposed StatIQ,3,1.0,0.2,1.0,0.5096,Recommendation
+Proposed StatIQ,5,1.0,0.3333,1.0,0.7456,Recommendation

@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { db } from "@/db/store";
-import { QuizRunner } from "@/components/quiz-runner";
+import { SecureQuizRunner } from "@/components/secure-assessment/secure-quiz-runner";
+import { getDb, hasDb } from "@/db/client";
+import { assessments } from "@/db/schema";
+import { eq } from "drizzle-orm";
 
 export default async function AssessmentPage({
   params,
@@ -8,8 +11,24 @@ export default async function AssessmentPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const assessment = db.getAssessment(id);
+
+  let assessment: any = null;
+  if (hasDb()) {
+    try {
+      const mysqlDb = getDb();
+      const [asm] = await mysqlDb.select().from(assessments).where(eq(assessments.id, id)).limit(1);
+      if (asm) assessment = asm;
+    } catch (err) {
+      console.error("Error fetching assessment from MySQL:", err);
+    }
+  }
+
+  if (!assessment) {
+    assessment = db.getAssessment(id);
+  }
+
   if (!assessment) notFound();
+
   const questions = db
     .listQuestions(assessment.id)
     .filter((q) => q.status === "published")
@@ -21,20 +40,12 @@ export default async function AssessmentPage({
     }));
 
   return (
-    <div className="space-y-8 animate-fade-up max-w-4xl mx-auto pb-12">
-      <header className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-secondary-container/30 bg-secondary-container/10 font-label-caps text-label-caps text-secondary-fixed-dim">
-          <span className="w-1.5 h-1.5 rounded-full bg-secondary-container animate-pulse" />
-          ADAPTIVE CHECK
-        </div>
-        <h1 className="font-display text-4xl md:text-5xl font-bold text-on-surface tracking-tight">
-          {assessment.title}
-        </h1>
-      </header>
-      
-      <div className="glass-panel rounded-3xl p-6 md:p-10 border-t-[3px] border-t-primary-container">
-        <QuizRunner assessmentId={assessment.id} questions={questions} />
-      </div>
+    <div className="space-y-6 animate-fade-up max-w-5xl mx-auto pb-12 w-full">
+      <SecureQuizRunner
+        assessmentId={assessment.id}
+        initialQuestions={questions}
+        timeLimitMinutes={assessment.timeLimitMinutes || 15}
+      />
     </div>
   );
 }

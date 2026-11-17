@@ -1,0 +1,10 @@
+method,k,precision,recall,ndcg,competency_coverage
+Content-Based,1,1.0,0.0667,1.0,0.2
+Content-Based,3,1.0,0.2,1.0,0.2
+Content-Based,5,1.0,0.3327668,0.9988908,0.39920000000000005
+Generic,1,0.422,0.028147399999999996,0.422,0.0844
+Generic,3,0.422,0.0844,0.422,0.0844
+Generic,5,0.422,0.14065260000000002,0.422,0.1688
+Proposed StatIQ,1,1.0,0.0667,1.0,0.2
+Proposed StatIQ,3,1.0,0.2,1.0,0.5096
+Proposed StatIQ,5,1.0,0.3333,1.0,0.7456

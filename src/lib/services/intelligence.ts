@@ -1,4 +1,14 @@
 import { db } from "@/db/store";
+import { getDb, hasDb } from "@/db/client";
+import {
+  assessmentAttempts,
+  assessmentAnswers,
+  employeeCompetencies,
+  competencyScoreHistory,
+  employees,
+} from "@/db/schema";
+import { eq, and } from "drizzle-orm";
+import { randomUUID } from "crypto";
 import {
   overallCompetencyScore,
   proficiencyFromScore,
@@ -87,7 +97,7 @@ export function learnerSnapshot(employee: Employee) {
   };
 }
 
-export function recordAssessmentResult(input: {
+export async function recordAssessmentResult(input: {
   employeeId: string;
   assessmentId: string;
   answers: Array<{ questionId: string; selectedIndex: number }>;
@@ -125,6 +135,7 @@ export function recordAssessmentResult(input: {
     assessmentWeight: 0.4,
   });
 
+  // Update in-memory store
   db.upsertEmployeeCompetency({
     employeeId: input.employeeId,
     competencyId: assessment.competencyId,
@@ -136,14 +147,95 @@ export function recordAssessmentResult(input: {
     previousScore: oldScore,
   });
 
+  const attemptId = `att-${Date.now()}`;
   db.addAttempt({
-    id: `att-${Date.now()}`,
+    id: attemptId,
     assessmentId: assessment.id,
     employeeId: input.employeeId,
     score: assessmentScore,
     startedAt: new Date().toISOString(),
     submittedAt: new Date().toISOString(),
   });
+
+  // Persist directly to MySQL database
+  if (hasDb()) {
+    try {
+      const mysqlDb = getDb();
+      let actualEmployeeId = input.employeeId;
+
+      // Resolve employee in MySQL if input.employeeId is a user UUID
+      const [empRecord] = await mysqlDb
+        .select({ id: employees.id })
+        .from(employees)
+        .where(eq(employees.userId, input.employeeId))
+        .limit(1);
+
+      if (empRecord?.id) {
+        actualEmployeeId = empRecord.id;
+      }
+
+      // 1. Insert into assessment_attempts
+      const dbAttemptId = randomUUID();
+      await mysqlDb.insert(assessmentAttempts).values({
+        id: dbAttemptId,
+        assessmentId: assessment.id,
+        employeeId: actualEmployeeId,
+        status: "SUBMITTED",
+        scorePercent: Math.round(assessmentScore),
+        startedAt: new Date(),
+        submittedAt: new Date(),
+        questionSequence: input.answers,
+      });
+
+      // 2. Insert into assessment_answers
+      for (const a of review) {
+        await mysqlDb.insert(assessmentAnswers).values({
+          id: randomUUID(),
+          attemptId: dbAttemptId,
+          questionId: a.questionId,
+          selectedOptionId: String(a.selectedIndex),
+          isCorrect: a.isCorrect,
+          answeredAt: new Date(),
+        });
+      }
+
+      // 3. Upsert employee_competencies in MySQL
+      const ecId = `${actualEmployeeId}_${assessment.competencyId}`;
+      await mysqlDb
+        .insert(employeeCompetencies)
+        .values({
+          id: ecId,
+          employeeId: actualEmployeeId,
+          competencyId: assessment.competencyId,
+          currentScore: Math.round(newScore),
+          targetLevel: 70,
+          confidenceScore: "0.800",
+          trend: newScore > oldScore ? "IMPROVING" : "STABLE",
+          lastAssessedAt: new Date(),
+        })
+        .onDuplicateKeyUpdate({
+          set: {
+            currentScore: Math.round(newScore),
+            trend: newScore > oldScore ? "IMPROVING" : "STABLE",
+            lastAssessedAt: new Date(),
+          },
+        });
+
+      // 4. Audit trail into competency_score_history
+      await mysqlDb.insert(competencyScoreHistory).values({
+        id: randomUUID(),
+        employeeCompetencyId: ecId,
+        oldScore: Math.round(oldScore),
+        newScore: Math.round(newScore),
+        evidenceType: "ASSESSMENT",
+        evidenceRefId: dbAttemptId,
+        assessmentWeight: "0.400",
+        algorithmVersion: "v1",
+      });
+    } catch (err) {
+      console.error("Failed to persist assessment to MySQL:", err);
+    }
+  }
 
   const employee = db.getEmployee(input.employeeId);
   const after = employee ? learnerSnapshot(employee) : null;

@@ -24,8 +24,7 @@ export async function persistDataset(row: OfficialDataset) {
       year: row.year,
       externalId: row.externalId,
     })
-    .onConflictDoUpdate({
-      target: datasets.id,
+    .onDuplicateKeyUpdate({
       set: {
         name: row.name,
         recordCount: row.recordCount,
@@ -52,8 +51,7 @@ export async function persistRecords(rows: OfficialRecord[]) {
         publishedAt: row.publishedAt ? new Date(row.publishedAt) : null,
         payload: row.payload,
       })
-      .onConflictDoUpdate({
-        target: datasetRecords.id,
+      .onDuplicateKeyUpdate({
         set: {
           payload: row.payload,
           retrievedAt: new Date(row.retrievedAt),

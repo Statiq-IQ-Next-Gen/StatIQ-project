@@ -1,33 +1,72 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
-import { BACKEND_URL } from "@/lib/backend";
-import { cookies } from "next/headers";
-import { SESSION_COOKIE } from "@/lib/auth/token";
+import { askLocalTutor } from "@/lib/ai/local-tutor";
+import { addMessageToConversation, getConversationById } from "@/lib/tutor-store";
 
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   
-  const body = await request.json();
+  const body = await request.json().catch(() => ({}));
+  const { conversationId, message, history } = body;
 
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  if (!message || typeof message !== "string" || !message.trim()) {
+    return NextResponse.json({ error: "Message is required" }, { status: 400 });
+  }
+
+  const userId = session.id || session.email || "default";
+  const convId = conversationId || `conv-${Date.now()}`;
+
+  // 1. Persist user message to store
+  await addMessageToConversation(
+    convId,
+    {
+      id: `usr-${Date.now()}`,
+      role: "user",
+      content: message.trim(),
+    },
+    userId
+  );
+
+  // 2. Build history from stored conversation if available
+  const existingConv = await getConversationById(convId);
+  const conversationHistory = existingConv
+    ? existingConv.messages.slice(-8).map(m => ({ role: m.role, content: m.content }))
+    : Array.isArray(history) ? history : [];
 
   try {
-    const backendRes = await fetch(`${BACKEND_URL}/api/tutor/chat`, {
-      method: "POST",
-      headers: { 
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-      },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(15000), // generous timeout for Groq
-    });
+    const tutorResult = await askLocalTutor(
+      message.trim(),
+      conversationHistory
+    );
 
-    const data = await backendRes.json();
-    return NextResponse.json(data, { status: backendRes.status });
-  } catch (error) {
-    console.error("[frontend-tutor-chat] Proxy Error:", error);
-    return NextResponse.json({ error: "The AI Tutor is temporarily unavailable. Please try again." }, { status: 502 });
+    const assistantMsg = {
+      id: `ast-${Date.now()}`,
+      role: "assistant" as const,
+      content: tutorResult.answer,
+      provider: tutorResult.provider,
+      engineLabel: tutorResult.engineLabel,
+      modelUsed: tutorResult.modelUsed,
+      failoverOccurred: tutorResult.failoverOccurred,
+      failoverReason: tutorResult.failoverReason,
+      sources: tutorResult.sources,
+      createdAt: new Date().toISOString(),
+    };
+
+    // 3. Persist assistant response to store
+    await addMessageToConversation(convId, assistantMsg, userId);
+
+    return NextResponse.json({
+      conversationId: convId,
+      message: assistantMsg,
+    });
+  } catch (err: any) {
+    console.error("[tutor-chat] Local tutor error:", err);
+    return NextResponse.json(
+      { error: err.message || "The Local AI Tutor encountered an error." },
+      { status: 500 }
+    );
   }
 }

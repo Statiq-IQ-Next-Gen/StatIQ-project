@@ -8,7 +8,17 @@ import { learnerSnapshot } from "@/lib/services/intelligence";
 
 export default async function DashboardPage() {
   const session = await getSession();
-  if (!session?.employeeId) redirect("/login");
+  if (!session) redirect("/login");
+  if (session.role === "TRAINER" || session.role === "CONTENT_MANAGER") {
+    redirect("/trainer");
+  }
+  if (session.role === "ORG_ADMIN" || session.role === "SUPER_ADMIN") {
+    redirect("/admin");
+  }
+  if (session.role === "LEARNER") {
+    redirect("/learner");
+  }
+  if (!session.employeeId) redirect("/login");
   const employee = db.getEmployee(session.employeeId);
   const snap = learnerSnapshot(employee);
   const dept = db.getDepartment(employee.departmentId);
@@ -54,11 +64,14 @@ export default async function DashboardPage() {
               <li key={rec.courseId}>
                 <p className="font-medium">{rec.course?.title}</p>
                 <p className="text-sm text-ink-soft">{rec.explanation.why}</p>
-                <EnrollButton courseId={rec.courseId} />
+                <EnrollButton
+                  courseId={rec.courseId}
+                  isEnrolled={snap.enrollments.some((e) => e.courseId === rec.courseId)}
+                />
               </li>
             ))}
           </ul>
-          <Link href="/learner/path" className="mt-3 inline-block text-sm underline">
+          <Link href="/nextgen/recommendations" className="mt-3 inline-block text-sm underline">
             Full path
           </Link>
         </article>

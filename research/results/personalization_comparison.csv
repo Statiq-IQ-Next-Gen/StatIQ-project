@@ -1,0 +1,10 @@
+method,k,gap_alignment,high_priority_gap_coverage,average_recommended_gap,research_area
+Content-Based,1,1.0,0.2825934,21.888,Personalization
+Content-Based,3,1.0,0.2825934,21.888,Personalization
+Content-Based,5,1.0,0.5375356,21.5544,Personalization
+Generic,1,0.362,0.0866308,7.446,Personalization
+Generic,3,0.362,0.0866308,7.446,Personalization
+Generic,5,0.37,0.188933,7.5988,Personalization
+Proposed StatIQ,1,1.0,0.4925917999999999,33.558,Personalization
+Proposed StatIQ,3,0.9973334,0.853869,29.2226672,Personalization
+Proposed StatIQ,5,0.9664,0.9220334,26.0492,Personalization

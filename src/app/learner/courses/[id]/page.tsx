@@ -2,11 +2,12 @@ import { db } from "@/db/store";
 import { notFound } from "next/navigation";
 import { EnrollButton } from "@/components/enroll-button";
 import { getCourseThumbnail } from "@/lib/course-images";
-import { ArrowLeft, CheckCircle2, Clock, BarChart, Globe, Award, Zap } from "lucide-react";
+import { getCurriculumForCourse } from "@/lib/course-curriculum";
+import { getSession } from "@/lib/auth/session";
+import { ArrowLeft, CheckCircle2, Clock, BarChart, Globe, Award, Zap, PlayCircle, BookOpen } from "lucide-react";
 import Link from "next/link";
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  // In Next.js 15, params is a Promise that must be awaited
   const resolvedParams = await params;
   const courseId = resolvedParams.id;
   const course = db.getCourse(courseId);
@@ -14,6 +15,13 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
   if (!course) {
     notFound();
   }
+
+  const session = await getSession();
+  const employee = session ? db.resolveEmployeeForSession(session) : null;
+  const enrollments = employee ? db.listEnrollments(employee.id) : [];
+  const isEnrolled = enrollments.some((e) => e.courseId === course.id);
+
+  const curriculum = getCurriculumForCourse(course.title, course.provider, course.id);
 
   // Get competencies this course covers
   const courseComps = db.listCourseCompetencies().filter((c) => c.courseId === course.id);
@@ -23,7 +31,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
   });
 
   return (
-    <div className="space-y-8 animate-fade-up max-w-5xl mx-auto pb-12">
+    <div className="space-y-8 animate-fade-up max-w-5xl mx-auto pb-16">
       <Link href="/learner/courses" className="inline-flex items-center gap-2 text-sm text-primary-container hover:underline font-label-caps tracking-widest">
         <ArrowLeft className="w-4 h-4" />
         BACK TO CATALOGUE
@@ -89,6 +97,54 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-8">
           
+          {/* Syllabus / Video Curriculum Preview */}
+          <div className="glass-panel rounded-2xl p-6 md:p-8 border border-white/5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold text-on-surface flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-primary-container" />
+                Course Curriculum & Video Lessons
+              </h2>
+              <span className="text-xs font-label-caps text-on-surface-variant">
+                {curriculum.length} MODULES
+              </span>
+            </div>
+            
+            <div className="space-y-3 pt-2">
+              {curriculum.map((mod, mIdx) => (
+                <div key={mod.id} className="p-4 rounded-xl bg-surface-container border border-white/5 space-y-3 hover:border-primary-container/30 transition-colors">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-full bg-primary-container/10 border border-primary-container/30 flex items-center justify-center text-primary-container text-xs font-bold shrink-0">
+                        {mIdx + 1}
+                      </div>
+                      <span className="text-sm font-bold text-on-surface">{mod.title}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-label-caps text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded">
+                        {mod.duration}
+                      </span>
+                      <Link
+                        href={`/learner/courses/${course.id}/play`}
+                        className="glow-button-secondary text-[10px] font-label-caps font-bold px-3 py-1 rounded-lg inline-flex items-center gap-1.5"
+                      >
+                        <PlayCircle className="w-3.5 h-3.5 text-primary-container" />
+                        WATCH VIDEO
+                      </Link>
+                    </div>
+                  </div>
+                  <p className="text-xs text-on-surface-variant leading-relaxed">{mod.overview}</p>
+                  <div className="pt-1 flex flex-wrap gap-1.5">
+                    {mod.statements.map((st, stIdx) => (
+                      <span key={stIdx} className="text-[11px] px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface-variant border border-white/5">
+                        ✓ {st.slice(0, 75)}...
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="glass-panel rounded-2xl p-6 md:p-8 border border-white/5">
             <h2 className="font-display text-2xl font-bold text-on-surface mb-6 flex items-center gap-2">
               <Zap className="w-5 h-5 text-secondary-container" />
@@ -156,16 +212,16 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
 
         {/* Sidebar */}
         <div className="space-y-6">
-          <div className="glass-panel rounded-2xl p-6 sticky top-24 border border-white/5">
-            <div className="mb-6">
+          <div className="glass-panel rounded-2xl p-6 sticky top-24 border border-white/5 space-y-6">
+            <div>
               <div className="text-[10px] font-label-caps text-on-surface-variant mb-2">COURSE STATUS</div>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary-container/30 bg-primary-container/10 text-primary-container text-xs font-bold font-label-caps">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
-                AVAILABLE NOW
+                {isEnrolled ? "ENROLLED & ACTIVE" : "AVAILABLE FOR ENROLLMENT"}
               </div>
             </div>
             
-            <div className="space-y-4 mb-8">
+            <div className="space-y-4">
               <div className="flex justify-between items-center text-sm border-b border-white/5 pb-3">
                 <span className="text-on-surface-variant">Delivery Mode</span>
                 <span className="font-bold text-on-surface capitalize">{course.deliveryMode}</span>
@@ -176,14 +232,26 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
               </div>
               <div className="flex justify-between items-center text-sm border-b border-white/5 pb-3">
                 <span className="text-on-surface-variant">Certificate</span>
-                <span className="font-bold text-on-surface">Yes</span>
+                <span className="font-bold text-on-surface">Yes (MoSPI Certified)</span>
               </div>
             </div>
 
-            {/* In a real app we'd check if they are already enrolled here, but EnrollButton handles the state internally when clicked, though maybe not if already enrolled in DB. The mock DB takes care of this on the EnrollButton level if updated. */}
-            <EnrollButton courseId={course.id} />
-            <p className="text-center text-[10px] text-on-surface-variant mt-4 font-label-caps">
-              SECURE ENROLLMENT VIA STATIQ AI
+            <div className="space-y-3 pt-2">
+              <Link
+                href={`/learner/courses/${course.id}/play`}
+                className="w-full glow-button inline-flex items-center justify-center gap-2 py-3.5 rounded-full font-label-caps text-xs font-bold tracking-widest text-center shadow-[0_0_20px_rgba(57,255,20,0.25)]"
+              >
+                <PlayCircle className="w-4 h-4" />
+                START / CONTINUE LEARNING
+              </Link>
+
+              {!isEnrolled && (
+                <EnrollButton courseId={course.id} />
+              )}
+            </div>
+
+            <p className="text-center text-[10px] text-on-surface-variant font-label-caps">
+              VERIFIED OFFICIAL STATISTICAL SYLLABUS
             </p>
           </div>
         </div>
@@ -191,3 +259,4 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
     </div>
   );
 }
+

@@ -1,12 +1,12 @@
-import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
+import "dotenv/config";
 
 export default defineConfig({
   schema: "./src/db/schema/index.ts",
   out: "./drizzle",
-  dialect: "postgresql",
+  dialect: "mysql",
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "postgresql://statiq:statiq@localhost:5432/statiq",
+    url: process.env.DATABASE_URL ?? "mysql://root@127.0.0.1:3306/statiq_ai",
   },
   verbose: true,
   strict: false,

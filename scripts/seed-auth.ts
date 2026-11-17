@@ -1,12 +1,12 @@
 import { hash } from "bcryptjs";
 import { eq } from "drizzle-orm";
-import { getDb, hasPostgres } from "../src/db/client";
+import { getDb, hasDb } from "../src/db/client";
 import { users, userProfiles, roles, userRoles, organizations } from "../src/db/schema";
 import { randomUUID } from "crypto";
 
 async function main() {
-  if (!hasPostgres()) {
-    console.error("PostgreSQL connection is required for seeding.");
+  if (!hasDb()) {
+    console.error("DATABASE_URL is not set. MySQL connection is required for seeding.");
     process.exit(1);
   }
 
@@ -20,14 +20,15 @@ async function main() {
 
   if (!orgId) {
     console.log("Creating DEMO_ORG organization...");
-    const result = await db.insert(organizations).values({
+    orgId = randomUUID();
+    await db.insert(organizations).values({
+      id: orgId,
       name: "Demo Organization",
       code: "DEMO_ORG",
-    }).returning({ id: organizations.id });
-    orgId = result[0].id;
+    });
   }
 
-  // Seed roles table (if we are using the new roles table alongside the enum)
+  // Seed roles table
   const defaultRoles = [
     { name: "SUPER_ADMIN", description: "System administrator with full access" },
     { name: "ORG_ADMIN", description: "Organization level administrator" },
@@ -40,7 +41,7 @@ async function main() {
     const existing = await db.select().from(roles).where(eq(roles.name, role.name)).limit(1);
     if (existing.length === 0) {
       console.log(`Creating role ${role.name}...`);
-      await db.insert(roles).values(role);
+      await db.insert(roles).values({ id: randomUUID(), ...role });
     }
   }
 
@@ -49,7 +50,7 @@ async function main() {
     {
       email: "admin@statiq.demo",
       password: "demo123",
-      role: "ORG_ADMIN" as const,
+      role: "ORG_ADMIN",
       username: "demoadmin",
       firstName: "Kavita",
       lastName: "Iyer",
@@ -57,7 +58,7 @@ async function main() {
     {
       email: "orgadmin@statiq.demo",
       password: "demo123",
-      role: "ORG_ADMIN" as const,
+      role: "ORG_ADMIN",
       username: "orgadmin",
       firstName: "Org",
       lastName: "Admin",
@@ -65,7 +66,7 @@ async function main() {
     {
       email: "trainer@statiq.demo",
       password: "demo123",
-      role: "TRAINER" as const,
+      role: "TRAINER",
       username: "demotrainer",
       firstName: "Ravi",
       lastName: "Menon",
@@ -73,7 +74,7 @@ async function main() {
     {
       email: "learner@statiq.demo",
       password: "demo123",
-      role: "LEARNER" as const,
+      role: "LEARNER",
       username: "demolearner",
       firstName: "Ananya",
       lastName: "Sharma",
@@ -82,25 +83,26 @@ async function main() {
 
   for (const u of demoUsers) {
     const existingUser = await db.select().from(users).where(eq(users.email, u.email)).limit(1);
-    
+
     if (existingUser.length === 0) {
       console.log(`Creating user ${u.email}...`);
       const passwordHash = await hash(u.password, 10);
-      
-      const insertedUser = await db.insert(users).values({
+      const userId = randomUUID();
+
+      await db.insert(users).values({
+        id: userId,
         email: u.email,
         passwordHash,
         role: u.role,
         organizationId: orgId,
         username: u.username,
         emailVerified: true,
-        status: 'ACTIVE',
-      }).returning({ id: users.id });
-      
-      const userId = insertedUser[0].id;
-      
+        status: "ACTIVE",
+      });
+
       // Create user profile
       await db.insert(userProfiles).values({
+        id: randomUUID(),
         userId,
         firstName: u.firstName,
         lastName: u.lastName,
@@ -116,17 +118,24 @@ async function main() {
       }
     } else {
       const passwordHash = await hash(u.password, 10);
-      await db.update(users).set({
-        passwordHash,
-        role: u.role,
-        status: "ACTIVE",
-        isActive: true,
-      }).where(eq(users.id, existingUser[0].id));
+      await db
+        .update(users)
+        .set({
+          passwordHash,
+          role: u.role,
+          status: "ACTIVE",
+          isActive: true,
+        })
+        .where(eq(users.id, existingUser[0].id));
       console.log(`User ${u.email} already exists, password reset to demo123.`);
     }
   }
 
   console.log("Authentication data seeded successfully.");
+  process.exit(0);
 }
 
-main().catch(console.error).finally(() => process.exit(0));
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

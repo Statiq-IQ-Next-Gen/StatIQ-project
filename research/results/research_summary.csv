@@ -1,0 +1,57 @@
+research_area,method,metric,value
+Recommendation,Content-Based,Precision@5,1.0
+Recommendation,Content-Based,Recall@5,0.3327668
+Recommendation,Content-Based,NDCG@5,0.9988908
+Recommendation,Content-Based,Competency Coverage@5,0.3992
+Recommendation,Generic,Precision@5,0.422
+Recommendation,Generic,Recall@5,0.1406526
+Recommendation,Generic,NDCG@5,0.422
+Recommendation,Generic,Competency Coverage@5,0.1688
+Recommendation,Proposed StatIQ,Precision@5,1.0
+Recommendation,Proposed StatIQ,Recall@5,0.3333
+Recommendation,Proposed StatIQ,NDCG@5,1.0
+Recommendation,Proposed StatIQ,Competency Coverage@5,0.7456
+Independent Recommendation,Generic,Precision@5,0.422
+Independent Recommendation,Generic,Recall@5,0.1406666666666666
+Independent Recommendation,Generic,NDCG@5,0.422
+Independent Recommendation,Generic,Relevant Course Coverage@5,0.1111111111111111
+Independent Recommendation,Content-Based,Precision@5,0.9984
+Independent Recommendation,Content-Based,Recall@5,0.3327999999999999
+Independent Recommendation,Content-Based,NDCG@5,0.9988909062905796
+Independent Recommendation,Content-Based,Relevant Course Coverage@5,0.7333333333333333
+Independent Recommendation,Proposed StatIQ,Precision@5,1.0
+Independent Recommendation,Proposed StatIQ,Recall@5,0.3333333333333333
+Independent Recommendation,Proposed StatIQ,NDCG@5,1.0
+Independent Recommendation,Proposed StatIQ,Relevant Course Coverage@5,1.0
+Personalization,Content-Based,Gap Alignment@5,1.0
+Personalization,Content-Based,High-Priority Gap Coverage@5,0.5375356
+Personalization,Content-Based,Average Recommended Gap@5,21.5544
+Personalization,Generic,Gap Alignment@5,0.37
+Personalization,Generic,High-Priority Gap Coverage@5,0.188933
+Personalization,Generic,Average Recommended Gap@5,7.5988
+Personalization,Proposed StatIQ,Gap Alignment@5,0.9664
+Personalization,Proposed StatIQ,High-Priority Gap Coverage@5,0.9220334
+Personalization,Proposed StatIQ,Average Recommended Gap@5,26.0492
+MCQ Generation,Rule-Based NLP,Total Questions,76.0
+MCQ Generation,Rule-Based NLP,Correct Answer Validity,1.0
+MCQ Generation,Rule-Based NLP,Option Uniqueness,1.0
+MCQ Generation,Rule-Based NLP,Average Distractor Quality,1.0
+MCQ Generation,Rule-Based NLP,Average Relevance,1.0
+MCQ Generation,Rule-Based NLP,Source Traceability,1.0
+MCQ Generation,Rule-Based NLP,Duplicate Rate,0.0
+MCQ Generation,Rule-Based NLP,Average Quality Score,1.0
+MCQ Generation,Rule-Based NLP,Easy Questions,57.0
+MCQ Generation,Rule-Based NLP,Medium Questions,19.0
+MCQ Generation,Rule-Based NLP,Hard Questions,0.0
+MCQ Generation,Rule-Based NLP,High Quality Questions,76.0
+MCQ Generation,Rule-Based NLP,Medium Quality Questions,0.0
+MCQ Generation,Rule-Based NLP,Questions Needing Review,0.0
+Learning Gain,Synthetic Pre/Post,Total learner-competency records,150.0
+Learning Gain,Synthetic Pre/Post,Average Pre-Test Score,52.5
+Learning Gain,Synthetic Pre/Post,Average Post-Test Score,67.12
+Learning Gain,Synthetic Pre/Post,Average Absolute Improvement,14.62
+Learning Gain,Synthetic Pre/Post,Average Improvement Percentage,29.14
+Learning Gain,Synthetic Pre/Post,Average Gap Reduction,14.4
+Learning Gain,Synthetic Pre/Post,Average Gap Reduction Percentage,6.81
+Learning Gain,Synthetic Pre/Post,Records Achieving Competency Target,4.0
+Learning Gain,Synthetic Pre/Post,Records Showing Improvement,150.0

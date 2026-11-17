@@ -42,21 +42,23 @@ export async function PUT(req: Request) {
     
     let profile;
     if (existing.length > 0) {
-      const [updated] = await db.update(learnerProfiles)
+      await db.update(learnerProfiles)
         .set({
           ...data,
-          updatedAt: new Date().toISOString(),
+          updatedAt: new Date(),
         })
-        .where(eq(learnerProfiles.userId, session.id))
-        .returning();
+        .where(eq(learnerProfiles.userId, session.id));
+      const [updated] = await db.select().from(learnerProfiles).where(eq(learnerProfiles.userId, session.id));
       profile = updated;
     } else {
-      const [inserted] = await db.insert(learnerProfiles)
+      const id = crypto.randomUUID();
+      await db.insert(learnerProfiles)
         .values({
+          id,
           ...data,
           userId: session.id,
-        })
-        .returning();
+        });
+      const [inserted] = await db.select().from(learnerProfiles).where(eq(learnerProfiles.id, id));
       profile = inserted;
     }
 

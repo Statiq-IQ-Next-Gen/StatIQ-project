@@ -9,13 +9,13 @@ export function getGroqClient() {
 }
 
 export function getConfiguredModel() {
-  return process.env.GROQ_MODEL || process.env.AI_MODEL || "groq/compound";
+  return process.env.GROQ_MODEL || process.env.AI_MODEL || "openai/gpt-oss-120b";
 }
 
 export async function createCompletion(messages: any[], options: any = {}) {
   const groq = getGroqClient();
   const model = getConfiguredModel();
-  
+
   try {
     const response = await groq.chat.completions.create({
       model,
@@ -23,11 +23,11 @@ export async function createCompletion(messages: any[], options: any = {}) {
       temperature: options.temperature ?? 0.2,
       ...options
     });
-    
+
     if (!response || !response.choices || response.choices.length === 0 || !response.choices[0].message) {
       throw new Error("Invalid response format from Groq API");
     }
-    
+
     return {
       content: response.choices[0].message.content,
       modelUsed: model

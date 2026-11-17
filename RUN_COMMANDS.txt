@@ -1,0 +1,134 @@
+================================================================================
+STATIQ AI - COMPLETE RUN COMMANDS BY DIRECTORY
+================================================================================
+
+SERVICE & PORT OVERVIEW:
+--------------------------------------------------------------------------------
+1. MySQL Database           : Port 3306 (Local Windows MySQL Service / statiq_ai)
+2. ChromaDB (Vector DB)     : Port 8003 (nextgen-engine)
+3. llama-server (Local Qwen): Port 8082 (nextgen-engine)
+4. FastAPI Engine           : Port 8001 (nextgen-engine)
+5. MoSPI MCP Server         : Port 8000 (esankhyiki-mcp)
+6. Backend API              : Port 4000 (statiq-ai-backend)
+7. Frontend Web Application : Port 3000 (root directory)
+
+================================================================================
+DATABASE CONNECTION (MYSQL):
+================================================================================
+Local MySQL URI: mysql://root:123ewq@127.0.0.1:3306/statiq_ai
+Ensure your local Windows MySQL service is running (Services -> MySQL80 / MySQL).
+
+To push schema changes to MySQL:
+cd D:\Projects\StatIQ-AI-project
+npm run db:push
+
+To seed the MySQL database:
+cd D:\Projects\StatIQ-AI-project
+npm run db:seed
+
+================================================================================
+RECOMMENDED STARTUP ORDER (OPEN SEPARATE POWERSHELL TERMINALS):
+================================================================================
+
+--------------------------------------------------------------------------------
+TERMINAL 1: LOCAL MYSQL SERVICE (PORT 3306)
+--------------------------------------------------------------------------------
+Verify MySQL service is running in Windows:
+Get-Service -Name *mysql*
+
+If stopped, start it:
+Start-Service -Name MySQL80
+
+--------------------------------------------------------------------------------
+TERMINAL 2: CHROMADB VECTOR STORE (PORT 8003)
+--------------------------------------------------------------------------------
+Directory: D:\Projects\StatIQ-AI-project\nextgen-engine
+
+Command:
+cd D:\Projects\StatIQ-AI-project\nextgen-engine
+.\.venv\Scripts\chroma run --port 8003
+
+--------------------------------------------------------------------------------
+TERMINAL 3: LLAMA-SERVER (LOCAL QWEN MODEL) (PORT 8082)
+--------------------------------------------------------------------------------
+Directory: D:\Projects\StatIQ-AI-project\nextgen-engine
+
+Command:
+cd D:\Projects\StatIQ-AI-project\nextgen-engine
+.\llama-server.exe -m .\models\qwen2.5-0.5b-instruct-q4_k_m.gguf --host 127.0.0.1 --port 8082
+
+--------------------------------------------------------------------------------
+TERMINAL 4: NEXTGEN FASTAPI INTELLIGENCE ENGINE (PORT 8001)
+--------------------------------------------------------------------------------
+Directory: D:\Projects\StatIQ-AI-project\nextgen-engine
+
+Command:
+cd D:\Projects\StatIQ-AI-project\nextgen-engine
+.\.venv\Scripts\uvicorn main:app --reload --host 127.0.0.1 --port 8001
+
+--------------------------------------------------------------------------------
+TERMINAL 5: MOSPI ESANKHYIKI MCP SERVER (PORT 8000)
+--------------------------------------------------------------------------------
+Directory: D:\Projects\StatIQ-AI-project\esankhyiki-mcp
+
+Command:
+cd D:\Projects\StatIQ-AI-project\esankhyiki-mcp
+.\.venv\Scripts\fastmcp run mospi_server.py:mcp --transport http --port 8000
+
+--------------------------------------------------------------------------------
+TERMINAL 6: STATIQ AI BACKEND API (PORT 4000)
+--------------------------------------------------------------------------------
+Directory: D:\Projects\StatIQ-AI-project\statiq-ai-backend
+
+Command:
+cd D:\Projects\StatIQ-AI-project\statiq-ai-backend
+npm run dev
+
+--------------------------------------------------------------------------------
+TERMINAL 7: STATIQ AI FRONTEND WEB APPLICATION (PORT 3000)
+--------------------------------------------------------------------------------
+Directory: D:\Projects\StatIQ-AI-project
+
+Command:
+cd D:\Projects\StatIQ-AI-project
+npm run dev
+
+URL: http://localhost:3000
+Learner Dashboard: http://localhost:3000/learner
+Secure Assessment URL: http://localhost:3000/learner/assessments
+
+================================================================================
+ONE-OFF / MAINTENANCE COMMANDS
+================================================================================
+
+A. INGEST MOSPI DOCUMENTS INTO CHROMADB RAG:
+(Ensure Terminal 2 ChromaDB on port 8003 is running first)
+cd D:\Projects\StatIQ-AI-project\nextgen-engine
+.\.venv\Scripts\python.exe rag/ingest_mospi.py
+
+B. RUN UNIT & SECURITY TEST SUITES:
+cd D:\Projects\StatIQ-AI-project
+npm run test
+
+C. RUN TYPESCRIPT TYPECHECK:
+cd D:\Projects\StatIQ-AI-project
+npm run typecheck
+
+D. RUN ESLINT LINTER:
+cd D:\Projects\StatIQ-AI-project
+npm run lint
+
+================================================================================
+KILL / STOP ANY PORT IN POWERSHELL:
+================================================================================
+Replace <PORT> with the target port number:
+Stop-Process -Id (Get-NetTCPConnection -LocalPort <PORT>).OwningProcess -Force
+
+Examples:
+Stop-Process -Id (Get-NetTCPConnection -LocalPort 8082).OwningProcess -Force
+Stop-Process -Id (Get-NetTCPConnection -LocalPort 8001).OwningProcess -Force
+Stop-Process -Id (Get-NetTCPConnection -LocalPort 8003).OwningProcess -Force
+Stop-Process -Id (Get-NetTCPConnection -LocalPort 8000).OwningProcess -Force
+Stop-Process -Id (Get-NetTCPConnection -LocalPort 3000).OwningProcess -Force
+Stop-Process -Id (Get-NetTCPConnection -LocalPort 4000).OwningProcess -Force
+================================================================================

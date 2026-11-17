@@ -22,21 +22,23 @@ export async function PUT(req: Request) {
     
     let goal;
     if (existingGoal.length > 0) {
-      const [updated] = await db.update(careerGoals)
+      await db.update(careerGoals)
         .set({
           ...data,
-          updatedAt: new Date().toISOString(),
+          updatedAt: new Date(),
         })
-        .where(eq(careerGoals.learnerProfileId, profileId))
-        .returning();
+        .where(eq(careerGoals.learnerProfileId, profileId));
+      const [updated] = await db.select().from(careerGoals).where(eq(careerGoals.learnerProfileId, profileId));
       goal = updated;
     } else {
-      const [inserted] = await db.insert(careerGoals)
+      const id = crypto.randomUUID();
+      await db.insert(careerGoals)
         .values({
+          id,
           ...data,
           learnerProfileId: profileId,
-        })
-        .returning();
+        });
+      const [inserted] = await db.select().from(careerGoals).where(eq(careerGoals.id, id));
       goal = inserted;
     }
 

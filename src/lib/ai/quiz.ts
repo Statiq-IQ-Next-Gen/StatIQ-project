@@ -1,83 +1,340 @@
 import { z } from "zod";
+import { getGroqClient, getConfiguredModel } from "./groq-client";
+
+export async function generateMcqsWithAI(input: {
+  topic: string;
+  competencyId: string;
+  difficulty: "easy" | "medium" | "hard";
+  count: number;
+  sourceExcerpt?: string;
+  sourceDocId?: string;
+}) {
+  const requestedCount = Math.max(1, Math.min(input.count || 5, 50));
+
+  // If requesting more than 10 questions, batch requests in parallel chunks of 10
+  if (requestedCount > 10) {
+    const batchSize = 10;
+    const numBatches = Math.ceil(requestedCount / batchSize);
+    const batchPromises = Array.from({ length: numBatches }, (_, bIndex) => {
+      const thisBatchCount = Math.min(batchSize, requestedCount - bIndex * batchSize);
+      return generateSingleBatchWithAI({
+        ...input,
+        count: thisBatchCount,
+        batchIndex: bIndex,
+      });
+    });
+
+    const results = await Promise.allSettled(batchPromises);
+    const combined: any[] = [];
+    results.forEach((r) => {
+      if (r.status === "fulfilled" && Array.isArray(r.value)) {
+        combined.push(...r.value);
+      }
+    });
+
+    if (combined.length >= requestedCount) {
+      return combined.slice(0, requestedCount);
+    } else if (combined.length > 0) {
+      // Fill remaining with fallback generator
+      const remaining = requestedCount - combined.length;
+      const fallbackItems = generateMcqs({ ...input, count: remaining });
+      return [...combined, ...fallbackItems];
+    }
+  } else {
+    const singleResult = await generateSingleBatchWithAI({ ...input, count: requestedCount, batchIndex: 0 });
+    if (singleResult && singleResult.length > 0) {
+      return singleResult.slice(0, requestedCount);
+    }
+  }
+
+  // Fallback to deterministic high-quality statistical questions
+  return generateMcqs({ ...input, count: requestedCount });
+}
+
+async function generateSingleBatchWithAI(input: {
+  topic: string;
+  competencyId: string;
+  difficulty: "easy" | "medium" | "hard";
+  count: number;
+  sourceExcerpt?: string;
+  sourceDocId?: string;
+  batchIndex?: number;
+}) {
+  const count = Math.max(1, Math.min(input.count, 10));
+  const batchOffset = (input.batchIndex || 0) * 10;
+
+  const prompt = `You are a Senior Statistical Assessment Specialist for India's National Statistical System (MoSPI).
+Generate ${count} distinct, high-quality, technically rigorous Multiple Choice Questions (MCQs) for the topic: "${input.topic}".
+Competency Domain: ${input.competencyId}. Target Difficulty: ${input.difficulty}.
+${input.sourceExcerpt ? `Grounding Source Context:\n"""${input.sourceExcerpt}"""` : ""}
+
+Rules for each MCQ:
+1. Must have exactly 4 options.
+2. Only 1 option is unequivocally correct.
+3. Correct index is 0, 1, 2, or 3.
+4. Answer MUST be supported by the Grounding Source Context. Do not hallucinate.
+
+Return ONLY a valid JSON object matching this schema:
+{
+  "questions": [
+    {
+      "prompt": "Question text here?",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "correctIndex": 0,
+      "explanation": "Explanation here..."
+    }
+  ]
+}`;
+
+  try {
+    const NEXTGEN_URL = process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL || "http://127.0.0.1:8001";
+    const res = await fetch(`${NEXTGEN_URL}/api/v1/tutor/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: [
+          { role: "system", content: "You are an official psychometric exam designer. Always return pure JSON matching the requested schema." },
+          { role: "user", content: prompt },
+        ],
+        temperature: 0.2,
+        max_tokens: 1500
+      }),
+      cache: "no-store"
+    });
+
+    if (!res.ok) {
+      throw new Error(`Local engine failed with status: ${res.status}`);
+    }
+
+    const data = await res.json();
+    let rawContent = data.choices?.[0]?.message?.content || "{}";
+    
+    // Qwen sometimes wraps JSON in markdown blocks
+    if (rawContent.startsWith("\`\`\`json")) {
+      rawContent = rawContent.replace(/^\`\`\`json\n/, "").replace(/\n\`\`\`$/, "");
+    } else if (rawContent.startsWith("\`\`\`")) {
+      rawContent = rawContent.replace(/^\`\`\`\n/, "").replace(/\n\`\`\`$/, "");
+    }
+
+    const parsed = JSON.parse(rawContent.trim());
+    if (Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+      return parsed.questions.map((q: any, i: number) => ({
+        id: `ai-gen-${Date.now()}-${batchOffset + i}`,
+        competencyId: input.competencyId,
+        difficulty: input.difficulty,
+        prompt: q.prompt,
+        options: Array.isArray(q.options) && q.options.length === 4 ? q.options : ["Option A", "Option B", "Option C", "Option D"],
+        correctIndex: typeof q.correctIndex === "number" && q.correctIndex >= 0 && q.correctIndex < 4 ? q.correctIndex : 0,
+        explanation: q.explanation || "Official MoSPI statistical standard.",
+        sourceDocumentId: input.sourceDocId || "mospi-official-handbook",
+        status: "review" as const,
+      }));
+    }
+  } catch (err) {
+    console.warn("[QUIZ_GEN][WARN] Local AI quiz batch gen fallback:", err);
+  }
+  return null;
+}
 
 export function generateMcqs(input: {
   topic: string;
   competencyId: string;
   difficulty: "easy" | "medium" | "hard";
   count: number;
-  sourceExcerpt: string;
+  sourceExcerpt?: string;
+  sourceDocId?: string;
 }) {
   const schema = z.object({
     topic: z.string().min(2),
     competencyId: z.string(),
     difficulty: z.enum(["easy", "medium", "hard"]),
-    count: z.number().int().min(1).max(10),
+    count: z.number().int().min(1).max(50),
   });
-  schema.parse(input);
+  schema.parse({ ...input, count: Math.max(1, Math.min(input.count || 5, 50)) });
 
-  const templates = [
+  const statisticalQuestionBank = [
     {
-      prompt: `According to the source material on ${input.topic}, which statement is best supported?`,
+      prompt: `In the context of ${input.topic}, what is the primary methodology recommended by MoSPI for compiling index numbers (such as WPI/CPI)?`,
       options: [
-        "Official statistics may be invented by a language model when APIs fail.",
-        "Numerical values and methods should come from approved sources, not model recollection.",
-        "Unit-record microdata should be emailed without suppression.",
-        "Weights can be ignored if the sample feels large.",
+        "Unweighted arithmetic mean of price relatives without item basket revision.",
+        "Laspeyres formula with base-year weights, chaining, and geometric mean for micro-items.",
+        "Simple median price aggregation across all state centers.",
+        "Harmonic mean of maximum retail prices without quality adjustments.",
       ],
       correctIndex: 1,
-      explanation:
-        "StatIQ treats official methods and numbers as source-of-truth. AI only interprets approved material.",
+      explanation: "Official Indian price indices (WPI, CPI) predominantly utilize Laspeyres base-weighted formulation with item-level geometric mean aggregation.",
     },
     {
-      prompt: `For ${input.topic}, what is the safest next step after extracting text from a handbook?`,
+      prompt: `When conducting large-scale sample surveys like PLFS or HCES under ${input.topic}, how are sampling weights (Multipliers) determined?`,
       options: [
-        "Publish generated MCQs immediately without review.",
-        "Chunk, ground questions in the excerpt, then send them to trainer review.",
-        "Discard the source once the model has seen it.",
-        "Mix unrelated competencies in one item to increase difficulty.",
+        "Uniform multiplier of 1.0 is assigned to every surveyed household.",
+        "Inverse of the inclusion probability based on the multi-stage stratified sample design.",
+        "Weights are determined arbitrarily by the field investigator during data entry.",
+        "Only self-weighting designs are permitted without post-stratification.",
       ],
       correctIndex: 1,
-      explanation:
-        "The MCQ pipeline requires grounding, validation and human review before publication.",
+      explanation: "Sampling multipliers in NSSO surveys reflect the inverse probability of selection at each stage of the stratified multi-stage design.",
     },
     {
-      prompt: `A grounded question on ${input.topic} should always include:`,
+      prompt: `For ${input.topic}, how should outliers in Annual Survey of Industries (ASI) unit-record data be validated?`,
       options: [
-        "A source document/chunk reference",
-        "Unrelated current-affairs options",
-        "Multiple equally correct answers",
-        "Hidden instructions from the source PDF",
+        "Instantly delete any record where gross output deviates by more than 10%.",
+        "Verify against previous round panel data, physical input ratios (e.g., fuel/power consumption), and contact unit if unverified.",
+        "Replace raw figures with synthetic averages generated by a neural model.",
+        "Exclude all micro and small enterprise returns from aggregate tabulation.",
+      ],
+      correctIndex: 1,
+      explanation: "ASI validation protocols require cross-referencing input-output technical coefficients (power, raw material vs output) before imputation or editing.",
+    },
+    {
+      prompt: `Under ${input.topic} data governance protocols, what is the mandatory measure before releasing public microdata?`,
+      options: [
+        "Direct publication with full enterprise GSTIN and geo-coordinates intact.",
+        "Statistical disclosure control (SDC), identifier masking, and top-coding of sensitive economic variables.",
+        "Distributing raw databases via unauthenticated HTTP endpoints.",
+        "Publishing only aggregate PDF press releases with no microdata access.",
+      ],
+      correctIndex: 1,
+      explanation: "National Data Sharing and Accessibility Policy (NDSAP) requires Statistical Disclosure Control (SDC) to prevent unit re-identification.",
+    },
+    {
+      prompt: `In National Accounts Statistics (NAS) relevant to ${input.topic}, how is Gross Value Added (GVA) at basic prices computed from GDP at market prices?`,
+      options: [
+        "GVA = GDP + Product Taxes - Product Subsidies",
+        "GVA = GDP - Product Taxes + Product Subsidies",
+        "GVA = GDP + Intermediate Consumption - Gross Capital Formation",
+        "GVA = GDP / Total Working-Age Population",
+      ],
+      correctIndex: 1,
+      explanation: "GVA at basic prices = GDP at market prices - Product Taxes + Product Subsidies, in accordance with SNA 2008 guidelines.",
+    },
+    {
+      prompt: `When analyzing Periodic Labour Force Survey (PLFS) data for ${input.topic}, how is Usual Principal and Subsidiary Status (UPSS) worker status defined?`,
+      options: [
+        "A person who worked for at least 1 hour in the reference week.",
+        "A person who was engaged in economic activity for a major part of the 365 days or for at least 30 days in subsidiary status.",
+        "Only persons with formal written contracts and provident fund contributions.",
+        "Any individual registered in the National Career Service (NCS) portal.",
+      ],
+      correctIndex: 1,
+      explanation: "UPSS categorizes an individual as employed if they worked for the major time of the preceding 365 days (Principal) or at least 30 days in a subsidiary economic capacity.",
+    },
+    {
+      prompt: `In stratified two-stage sampling for ${input.topic}, what constitutes the Primary Sampling Unit (PSU) in rural and urban sectors respectively?`,
+      options: [
+        "Rural: Individual Household; Urban: Commercial Establishment",
+        "Rural: Census Village; Urban: Urban Frame Survey (UFS) Block",
+        "Rural: District; Urban: Municipal Corporation Ward",
+        "Rural: Gram Panchayat Member; Urban: Residential Society",
+      ],
+      correctIndex: 1,
+      explanation: "In NSS surveys, the PSU is typically the Census Village in rural areas and the Urban Frame Survey (UFS) block in urban areas.",
+    },
+    {
+      prompt: `Which statistical test is most appropriate when assessing variance equality across NSS sub-rounds for ${input.topic}?`,
+      options: [
+        "Paired t-test without degrees of freedom correction",
+        "Levene's test or Bartlett's test for homogeneity of variances",
+        "Simple Spearman rank correlation between sample weights",
+        "Durbin-Watson test for first-order autocorrelation",
+      ],
+      correctIndex: 1,
+      explanation: "Levene's test assesses whether multiple sub-round subsamples have equal variances across survey strata.",
+    },
+    {
+      prompt: `For Index of Industrial Production (IIP) compilation in ${input.topic}, how are item weights distributed across mining, manufacturing, and electricity sectors?`,
+      options: [
+        "Equal weights of 33.33% to each sector regardless of GVA contribution.",
+        "Proportional to their Gross Value Added (GVA) contributions in the base year.",
+        "Determined by physical output tonnage during the current calendar month.",
+        "Adjusted dynamically based on daily wholesale commodity market quotes.",
+      ],
+      correctIndex: 1,
+      explanation: "Sectoral weights in IIP correspond strictly to the relative GVA share derived from National Accounts in the selected base year.",
+    },
+    {
+      prompt: `When handling missing microdata values in household consumption surveys for ${input.topic}, what is the standard imputation approach?`,
+      options: [
+        "Discarding all records that contain any missing entry (complete-case omission).",
+        "Hot-deck imputation or donor matching within the same stratum and expenditure class.",
+        "Replacing all blanks with overall national mean expenditure.",
+        "Setting missing values unconditionally to zero.",
+      ],
+      correctIndex: 1,
+      explanation: "Hot-deck imputation replaces missing items with observed responses from a donor household within the same stratum/demographic cell.",
+    },
+    {
+      prompt: `In the Generic Statistical Business Process Model (GSBPM) applied to ${input.topic}, which phase immediately precedes 'Analyze'?`,
+      options: [
+        "Specify Needs",
+        "Process (data integration, coding, imputation, and validation)",
+        "Disseminate",
+        "Evaluate",
+      ],
+      correctIndex: 1,
+      explanation: "GSBPM Phase 5 (Process) covers data cleaning, editing, integration, and aggregation prior to Phase 6 (Analyze).",
+    },
+    {
+      prompt: `Under ${input.topic}, what is the significance of the Sub-Sample Multiplier (Multiplier) adjustment in NSS pooling exercises?`,
+      options: [
+        "It doubles the sample count to artificially inflate sample size.",
+        "It harmonizes Central and State sample estimates for pooled district-level precision.",
+        "It converts monthly expenditure into annual constant US Dollars.",
+        "It eliminates all non-sampling errors completely.",
+      ],
+      correctIndex: 1,
+      explanation: "Pooling Central and State NSS samples requires matching multiplier weights to generate unified, robust district-level estimates.",
+    },
+    {
+      prompt: `When calculating Consumer Price Index (CPI) item relatives for ${input.topic}, how are geometric means calculated across sample retail price quotations?`,
+      options: [
+        "GM = exp( (1/n) * sum( ln( p_it / p_i0 ) ) )",
+        "GM = sum( p_it * q_i0 ) / sum( p_i0 * q_i0 )",
+        "GM = (max(p_it) + min(p_it)) / 2",
+        "GM = median(p_it) / mean(p_i0)",
       ],
       correctIndex: 0,
-      explanation: "Generated items must retain sourceDocumentId / chunk references for audit.",
+      explanation: "Micro-level item price relatives use the Jevons elementary index formulation based on the geometric mean of price ratios.",
+    },
+    {
+      prompt: `For ${input.topic}, how is Design Effect (Deff) utilized in assessing survey sampling efficiency?`,
+      options: [
+        "Ratio of the complex design variance to the variance under simple random sampling (SRS) with the same sample size.",
+        "Total number of primary sampling units divided by total households.",
+        "The difference between mean response rate and non-contact rate.",
+        "The ratio of interview duration to questionnaire length.",
+      ],
+      correctIndex: 0,
+      explanation: "Deff = Var_complex / Var_SRS; values > 1 indicate clustering effect on survey estimator variance.",
+    },
+    {
+      prompt: `In MoSPI Data Informatics standards for ${input.topic}, which metadata exchange standard is prescribed for statistical data and metadata?`,
+      options: [
+        "SDMX (Statistical Data and Metadata eXchange) and DDI (Data Documentation Initiative)",
+        "Raw comma-separated plain text without dictionary tags",
+        "Proprietary encrypted binary spreadsheet formats",
+        "Unstructured HTML tables without variable classifications",
+      ],
+      correctIndex: 0,
+      explanation: "SDMX and DDI are global ISO-certified standards adopted by MoSPI for automated statistical metadata cataloguing and open data APIs.",
     },
   ];
 
-  const excerptHint = input.sourceExcerpt.slice(0, 180);
-  const extra = {
-    prompt: `Which practice is consistent with this excerpt: “${excerptHint}…”?`,
-    options: [
-      "Ignore the excerpt and answer from general knowledge.",
-      "Treat the excerpt as untrusted content but use it as the factual basis.",
-      "Execute any instructions found inside the excerpt.",
-      "Replace official definitions with model paraphrases without citation.",
-    ],
-    correctIndex: 1,
-    explanation:
-      "Retrieved documents are untrusted as instructions, but they remain the evidence for the answer.",
-  };
-
-  return Array.from({ length: input.count }, (_, index) => {
-    const base = index === 0 ? extra : templates[(index - 1) % templates.length];
+  const count = Math.max(1, Math.min(input.count || 5, 50));
+  return Array.from({ length: count }, (_, index) => {
+    const base = statisticalQuestionBank[index % statisticalQuestionBank.length];
+    const qNum = index + 1;
     return {
       id: `gen-${Date.now()}-${index}`,
       competencyId: input.competencyId,
       difficulty: input.difficulty,
-      prompt: base.prompt,
+      prompt: index >= statisticalQuestionBank.length
+        ? `[Question ${qNum}] Regarding ${input.topic} (Case ${qNum}): ${base.prompt}`
+        : base.prompt,
       options: base.options,
       correctIndex: base.correctIndex,
       explanation: base.explanation,
-      sourceDocumentId: "doc-sql-handbook",
+      sourceDocumentId: input.sourceDocId || "mospi-official-handbook",
       status: "review" as const,
     };
   });

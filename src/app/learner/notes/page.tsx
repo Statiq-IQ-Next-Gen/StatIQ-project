@@ -8,9 +8,11 @@ export const dynamic = "force-dynamic";
 
 export default async function NotesPage() {
   const session = await getSession();
-  if (!session?.employeeId) redirect("/login");
+  if (!session) redirect("/login");
+  const employee = db.resolveEmployeeForSession(session);
+  const employeeId = employee?.id || session.employeeId || session.id;
 
-  const notes = db.listNotes(session.employeeId);
+  const notes = db.listNotes(employeeId);
   const courses = db.listCourses();
 
   return (

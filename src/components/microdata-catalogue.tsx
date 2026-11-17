@@ -12,22 +12,16 @@ import {
 import {
   Search,
   Database,
-  Layers,
   ArrowUpRight,
   AlertCircle,
   RefreshCw,
   CheckCircle2,
   FileText,
   ShieldCheck,
-  Filter,
-  Calendar,
-  Building2,
-  Sparkles,
-  ExternalLink,
   ChevronLeft,
   ChevronRight,
-  BookOpen,
 } from "lucide-react";
+import { useTranslation } from "@/components/language/language-provider";
 
 const PRESET_QUERIES = [
   { label: "All Surveys", query: "", count: "187" },
@@ -49,6 +43,7 @@ export function MicrodataCatalogue({
   detailsBase?: string;
   allowAssign?: boolean;
 }) {
+  const { t, tEntity } = useTranslation();
   const [q, setQ] = useState(initialQuery);
   const [page, setPage] = useState(1);
   const [data, setData] = useState<DatasetsResponse | null>(initialData);
@@ -88,7 +83,6 @@ export function MicrodataCatalogue({
   const pageSize = data && data.mode === "LIVE" ? data.pageSize ?? 15 : 15;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-  // Client-side collection filter if applied
   const datasets = useMemo(() => {
     if (selectedRepo === "ALL") return rawDatasets;
     return rawDatasets.filter((d) => {
@@ -97,6 +91,15 @@ export function MicrodataCatalogue({
     });
   }, [rawDatasets, selectedRepo]);
 
+  const presetQueries = [
+    { label: t("microdata.presetAll", "All Surveys"), query: "", count: "187" },
+    { label: t("microdata.presetPlfs", "👥 PLFS (Labour Force)"), query: "PLFS", count: "14" },
+    { label: t("microdata.presetAsi", "🏭 ASI (Industries)"), query: "ASI", count: "52" },
+    { label: t("microdata.presetHces", "🛒 HCES (Household Consumption)"), query: "HCES", count: "3" },
+    { label: t("microdata.presetAsuse", "🏢 ASUSE (Enterprises)"), query: "ASUSE", count: "4" },
+    { label: t("microdata.presetNss", "📊 NSS (National Sample Survey)"), query: "NSS", count: "108" },
+  ];
+
   return (
     <section className="space-y-6">
       {/* Real-time Status & Provenance Strip */}
@@ -104,20 +107,20 @@ export function MicrodataCatalogue({
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-label-caps uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-sm">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            LIVE MoSPI Microdata
+            {t("microdata.liveBadge", "LIVE MoSPI Microdata")}
           </span>
           <span className="text-on-surface-variant font-medium">
-            <strong className="text-on-surface">{total}</strong> Official Surveys Available
+            <strong className="text-on-surface">{total}</strong> {t("microdata.surveysAvailable", "Official Surveys Available")}
           </span>
           <span className="hidden sm:inline-block text-outline-variant">•</span>
           <span className="hidden sm:inline-flex items-center gap-1 text-on-surface-variant">
             <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-            Zero-Trust Credential Isolation
+            {t("microdata.zeroTrust", "Zero-Trust Credential Isolation")}
           </span>
         </div>
 
         <div className="flex items-center gap-2 text-on-surface-variant text-[11px]">
-          <span>Gateway:</span>
+          <span>{t("microdata.gateway", "Gateway")}:</span>
           <code className="px-1.5 py-0.5 rounded bg-surface-container-high font-mono text-primary font-semibold">
             microdata.gov.in
           </code>
@@ -139,7 +142,7 @@ export function MicrodataCatalogue({
             <input
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
-              placeholder="Search official surveys (e.g. PLFS, ASI, HCES, ASUSE, NSS, Employment, Consumption)..."
+              placeholder={t("microdata.search", "Search official surveys (e.g. PLFS, ASI, HCES, ASUSE, NSS, Employment, Consumption)...")}
               className="w-full pl-11 pr-4 py-3 rounded-2xl bg-surface-container-high/60 border border-outline-variant/40 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-sans"
             />
             {inputVal && (
@@ -152,50 +155,50 @@ export function MicrodataCatalogue({
                 }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-on-surface-variant hover:text-on-surface px-2 py-0.5 rounded-md hover:bg-surface-container-high"
               >
-                Clear
+                {t("common.cancel", "Clear")}
               </button>
             )}
           </div>
 
           <button
             type="submit"
-            className="glow-button px-6 py-3 rounded-2xl font-label-caps uppercase text-xs tracking-wider font-bold text-black flex items-center justify-center gap-2 shadow-md transition-transform active:scale-95"
+            className="glow-button px-6 py-3 rounded-2xl font-sans uppercase text-xs tracking-wider font-bold text-black flex items-center justify-center gap-2 shadow-md transition-transform active:scale-95"
           >
             <Search className="w-3.5 h-3.5" />
-            Search Microdata
+            {t("microdata.searchBtn", "Search Microdata")}
           </button>
         </form>
 
         {/* Quick Filter Preset Chips */}
         <div className="space-y-2 pt-2 border-t border-outline-variant/15">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-label-caps uppercase tracking-wider text-on-surface-variant font-semibold">
-              Research Presets:
+            <span className="text-xs font-sans uppercase tracking-wider text-on-surface-variant font-bold">
+              {t("microdata.presets", "Research Presets:")}
             </span>
             {loading && (
               <span className="text-primary text-[11px] flex items-center gap-1.5 animate-pulse font-medium">
                 <RefreshCw className="w-3 h-3 animate-spin" />
-                Querying official gateway…
+                {t("common.loading", "Querying official gateway…")}
               </span>
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {PRESET_QUERIES.map((preset) => {
+            {presetQueries.map((preset) => {
               const isActive = q === preset.query;
               return (
                 <button
-                  key={preset.label}
+                  key={preset.query || "all"}
                   type="button"
                   onClick={() => {
                     setInputVal(preset.query);
                     setQ(preset.query);
                     setPage(1);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-sans transition-all flex items-center gap-1.5 ${
                     isActive
-                      ? "bg-primary text-black font-semibold shadow-sm scale-105"
-                      : "bg-surface-container-high/60 border border-outline-variant/30 text-on-surface-variant hover:text-on-surface hover:border-primary/40 hover:bg-surface-container-high"
+                      ? "bg-primary text-white font-bold shadow-md scale-105"
+                      : "bg-surface-container-high/60 border border-outline-variant/30 text-on-surface-variant hover:text-on-surface hover:border-primary/40 hover:bg-surface-container-high font-medium"
                   }`}
                 >
                   <span>{preset.label}</span>
@@ -216,11 +219,6 @@ export function MicrodataCatalogue({
           <p className="text-on-surface-variant leading-relaxed">
             <strong>{data.mode}:</strong> {data.error}
           </p>
-          {data.mode === "RATE_LIMITED" ? (
-            <p className="text-[11px] text-amber-500/80">
-              The MoSPI Microdata portal rate limit is active. Cached surveys remain accessible.
-            </p>
-          ) : null}
         </div>
       ) : null}
 
@@ -243,9 +241,11 @@ export function MicrodataCatalogue({
             <Database className="w-6 h-6 opacity-70" />
           </div>
           <div className="space-y-1">
-            <h3 className="font-semibold text-on-surface text-base">No Matching Surveys Found</h3>
+            <h3 className="font-semibold text-on-surface text-base">
+              {t("microdata.noSurveys", "No Matching Surveys Found")}
+            </h3>
             <p className="text-xs text-on-surface-variant max-w-md mx-auto">
-              No official datasets matched &ldquo;{q}&rdquo; on the MoSPI Microdata Portal. Try searching for PLFS, ASI, HCES, ASUSE, or NSS.
+              No official datasets matched &ldquo;{q}&rdquo; on the MoSPI Microdata Portal.
             </p>
           </div>
           <button
@@ -257,7 +257,7 @@ export function MicrodataCatalogue({
             }}
             className="px-4 py-2 rounded-xl bg-surface-container-high border border-outline-variant/40 text-xs font-semibold text-on-surface hover:border-primary/40 transition-colors"
           >
-            Reset All Filters
+            {t("courses.clearFilters", "Reset All Filters")}
           </button>
         </div>
       ) : null}
@@ -269,15 +269,15 @@ export function MicrodataCatalogue({
           <div className="hidden md:block glass-panel rounded-3xl border border-outline-variant/30 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1000px] text-left text-xs">
-                <thead className="bg-surface-container-high/80 border-b border-outline-variant/30 text-on-surface font-label-caps uppercase text-[11px] tracking-wider">
+                <thead className="bg-surface-container-high/80 border-b border-outline-variant/30 text-on-surface uppercase text-xs tracking-wider font-bold">
                   <tr>
-                    <th className="py-4 px-5 font-semibold">Survey Title & Scope</th>
-                    <th className="py-4 px-4 font-semibold">Official IDNO</th>
-                    <th className="py-4 px-4 font-semibold">Collection</th>
-                    <th className="py-4 px-4 font-semibold">Year / Period</th>
-                    <th className="py-4 px-4 font-semibold">Producer</th>
-                    <th className="py-4 px-4 font-semibold">Status</th>
-                    <th className="py-4 px-5 font-semibold text-right">Action</th>
+                    <th className="py-4 px-5">{t("microdata.titleCol", "Survey Title & Scope")}</th>
+                    <th className="py-4 px-4">{t("microdata.idnoCol", "Official IDNO")}</th>
+                    <th className="py-4 px-4">{t("microdata.collectionCol", "Collection")}</th>
+                    <th className="py-4 px-4">{t("microdata.yearCol", "Year / Period")}</th>
+                    <th className="py-4 px-4">{t("microdata.producerCol", "Producer")}</th>
+                    <th className="py-4 px-4">{t("microdata.statusCol", "Status")}</th>
+                    <th className="py-4 px-5 text-right">{t("microdata.actionCol", "Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant/15 text-on-surface-variant">
@@ -296,22 +296,22 @@ export function MicrodataCatalogue({
                             href={`${detailsBase}/${encodeURIComponent(key)}`}
                             className="font-semibold text-sm text-on-surface group-hover:text-primary transition-colors flex items-center gap-1.5"
                           >
-                            <span className="line-clamp-1">{title}</span>
+                            <span className="line-clamp-1">{tEntity(title)}</span>
                             <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-primary shrink-0" />
                           </Link>
                           <p className="text-[11px] text-on-surface-variant/80 line-clamp-1 mt-0.5">
-                            {fieldOrMissing(d.abstract ?? d.description ?? "Official Government Microdata Archive")}
+                            {tEntity(fieldOrMissing(d.abstract ?? d.description ?? "Official Government Microdata Archive"))}
                           </p>
                         </td>
 
                         <td className="py-4 px-4">
-                          <code className="font-mono text-[11px] text-primary bg-primary/5 px-2 py-1 rounded-md border border-primary/10">
+                          <code className="font-mono text-xs font-semibold text-primary bg-primary/10 px-2 py-1 rounded-md border border-primary/20">
                             {idno}
                           </code>
                         </td>
 
                         <td className="py-4 px-4">
-                          <span className="px-2.5 py-1 rounded-lg bg-surface-container-high text-[11px] font-label-caps text-on-surface font-medium border border-outline-variant/20">
+                          <span className="px-2.5 py-1 rounded-lg bg-surface-container-high text-xs text-on-surface font-semibold border border-outline-variant/20">
                             {repo}
                           </span>
                         </td>
@@ -321,12 +321,12 @@ export function MicrodataCatalogue({
                         </td>
 
                         <td className="py-4 px-4 max-w-[140px] truncate text-on-surface-variant text-[11px]">
-                          {producer}
+                          {tEntity(producer)}
                         </td>
 
                         <td className="py-4 px-4">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold font-label-caps uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                            <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-sm">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-500" />
                             VERIFIED
                           </span>
                         </td>
@@ -334,9 +334,9 @@ export function MicrodataCatalogue({
                         <td className="py-4 px-5 text-right">
                           <Link
                             href={`${detailsBase}/${encodeURIComponent(key)}`}
-                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-outline-variant/40 bg-surface-container-high/60 hover:bg-primary hover:text-black hover:border-primary text-[11px] font-label-caps uppercase tracking-wider font-semibold text-on-surface transition-all shadow-sm"
+                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-outline-variant/40 bg-surface-container-high/60 hover:bg-primary hover:text-black hover:border-primary text-xs uppercase tracking-wider font-bold text-on-surface transition-all shadow-sm"
                           >
-                            Explore →
+                            {t("microdata.explore", "Explore →")}
                           </Link>
                         </td>
                       </tr>
@@ -374,7 +374,7 @@ export function MicrodataCatalogue({
                     href={`${detailsBase}/${encodeURIComponent(key)}`}
                     className="block font-semibold text-sm text-on-surface hover:text-primary transition-colors leading-snug"
                   >
-                    {title}
+                    {tEntity(title)}
                   </Link>
 
                   <div className="text-xs space-y-1">
@@ -390,13 +390,13 @@ export function MicrodataCatalogue({
                       className="text-xs text-on-surface-variant hover:text-on-surface flex items-center gap-1"
                     >
                       <FileText className="w-3 h-3" />
-                      View Files
+                      {t("microdata.files", "View Files")}
                     </Link>
                     <Link
                       href={`${detailsBase}/${encodeURIComponent(key)}`}
                       className="px-3 py-1 rounded-lg bg-primary text-black text-xs font-bold font-label-caps uppercase tracking-wider"
                     >
-                      Explore →
+                      {t("microdata.explore", "Explore →")}
                     </Link>
                   </div>
                 </div>
@@ -407,9 +407,9 @@ export function MicrodataCatalogue({
           {/* Research Pagination Controls */}
           <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-surface-container-low/60 border border-outline-variant/20 text-xs">
             <div className="text-on-surface-variant">
-              Showing Page <strong className="text-on-surface">{page}</strong> of{" "}
+              {t("courses.showing", "Showing Page")} <strong className="text-on-surface">{page}</strong> {t("common.of", "of")}{" "}
               <strong className="text-on-surface">{totalPages}</strong> (
-              <span className="font-mono">{total}</span> total records)
+              <span className="font-mono">{total}</span> {t("microdata.records", "total records")})
             </div>
 
             <div className="flex items-center gap-2">
@@ -420,29 +420,8 @@ export function MicrodataCatalogue({
                 className="px-3.5 py-1.5 rounded-xl border border-outline-variant/40 bg-surface-container-high text-on-surface disabled:opacity-40 disabled:pointer-events-none hover:border-primary transition-colors flex items-center gap-1 font-medium text-xs"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
-                Previous
+                {t("common.back", "Previous")}
               </button>
-
-              <div className="hidden sm:flex items-center gap-1 font-mono text-xs">
-                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                  const pNum = i + 1;
-                  return (
-                    <button
-                      key={pNum}
-                      type="button"
-                      onClick={() => setPage(pNum)}
-                      className={`w-7 h-7 rounded-lg font-semibold transition-all ${
-                        page === pNum
-                          ? "bg-primary text-black shadow-sm"
-                          : "bg-surface-container-high/60 text-on-surface-variant hover:text-on-surface"
-                      }`}
-                    >
-                      {pNum}
-                    </button>
-                  );
-                })}
-                {totalPages > 5 && <span className="px-1 text-on-surface-variant">…</span>}
-              </div>
 
               <button
                 type="button"
@@ -450,24 +429,13 @@ export function MicrodataCatalogue({
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 className="px-3.5 py-1.5 rounded-xl border border-outline-variant/40 bg-surface-container-high text-on-surface disabled:opacity-40 disabled:pointer-events-none hover:border-primary transition-colors flex items-center gap-1 font-medium text-xs"
               >
-                Next
+                {t("common.next", "Next")}
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
         </div>
       )}
-
-      {/* Institutional Provenance & Verification Footer Banner */}
-      <div className="p-5 rounded-2xl bg-surface-container-lowest/60 border border-outline-variant/20 text-xs text-on-surface-variant space-y-1.5">
-        <div className="flex items-center gap-2 font-semibold text-on-surface text-[11px] font-label-caps uppercase tracking-wider">
-          <ShieldCheck className="w-4 h-4 text-emerald-500" />
-          Official MoSPI Data Governance & Provenance Notice
-        </div>
-        <p className="leading-relaxed text-[11px]">
-          All microdata catalogues, questionnaire schedules, and variable documentation originate from the National Data Archive (NADA) at <code>microdata.gov.in</code>. All requests flow through StatIQ AI&apos;s encrypted server proxy to guarantee that client applications never handle or expose upstream API credentials.
-        </p>
-      </div>
     </section>
   );
 }

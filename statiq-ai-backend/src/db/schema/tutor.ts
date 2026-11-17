@@ -1,40 +1,41 @@
-import { pgTable, uuid, text, varchar, timestamp, jsonb, index, pgEnum } from "drizzle-orm/pg-core";
+import {
+  mysqlTable,
+  varchar,
+  text,
+  timestamp,
+  json,
+  index,
+} from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 import { users } from "./org";
 
-export const tutorMessageRoleEnum = pgEnum("tutor_message_role", ["user", "assistant", "system"]);
-
-export const tutorConversations = pgTable(
+export const tutorConversations = mysqlTable(
   "tutor_conversations",
   {
-    id: uuid("id").defaultRandom().primaryKey(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
+    userId: varchar("user_id", { length: 36 }).notNull(),
     title: varchar("title", { length: 255 }).notNull().default("New Conversation"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (t) => ({
-    userIdx: index("tutor_conversations_user_idx").on(t.userId),
-  })
+  (t) => [
+    index("tutor_conversations_user_idx").on(t.userId),
+  ]
 );
 
-export const tutorMessages = pgTable(
+export const tutorMessages = mysqlTable(
   "tutor_messages",
   {
-    id: uuid("id").defaultRandom().primaryKey(),
-    conversationId: uuid("conversation_id")
-      .notNull()
-      .references(() => tutorConversations.id, { onDelete: "cascade" }),
-    role: tutorMessageRoleEnum("role").notNull(),
+    id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
+    conversationId: varchar("conversation_id", { length: 36 }).notNull(),
+    role: varchar("role", { length: 20 }).notNull(),
     content: text("content").notNull(),
-    sourceMetadata: jsonb("source_metadata").$type<any[]>(),
+    sourceMetadata: json("source_metadata"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => ({
-    conversationIdx: index("tutor_messages_conversation_idx").on(t.conversationId),
-  })
+  (t) => [
+    index("tutor_messages_conversation_idx").on(t.conversationId),
+  ]
 );
 
 export const tutorConversationsRelations = relations(tutorConversations, ({ many }) => ({

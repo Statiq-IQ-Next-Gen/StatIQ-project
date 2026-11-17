@@ -1,0 +1,96 @@
+question_id,source,competency,difficulty,quality_rating,correctness_rating,relevance_rating,distractor_quality_rating,duplicate_flag,question_text
+Q001,synthetic_STAT001_training_material.pdf,STAT001,Beginner,3.6,3.8,3.7,3.5,0,Which statement best supports understanding of Survey Design?
+Q002,synthetic_STAT001_training_material.pdf,STAT001,Intermediate,3.8,4.1,4.1,4.0,0,Which statement best supports understanding of Survey Design?
+Q003,synthetic_STAT001_training_material.pdf,STAT001,Advanced,4.0,4.4,4.5,4.5,0,Which statement best supports understanding of Survey Design?
+Q004,synthetic_STAT001_training_material.pdf,STAT001,Beginner,4.2,4.7,3.6,3.6,0,Which statement best supports understanding of Survey Design?
+Q005,synthetic_STAT001_training_material.pdf,STAT001,Intermediate,4.4,3.8,4.0,4.1,0,Which statement best supports understanding of Survey Design?
+Q006,synthetic_STAT002_training_material.pdf,STAT002,Beginner,4.1,4.3,4.2,4.0,0,Which statement best supports understanding of Sampling?
+Q007,synthetic_STAT002_training_material.pdf,STAT002,Intermediate,4.3,4.6,4.6,4.5,0,Which statement best supports understanding of Sampling?
+Q008,synthetic_STAT002_training_material.pdf,STAT002,Advanced,4.5,3.7,3.7,3.6,0,Which statement best supports understanding of Sampling?
+Q009,synthetic_STAT002_training_material.pdf,STAT002,Beginner,4.7,4.0,4.1,4.1,0,Which statement best supports understanding of Sampling?
+Q010,synthetic_STAT002_training_material.pdf,STAT002,Intermediate,4.9,4.3,4.5,4.6,0,Which statement best supports understanding of Sampling?
+Q011,synthetic_STAT003_training_material.pdf,STAT003,Beginner,4.6,4.8,4.7,4.5,0,Which statement best supports understanding of National Accounts?
+Q012,synthetic_STAT003_training_material.pdf,STAT003,Intermediate,4.8,3.9,3.8,3.6,0,Which statement best supports understanding of National Accounts?
+Q013,synthetic_STAT003_training_material.pdf,STAT003,Advanced,3.5,4.2,4.2,4.1,0,Which statement best supports understanding of National Accounts?
+Q014,synthetic_STAT003_training_material.pdf,STAT003,Beginner,3.7,4.5,4.6,4.6,0,Which statement best supports understanding of National Accounts?
+Q015,synthetic_STAT003_training_material.pdf,STAT003,Intermediate,3.9,4.8,3.7,3.7,0,Which statement best supports understanding of National Accounts?
+Q016,synthetic_STAT004_training_material.pdf,STAT004,Beginner,3.6,4.1,3.9,3.6,0,Which statement best supports understanding of Price Statistics?
+Q017,synthetic_STAT004_training_material.pdf,STAT004,Intermediate,3.8,4.4,4.3,4.1,0,Which statement best supports understanding of Price Statistics?
+Q018,synthetic_STAT004_training_material.pdf,STAT004,Advanced,4.0,4.7,4.7,4.6,0,Which statement best supports understanding of Price Statistics?
+Q019,synthetic_STAT004_training_material.pdf,STAT004,Beginner,4.2,3.8,3.8,3.7,0,Which statement best supports understanding of Price Statistics?
+Q020,synthetic_STAT004_training_material.pdf,STAT004,Intermediate,4.4,4.1,4.2,4.2,0,Which statement best supports understanding of Price Statistics?
+Q021,synthetic_STAT005_training_material.pdf,STAT005,Beginner,4.1,4.6,4.4,4.1,0,Which statement best supports understanding of Labour Statistics?
+Q022,synthetic_STAT005_training_material.pdf,STAT005,Intermediate,4.3,3.7,4.8,4.6,0,Which statement best supports understanding of Labour Statistics?
+Q023,synthetic_STAT005_training_material.pdf,STAT005,Advanced,4.5,4.0,3.9,3.7,0,Which statement best supports understanding of Labour Statistics?
+Q024,synthetic_STAT005_training_material.pdf,STAT005,Beginner,4.7,4.3,4.3,4.2,0,Which statement best supports understanding of Labour Statistics?
+Q025,synthetic_STAT005_training_material.pdf,STAT005,Intermediate,4.9,4.6,4.7,4.7,0,Which statement best supports understanding of Labour Statistics?
+Q026,synthetic_STAT006_training_material.pdf,STAT006,Beginner,4.6,3.9,3.6,4.6,0,Which statement best supports understanding of Data Quality?
+Q027,synthetic_STAT006_training_material.pdf,STAT006,Intermediate,4.8,4.2,4.0,3.7,0,Which statement best supports understanding of Data Quality?
+Q028,synthetic_STAT006_training_material.pdf,STAT006,Advanced,3.5,4.5,4.4,4.2,0,Which statement best supports understanding of Data Quality?
+Q029,synthetic_STAT006_training_material.pdf,STAT006,Beginner,3.7,4.8,4.8,4.7,0,Which statement best supports understanding of Data Quality?
+Q030,synthetic_STAT006_training_material.pdf,STAT006,Intermediate,3.9,3.9,3.9,3.8,0,Which statement best supports understanding of Data Quality?
+Q031,synthetic_TECH001_training_material.pdf,TECH001,Beginner,3.6,4.4,4.1,3.7,0,Which statement best supports understanding of Python?
+Q032,synthetic_TECH001_training_material.pdf,TECH001,Intermediate,3.8,4.7,4.5,4.2,0,Which statement best supports understanding of Python?
+Q033,synthetic_TECH001_training_material.pdf,TECH001,Advanced,4.0,3.8,3.6,4.7,0,Which statement best supports understanding of Python?
+Q034,synthetic_TECH001_training_material.pdf,TECH001,Beginner,4.2,4.1,4.0,3.8,0,Which statement best supports understanding of Python?
+Q035,synthetic_TECH001_training_material.pdf,TECH001,Intermediate,4.4,4.4,4.4,4.3,0,Which statement best supports understanding of Python?
+Q036,synthetic_TECH002_training_material.pdf,TECH002,Beginner,4.1,3.7,4.6,4.2,0,Which statement best supports understanding of R?
+Q037,synthetic_TECH002_training_material.pdf,TECH002,Intermediate,4.3,4.0,3.7,4.7,0,Which statement best supports understanding of R?
+Q038,synthetic_TECH002_training_material.pdf,TECH002,Advanced,4.5,4.3,4.1,3.8,0,Which statement best supports understanding of R?
+Q039,synthetic_TECH002_training_material.pdf,TECH002,Beginner,4.7,4.6,4.5,4.3,0,Which statement best supports understanding of R?
+Q040,synthetic_TECH002_training_material.pdf,TECH002,Intermediate,4.9,3.7,3.6,3.4,0,Which statement best supports understanding of R?
+Q041,synthetic_TECH003_training_material.pdf,TECH003,Beginner,4.6,4.2,3.8,4.7,0,Which statement best supports understanding of SQL?
+Q042,synthetic_TECH003_training_material.pdf,TECH003,Intermediate,4.8,4.5,4.2,3.8,0,Which statement best supports understanding of SQL?
+Q043,synthetic_TECH003_training_material.pdf,TECH003,Advanced,3.5,4.8,4.6,4.3,0,Which statement best supports understanding of SQL?
+Q044,synthetic_TECH003_training_material.pdf,TECH003,Beginner,3.7,3.9,3.7,3.4,0,Which statement best supports understanding of SQL?
+Q045,synthetic_TECH003_training_material.pdf,TECH003,Intermediate,3.9,4.2,4.1,3.9,0,Which statement best supports understanding of SQL?
+Q046,synthetic_TECH004_training_material.pdf,TECH004,Beginner,3.6,4.7,4.3,3.8,0,Which statement best supports understanding of Data Visualization?
+Q047,synthetic_TECH004_training_material.pdf,TECH004,Intermediate,3.8,3.8,4.7,4.3,0,Which statement best supports understanding of Data Visualization?
+Q048,synthetic_TECH004_training_material.pdf,TECH004,Advanced,4.0,4.1,3.8,3.4,0,Which statement best supports understanding of Data Visualization?
+Q049,synthetic_TECH004_training_material.pdf,TECH004,Beginner,4.2,4.4,4.2,3.9,0,Which statement best supports understanding of Data Visualization?
+Q050,synthetic_TECH004_training_material.pdf,TECH004,Intermediate,4.4,4.7,4.6,4.4,0,Which statement best supports understanding of Data Visualization?
+Q051,synthetic_TECH005_training_material.pdf,TECH005,Beginner,4.1,4.0,4.8,4.3,0,Which statement best supports understanding of Machine Learning?
+Q052,synthetic_TECH005_training_material.pdf,TECH005,Intermediate,4.3,4.3,3.9,3.4,0,Which statement best supports understanding of Machine Learning?
+Q053,synthetic_TECH005_training_material.pdf,TECH005,Advanced,4.5,4.6,4.3,3.9,0,Which statement best supports understanding of Machine Learning?
+Q054,synthetic_TECH005_training_material.pdf,TECH005,Beginner,4.7,3.7,4.7,4.4,0,Which statement best supports understanding of Machine Learning?
+Q055,synthetic_TECH005_training_material.pdf,TECH005,Intermediate,4.9,4.0,3.8,3.5,0,Which statement best supports understanding of Machine Learning?
+Q056,synthetic_TECH006_training_material.pdf,TECH006,Beginner,4.6,4.5,4.0,3.4,0,Which statement best supports understanding of APIs?
+Q057,synthetic_TECH006_training_material.pdf,TECH006,Intermediate,4.8,4.8,4.4,3.9,0,Which statement best supports understanding of APIs?
+Q058,synthetic_TECH006_training_material.pdf,TECH006,Advanced,3.5,3.9,4.8,4.4,0,Which statement best supports understanding of APIs?
+Q059,synthetic_TECH006_training_material.pdf,TECH006,Beginner,3.7,4.2,3.9,3.5,0,Which statement best supports understanding of APIs?
+Q060,synthetic_TECH006_training_material.pdf,TECH006,Intermediate,3.9,4.5,4.3,4.0,0,Which statement best supports understanding of APIs?
+Q061,synthetic_DIG001_training_material.pdf,DIG001,Beginner,3.6,3.8,4.5,3.9,0,Which statement best supports understanding of Cybersecurity?
+Q062,synthetic_DIG001_training_material.pdf,DIG001,Intermediate,3.8,4.1,3.6,4.4,0,Which statement best supports understanding of Cybersecurity?
+Q063,synthetic_DIG001_training_material.pdf,DIG001,Advanced,4.0,4.4,4.0,3.5,0,Which statement best supports understanding of Cybersecurity?
+Q064,synthetic_DIG001_training_material.pdf,DIG001,Beginner,4.2,4.7,4.4,4.0,0,Which statement best supports understanding of Cybersecurity?
+Q065,synthetic_DIG001_training_material.pdf,DIG001,Intermediate,4.4,3.8,4.8,4.5,0,Which statement best supports understanding of Cybersecurity?
+Q066,synthetic_DIG002_training_material.pdf,DIG002,Beginner,4.1,4.3,3.7,4.4,0,Which statement best supports understanding of Data Privacy?
+Q067,synthetic_DIG002_training_material.pdf,DIG002,Intermediate,4.3,4.6,4.1,3.5,0,Which statement best supports understanding of Data Privacy?
+Q068,synthetic_DIG002_training_material.pdf,DIG002,Advanced,4.5,3.7,4.5,4.0,0,Which statement best supports understanding of Data Privacy?
+Q069,synthetic_DIG002_training_material.pdf,DIG002,Beginner,4.7,4.0,3.6,4.5,0,Which statement best supports understanding of Data Privacy?
+Q070,synthetic_DIG002_training_material.pdf,DIG002,Intermediate,4.9,4.3,4.0,3.6,0,Which statement best supports understanding of Data Privacy?
+Q071,synthetic_DIG003_training_material.pdf,DIG003,Beginner,4.6,4.8,4.2,3.5,0,Which statement best supports understanding of Digital Public Infrastructure?
+Q072,synthetic_DIG003_training_material.pdf,DIG003,Intermediate,4.8,3.9,4.6,4.0,0,Which statement best supports understanding of Digital Public Infrastructure?
+Q073,synthetic_DIG003_training_material.pdf,DIG003,Advanced,3.5,4.2,3.7,4.5,0,Which statement best supports understanding of Digital Public Infrastructure?
+Q074,synthetic_DIG003_training_material.pdf,DIG003,Beginner,3.7,4.5,4.1,3.6,0,Which statement best supports understanding of Digital Public Infrastructure?
+Q075,synthetic_DIG003_training_material.pdf,DIG003,Intermediate,3.9,4.8,4.5,4.1,0,Which statement best supports understanding of Digital Public Infrastructure?
+Q076,synthetic_BEH001_training_material.pdf,BEH001,Beginner,3.6,4.1,4.7,4.0,0,Which statement best supports understanding of Communication?
+Q077,synthetic_BEH001_training_material.pdf,BEH001,Intermediate,3.8,4.4,3.8,4.5,0,Which statement best supports understanding of Communication?
+Q078,synthetic_BEH001_training_material.pdf,BEH001,Advanced,4.0,4.7,4.2,3.6,0,Which statement best supports understanding of Communication?
+Q079,synthetic_BEH001_training_material.pdf,BEH001,Beginner,4.2,3.8,4.6,4.1,0,Which statement best supports understanding of Communication?
+Q080,synthetic_BEH001_training_material.pdf,BEH001,Intermediate,4.4,4.1,3.7,4.6,0,Which statement best supports understanding of Communication?
+Q081,synthetic_BEH002_training_material.pdf,BEH002,Beginner,4.1,4.6,3.9,4.5,0,Which statement best supports understanding of Leadership?
+Q082,synthetic_BEH002_training_material.pdf,BEH002,Intermediate,4.3,3.7,4.3,3.6,0,Which statement best supports understanding of Leadership?
+Q083,synthetic_BEH002_training_material.pdf,BEH002,Advanced,4.5,4.0,4.7,4.1,0,Which statement best supports understanding of Leadership?
+Q084,synthetic_BEH002_training_material.pdf,BEH002,Beginner,4.7,4.3,3.8,4.6,0,Which statement best supports understanding of Leadership?
+Q085,synthetic_BEH002_training_material.pdf,BEH002,Intermediate,4.9,4.6,4.2,3.7,0,Which statement best supports understanding of Leadership?
+Q086,synthetic_BEH003_training_material.pdf,BEH003,Beginner,4.6,3.9,4.4,3.6,0,Which statement best supports understanding of Project Management?
+Q087,synthetic_BEH003_training_material.pdf,BEH003,Intermediate,4.8,4.2,4.8,4.1,0,Which statement best supports understanding of Project Management?
+Q088,synthetic_BEH003_training_material.pdf,BEH003,Advanced,3.5,4.5,3.9,4.6,0,Which statement best supports understanding of Project Management?
+Q089,synthetic_BEH003_training_material.pdf,BEH003,Beginner,3.7,4.8,4.3,3.7,0,Which statement best supports understanding of Project Management?
+Q090,synthetic_BEH003_training_material.pdf,BEH003,Intermediate,3.9,3.9,4.7,4.2,0,Which statement best supports understanding of Project Management?
+Q091,synthetic_BEH004_training_material.pdf,BEH004,Beginner,3.6,4.4,3.6,4.1,0,Which statement best supports understanding of Decision Making?
+Q092,synthetic_BEH004_training_material.pdf,BEH004,Intermediate,3.8,4.7,4.0,4.6,0,Which statement best supports understanding of Decision Making?
+Q093,synthetic_BEH004_training_material.pdf,BEH004,Advanced,4.0,3.8,4.4,3.7,0,Which statement best supports understanding of Decision Making?
+Q094,synthetic_BEH004_training_material.pdf,BEH004,Beginner,4.2,4.1,4.8,4.2,0,Which statement best supports understanding of Decision Making?
+Q095,synthetic_BEH004_training_material.pdf,BEH004,Intermediate,4.4,4.4,3.9,4.7,0,Which statement best supports understanding of Decision Making?

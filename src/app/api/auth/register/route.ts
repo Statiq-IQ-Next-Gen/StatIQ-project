@@ -57,7 +57,10 @@ export async function POST(request: Request) {
           orgId = demoOrg[0].id;
         }
 
-        const insertedUser = await db.insert(users).values({
+        const userId = crypto.randomUUID();
+
+        await db.insert(users).values({
+          id: userId,
           email: normalizedEmail,
           passwordHash,
           role: userRole,
@@ -65,9 +68,7 @@ export async function POST(request: Request) {
           username,
           status: "ACTIVE",
           emailVerified: true,
-        }).returning({ id: users.id });
-
-        const userId = insertedUser[0].id;
+        });
 
         await db.insert(userProfiles).values({
           userId,

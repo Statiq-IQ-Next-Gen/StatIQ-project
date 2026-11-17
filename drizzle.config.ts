@@ -3,8 +3,8 @@ import { defineConfig } from "drizzle-kit";
 export default defineConfig({
   schema: "./src/db/schema/index.ts",
   out: "./drizzle",
-  dialect: "postgresql",
+  dialect: "mysql",
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "postgres://statiq:statiq@localhost:5432/statiq",
+    url: process.env.DATABASE_URL ?? "mysql://root@127.0.0.1:3306/statiq_ai",
   },
 });

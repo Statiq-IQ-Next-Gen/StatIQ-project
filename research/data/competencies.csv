@@ -1,0 +1,20 @@
+competency_id,category,name,level,importance
+STAT001,Statistical,Survey Design,1,5
+STAT002,Statistical,Sampling,1,5
+STAT003,Statistical,National Accounts,1,4
+STAT004,Statistical,Price Statistics,1,4
+STAT005,Statistical,Labour Statistics,1,4
+STAT006,Statistical,Data Quality,1,5
+TECH001,Technical,Python,1,5
+TECH002,Technical,R,1,4
+TECH003,Technical,SQL,1,5
+TECH004,Technical,Data Visualization,1,4
+TECH005,Technical,Machine Learning,1,3
+TECH006,Technical,APIs,1,3
+DIG001,Digital Governance,Cybersecurity,1,4
+DIG002,Digital Governance,Data Privacy,1,5
+DIG003,Digital Governance,Digital Public Infrastructure,1,4
+BEH001,Behavioural,Communication,1,4
+BEH002,Behavioural,Leadership,1,3
+BEH003,Behavioural,Project Management,1,4
+BEH004,Behavioural,Decision Making,1,4

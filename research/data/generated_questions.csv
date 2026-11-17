@@ -1,0 +1,153 @@
+question_id,competency_id,competency,question,option_a,option_b,option_c,option_d,correct_answer,answer_text,difficulty,source_sentence,source_id,generation_method,quality_status
+GEN001,STAT001,Survey Design,"Which option correctly completes the statement?
+_____ defines how data will be collected from a target population.",Survey Design,Data Quality,Data Privacy,Digital Public Infrastructure,A,Survey Design,Easy,Survey design defines how data will be collected from a target population.,ccf385871f0f,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN002,STAT001,Survey Design,"Which option correctly completes the statement?
+A _____ specifies the population, sampling approach, data collection method and measurement procedures.",Survey Design,APIs,Machine Learning,Labour Statistics,A,Survey Design,Easy,"A survey design specifies the population, sampling approach, data collection method and measurement procedures.",2fc0c3b7461b,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN003,STAT001,Survey Design,"Which option correctly completes the statement?
+A _____ survey helps collect information systematically from the target population.",Python,Data Privacy,Communication,well-designed,D,well-designed,Medium,A well-designed survey helps collect information systematically from the target population.,1563d055103a,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN004,STAT001,Survey Design,"Which option correctly completes the statement?
+_____ decisions influence the quality and usefulness of collected statistical data.",R,Project Management,Survey Design,Sampling,C,Survey Design,Easy,Survey design decisions influence the quality and usefulness of collected statistical data.,62dd0ed804cf,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN005,STAT002,Sampling,"Which option correctly completes the statement?
+_____ is the process of selecting a subset of units from a population to estimate characteristics of the entire population.",Sampling,Communication,Survey Design,Data Visualization,A,Sampling,Easy,Sampling is the process of selecting a subset of units from a population to estimate characteristics of the entire population.,2c85a75c1fd4,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN006,STAT002,Sampling,"Which option correctly completes the statement?
+A _____ random sample gives every unit in the population an equal probability of being selected.",simple,Labour Statistics,Project Management,Data Visualization,A,simple,Easy,A simple random sample gives every unit in the population an equal probability of being selected.,cd9eff08ff33,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN007,STAT002,Sampling,"Which option correctly completes the statement?
+Stratified _____ divides a population into homogeneous groups called strata and selects samples from each stratum.",Price Statistics,Sampling,Machine Learning,SQL,B,Sampling,Medium,Stratified sampling divides a population into homogeneous groups called strata and selects samples from each stratum.,1396a92c561a,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN008,STAT002,Sampling,"Which option correctly completes the statement?
+The _____ method affects how well a sample represents the target population.",Leadership,Data Quality,National Accounts,Sampling,D,Sampling,Easy,The sampling method affects how well a sample represents the target population.,3bca5bc5bc32,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN009,STAT003,National Accounts,"Which option correctly completes the statement?
+_____ provide a systematic framework for measuring economic activity within an economy.",National Accounts,Survey Design,Sampling,R,A,National Accounts,Easy,National accounts provide a systematic framework for measuring economic activity within an economy.,3487e651c3af,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN010,STAT003,National Accounts,"Which option correctly completes the statement?
+_____ domestic product measures the value of final goods and services produced within an economy.",National Accounts,R,Gross,APIs,C,Gross,Easy,Gross domestic product measures the value of final goods and services produced within an economy.,7ee3c438ce28,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN011,STAT003,National Accounts,"Which option correctly completes the statement?
+_____ organize information about production, income and expenditure in an economy.",National Accounts,Machine Learning,Communication,Survey Design,A,National Accounts,Medium,"National accounts organize information about production, income and expenditure in an economy.",a4dffb3c90b8,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN012,STAT003,National Accounts,"Which option correctly completes the statement?
+_____ aggregates are used to describe the overall performance of an economy.",National Accounts,Decision Making,Economic,Project Management,C,Economic,Easy,Economic aggregates are used to describe the overall performance of an economy.,1c01886b60d9,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN013,STAT004,Price Statistics,"Which option correctly completes the statement?
+_____ measure changes in prices of goods and services over time.",Data Quality,Python,Machine Learning,Price Statistics,D,Price Statistics,Easy,Price statistics measure changes in prices of goods and services over time.,905c6260df7a,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN014,STAT004,Price Statistics,"Which option correctly completes the statement?
+A _____ index summarizes changes in the prices of a selected basket of goods and services.",Python,Sampling,price,APIs,C,price,Easy,A price index summarizes changes in the prices of a selected basket of goods and services.,6f1a4e9c70b4,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN015,STAT004,Price Statistics,"Which option correctly completes the statement?
+Consumer _____ are commonly used to study changes in prices faced by households.",Communication,Cybersecurity,Price Statistics,Decision Making,C,Price Statistics,Medium,Consumer price statistics are commonly used to study changes in prices faced by households.,dfdc041d174a,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN016,STAT004,Price Statistics,"Which option correctly completes the statement?
+_____ indices can be used to measure changes in the general price level.",Communication,Price Statistics,APIs,Price,D,Price,Easy,Price indices can be used to measure changes in the general price level.,cabee62c994d,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN017,STAT005,Labour Statistics,"Which option correctly completes the statement?
+_____ provide information about employment, unemployment and participation in the labour market.",Labour Statistics,Price Statistics,R,SQL,A,Labour Statistics,Easy,"Labour statistics provide information about employment, unemployment and participation in the labour market.",31539fa4a9d2,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN018,STAT005,Labour Statistics,"Which option correctly completes the statement?
+The _____ force generally includes people who are employed and people who are actively seeking work.",Price Statistics,labour,Digital Public Infrastructure,Data Visualization,B,labour,Easy,The labour force generally includes people who are employed and people who are actively seeking work.,591ddb362366,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN019,STAT005,Labour Statistics,"Which option correctly completes the statement?
+_____ statistics help describe the condition of the labour market.",Leadership,Decision Making,Communication,Employment,D,Employment,Medium,Employment statistics help describe the condition of the labour market.,810e0a9bae7c,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN020,STAT005,Labour Statistics,"Which option correctly completes the statement?
+_____ can be used to analyze changes in employment patterns over time.",Price Statistics,Decision Making,Labour Statistics,APIs,C,Labour Statistics,Easy,Labour statistics can be used to analyze changes in employment patterns over time.,b36992eb0e30,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN021,STAT006,Data Quality,"Which option correctly completes the statement?
+_____ refers to the degree to which data is accurate, complete, consistent, timely, valid and fit for its intended purpose.",Digital Public Infrastructure,Sampling,Data Quality,Data Visualization,C,Data Quality,Easy,"Data quality refers to the degree to which data is accurate, complete, consistent, timely, valid and fit for its intended purpose.",9e68fd05fcbd,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN022,STAT006,Data Quality,"Which option correctly completes the statement?
+_____ indicates how closely data represents the true value being measured.",Data Privacy,Survey Design,Machine Learning,Accuracy,D,Accuracy,Easy,Accuracy indicates how closely data represents the true value being measured.,72331d5b3c4f,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN023,STAT006,Data Quality,"Which option correctly completes the statement?
+_____ measures whether required information is available in a dataset.",Digital Public Infrastructure,Completeness,Project Management,Survey Design,B,Completeness,Medium,Completeness measures whether required information is available in a dataset.,545e34203533,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN024,STAT006,Data Quality,"Which option correctly completes the statement?
+_____ describes whether data is available when it is needed.",National Accounts,Communication,Data Privacy,Timeliness,D,Timeliness,Easy,Timeliness describes whether data is available when it is needed.,c41736d4780f,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN025,TECH001,Python,"Which option correctly completes the statement?
+_____ is a programming language commonly used for data analysis, statistics and machine learning.",Python,Data Quality,Sampling,Cybersecurity,A,Python,Easy,"Python is a programming language commonly used for data analysis, statistics and machine learning.",8e9a2d1989c2,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN026,TECH001,Python,"Which option correctly completes the statement?
+_____ provides libraries that support data processing, analysis and visualization.",Python,Data Visualization,Machine Learning,Data Quality,A,Python,Easy,"Python provides libraries that support data processing, analysis and visualization.",46eb4e23cbb8,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN027,TECH001,Python,"Which option correctly completes the statement?
+Pandas is commonly used in _____ for working with structured tabular data.",Decision Making,Python,Sampling,Survey Design,B,Python,Medium,Pandas is commonly used in Python for working with structured tabular data.,8f76a84df9ac,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN028,TECH001,Python,"Which option correctly completes the statement?
+_____ can be used to automate data processing and statistical analysis tasks.",Python,Data Privacy,Labour Statistics,Decision Making,A,Python,Easy,Python can be used to automate data processing and statistical analysis tasks.,70e92d9de50f,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN029,TECH002,R,"Which option correctly completes the statement?
+_____ is a programming language and environment commonly used for statistical computing.",Data Visualization,Labour Statistics,R,Project Management,C,R,Easy,R is a programming language and environment commonly used for statistical computing.,6d7e351c4e24,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN030,TECH002,R,"Which option correctly completes the statement?
+_____ provides packages for statistical analysis and data visualization.",Data Visualization,Sampling,Decision Making,R,D,R,Easy,R provides packages for statistical analysis and data visualization.,b2fe8d143844,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN031,TECH002,R,"Which option correctly completes the statement?
+_____ is widely used for statistical modelling and data analysis.",Digital Public Infrastructure,Project Management,R,Sampling,C,R,Medium,R is widely used for statistical modelling and data analysis.,92fb3f6f21f7,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN032,TECH002,R,"Which option correctly completes the statement?
+Statistical methods can be implemented and visualized using the _____ environment.",R,Data Quality,Labour Statistics,Project Management,A,R,Easy,Statistical methods can be implemented and visualized using the R environment.,5d368e73c923,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN033,TECH003,SQL,"Which option correctly completes the statement?
+_____ is used to store, retrieve and manipulate data in relational databases.",APIs,Communication,Data Visualization,SQL,D,SQL,Easy,"SQL is used to store, retrieve and manipulate data in relational databases.",a457bc24c257,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN034,TECH003,SQL,"Which option correctly completes the statement?
+The _____ statement is commonly used to retrieve records from a relational database.",Labour Statistics,SELECT,National Accounts,Project Management,B,SELECT,Easy,The SELECT statement is commonly used to retrieve records from a relational database.,5d770d1f2518,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN035,TECH003,SQL,"Which option correctly completes the statement?
+_____ queries can filter database records using conditions.",SQL,Price Statistics,Decision Making,APIs,A,SQL,Medium,SQL queries can filter database records using conditions.,ddb548abccbb,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN036,TECH003,SQL,"Which option correctly completes the statement?
+_____ databases organize data using tables containing rows and columns.",Digital Public Infrastructure,Relational,Cybersecurity,Data Visualization,B,Relational,Easy,Relational databases organize data using tables containing rows and columns.,c71e92aecb71,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN037,TECH004,Data Visualization,"Which option correctly completes the statement?
+_____ presents information using charts, graphs and other visual representations.",Data Visualization,Digital Public Infrastructure,Project Management,Machine Learning,A,Data Visualization,Easy,"Data visualization presents information using charts, graphs and other visual representations.",0e27527a8ed4,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN038,TECH004,Data Visualization,"Which option correctly completes the statement?
+Bar _____ are commonly used to compare values across different categories.",Communication,Survey Design,Project Management,charts,D,charts,Easy,Bar charts are commonly used to compare values across different categories.,7664759d41a5,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN039,TECH004,Data Visualization,"Which option correctly completes the statement?
+_____ charts can be used to show changes or trends over time.",Line,Python,Data Privacy,Decision Making,A,Line,Medium,Line charts can be used to show changes or trends over time.,8b274f75bdbc,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN040,TECH004,Data Visualization,"Which option correctly completes the statement?
+_____ visualization helps users identify patterns and relationships in data.",Data Visualization,Project Management,Price Statistics,Effective,D,Effective,Easy,Effective visualization helps users identify patterns and relationships in data.,35ba507e78b4,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN041,TECH005,Machine Learning,"Which option correctly completes the statement?
+_____ enables computer systems to learn patterns from data.",Price Statistics,SQL,Machine Learning,Cybersecurity,C,Machine Learning,Easy,Machine learning enables computer systems to learn patterns from data.,347810f09785,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN042,TECH005,Machine Learning,"Which option correctly completes the statement?
+_____ learning uses labelled data to learn a relationship between inputs and outputs.",Sampling,Supervised,SQL,Cybersecurity,B,Supervised,Easy,Supervised learning uses labelled data to learn a relationship between inputs and outputs.,6e91d2db1886,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN043,TECH005,Machine Learning,"Which option correctly completes the statement?
+_____ assigns observations to predefined categories.",Classification,Data Quality,Leadership,APIs,A,Classification,Medium,Classification assigns observations to predefined categories.,5371e8963da8,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN044,TECH005,Machine Learning,"Which option correctly completes the statement?
+A _____ should be evaluated using appropriate data that was not used for training.",Cybersecurity,model,Decision Making,SQL,B,model,Easy,A model should be evaluated using appropriate data that was not used for training.,be0db5cf2b55,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN045,TECH006,APIs,"Which option correctly completes the statement?
+An API _____ a defined interface through which software systems can communicate.",Data Visualization,Labour Statistics,Survey Design,provides,D,provides,Easy,An API provides a defined interface through which software systems can communicate.,e04010639e1b,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN046,TECH006,APIs,"Which option correctly completes the statement?
+REST _____ commonly use HTTP methods to interact with resources.",Data Visualization,Data Quality,APIs,Price Statistics,C,APIs,Easy,REST APIs commonly use HTTP methods to interact with resources.,c27e0d109664,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN047,TECH006,APIs,"Which option correctly completes the statement?
+An API _____ can contain structured data such as JSON.",Python,Data Quality,Data Privacy,response,D,response,Medium,An API response can contain structured data such as JSON.,e1bcb953b053,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN048,TECH006,APIs,"Which option correctly completes the statement?
+_____ allow applications to exchange data and services programmatically.",National Accounts,Survey Design,Digital Public Infrastructure,APIs,D,APIs,Easy,APIs allow applications to exchange data and services programmatically.,f12865c30835,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN049,DIG001,Cybersecurity,"Which option correctly completes the statement?
+_____ protects information systems and data from unauthorized access and attacks.",Data Quality,Cybersecurity,Communication,Sampling,B,Cybersecurity,Easy,Cybersecurity protects information systems and data from unauthorized access and attacks.,2a7a843084b1,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN050,DIG001,Cybersecurity,"Which option correctly completes the statement?
+_____ verifies the identity of a user or system.",Data Visualization,Price Statistics,Communication,Authentication,D,Authentication,Easy,Authentication verifies the identity of a user or system.,2ea4ca67f01c,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN051,DIG001,Cybersecurity,"Which option correctly completes the statement?
+_____ determines which resources an authenticated user can access.",Decision Making,Leadership,Machine Learning,Authorization,D,Authorization,Medium,Authorization determines which resources an authenticated user can access.,5b39a43aecd5,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN052,DIG001,Cybersecurity,"Which option correctly completes the statement?
+_____ security practices help reduce the risk of unauthorized access to information systems.",APIs,Strong,Price Statistics,Project Management,B,Strong,Easy,Strong security practices help reduce the risk of unauthorized access to information systems.,0ffabe44d992,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN053,DIG002,Data Privacy,"Which option correctly completes the statement?
+_____ concerns the appropriate collection, use, storage and sharing of personal information.",Data Privacy,Survey Design,Communication,Decision Making,A,Data Privacy,Easy,"Data privacy concerns the appropriate collection, use, storage and sharing of personal information.",bbc4ae7c4711,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN054,DIG002,Data Privacy,"Which option correctly completes the statement?
+_____ data should be handled according to applicable privacy requirements.",Personal,Python,Data Visualization,Leadership,A,Personal,Easy,Personal data should be handled according to applicable privacy requirements.,d960b382c123,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN055,DIG002,Data Privacy,"Which option correctly completes the statement?
+_____ minimization means collecting only the information necessary for a defined purpose.",National Accounts,Sampling,Data,Digital Public Infrastructure,C,Data,Medium,Data minimization means collecting only the information necessary for a defined purpose.,75f9066d32f7,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN056,DIG002,Data Privacy,"Which option correctly completes the statement?
+_____ controls can help prevent unauthorized use of sensitive information.",Access,Digital Public Infrastructure,APIs,Machine Learning,A,Access,Easy,Access controls can help prevent unauthorized use of sensitive information.,88f8ebea971a,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN057,DIG003,Digital Public Infrastructure,"Which option correctly completes the statement?
+_____ provides shared digital systems that support public services.",Communication,Survey Design,Data Privacy,Digital Public Infrastructure,D,Digital Public Infrastructure,Easy,Digital public infrastructure provides shared digital systems that support public services.,283b523af529,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN058,DIG003,Digital Public Infrastructure,"Which option correctly completes the statement?
+_____ can enable secure and scalable delivery of public services.",Digital Public Infrastructure,Decision Making,Leadership,Project Management,A,Digital Public Infrastructure,Easy,Digital public infrastructure can enable secure and scalable delivery of public services.,4c365716fcc6,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN059,DIG003,Digital Public Infrastructure,"Which option correctly completes the statement?
+_____ allows different digital systems to exchange and use information.",Machine Learning,Interoperability,Digital Public Infrastructure,Decision Making,B,Interoperability,Medium,Interoperability allows different digital systems to exchange and use information.,1361cf7e92c7,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN060,DIG003,Digital Public Infrastructure,"Which option correctly completes the statement?
+_____ digital infrastructure can support multiple public-service applications.",Data Visualization,Survey Design,Shared,Machine Learning,C,Shared,Easy,Shared digital infrastructure can support multiple public-service applications.,25e18475943e,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN061,BEH001,Communication,"Which option correctly completes the statement?
+Effective _____ helps people exchange information clearly and accurately.",SQL,R,Communication,Cybersecurity,C,Communication,Easy,Effective communication helps people exchange information clearly and accurately.,d6a0167ce1ef,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN062,BEH001,Communication,"Which option correctly completes the statement?
+Clear _____ reduces ambiguity when explaining information to stakeholders.",Price Statistics,Data Quality,Machine Learning,Communication,D,Communication,Easy,Clear communication reduces ambiguity when explaining information to stakeholders.,0059680be122,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN063,BEH001,Communication,"Which option correctly completes the statement?
+_____ listening involves paying attention to information provided by another person.",Communication,Active,Machine Learning,National Accounts,B,Active,Medium,Active listening involves paying attention to information provided by another person.,c5c9a81b667c,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN064,BEH001,Communication,"Which option correctly completes the statement?
+_____ is important when presenting statistical findings to different audiences.",Communication,Digital Public Infrastructure,National Accounts,Price Statistics,A,Communication,Easy,Communication is important when presenting statistical findings to different audiences.,a075be752bfb,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN065,BEH002,Leadership,"Which option correctly completes the statement?
+_____ involves guiding people toward shared objectives.",Survey Design,Leadership,Labour Statistics,Data Quality,B,Leadership,Easy,Leadership involves guiding people toward shared objectives.,565e25d0d1cc,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN066,BEH002,Leadership,"Which option correctly completes the statement?
+_____ leaders communicate goals and coordinate team activities.",Python,Effective,Labour Statistics,Digital Public Infrastructure,B,Effective,Easy,Effective leaders communicate goals and coordinate team activities.,6e4785289c18,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN067,BEH002,Leadership,"Which option correctly completes the statement?
+_____ can involve supporting team members and resolving challenges.",Price Statistics,National Accounts,Leadership,Cybersecurity,C,Leadership,Medium,Leadership can involve supporting team members and resolving challenges.,20614c3aa87b,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN068,BEH002,Leadership,"Which option correctly completes the statement?
+Good _____ encourages collaboration toward organizational objectives.",Leadership,Project Management,Machine Learning,Sampling,A,Leadership,Easy,Good leadership encourages collaboration toward organizational objectives.,e09af24097bf,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN069,BEH003,Project Management,"Which option correctly completes the statement?
+_____ involves planning, organizing and controlling activities to achieve objectives.",Project Management,Communication,Digital Public Infrastructure,SQL,A,Project Management,Easy,"Project management involves planning, organizing and controlling activities to achieve objectives.",7c68326bd74f,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN070,BEH003,Project Management,"Which option correctly completes the statement?
+A _____ schedule helps organize tasks and their expected completion times.",Data Privacy,project,Digital Public Infrastructure,APIs,B,project,Easy,A project schedule helps organize tasks and their expected completion times.,31595f2a8fd1,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN071,BEH003,Project Management,"Which option correctly completes the statement?
+_____ management identifies and addresses potential problems affecting a project.",Sampling,Python,Risk,National Accounts,C,Risk,Medium,Risk management identifies and addresses potential problems affecting a project.,9b1f3d2ac5a8,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN072,BEH003,Project Management,"Which option correctly completes the statement?
+_____ helps coordinate resources and activities within defined constraints.",Data Privacy,Data Quality,Project Management,Sampling,C,Project Management,Easy,Project management helps coordinate resources and activities within defined constraints.,ba6d8ed9eeb6,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN073,BEH004,Decision Making,"Which option correctly completes the statement?
+_____ involves selecting an appropriate course of action from available alternatives.",Digital Public Infrastructure,Data Quality,R,Decision Making,D,Decision Making,Easy,Decision making involves selecting an appropriate course of action from available alternatives.,b67bb5cb50e8,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN074,BEH004,Decision Making,"Which option correctly completes the statement?
+_____ decisions use relevant information to support the selection of an option.",Data Visualization,Decision Making,Evidence-based,SQL,C,Evidence-based,Easy,Evidence-based decisions use relevant information to support the selection of an option.,527adac1a376,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN075,BEH004,Decision Making,"Which option correctly completes the statement?
+_____ can involve comparing alternatives against defined criteria.",Data Privacy,Survey Design,Decision Making,APIs,C,Decision Making,Medium,Decision making can involve comparing alternatives against defined criteria.,2f34960b8a4d,Competency-Based Rule-Based NLP,Generated - Requires Human Review
+GEN076,BEH004,Decision Making,"Which option correctly completes the statement?
+_____ data can support more informed decisions in organizational settings.",Machine Learning,Leadership,Decision Making,Reliable,D,Reliable,Easy,Reliable data can support more informed decisions in organizational settings.,f57df04b6ede,Competency-Based Rule-Based NLP,Generated - Requires Human Review

@@ -1,20 +1,38 @@
-import postgres from "postgres";
-import { drizzle } from "drizzle-orm/postgres-js";
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 import * as schema from "@/db/schema";
 
-let cached: ReturnType<typeof drizzle<typeof schema>> | null = null;
+declare global {
+  // eslint-disable-next-line no-var
+  var __statiq_mysql_pool: mysql.Pool | undefined;
+}
 
-export function hasPostgres() {
+export function hasDb() {
   return Boolean(process.env.DATABASE_URL);
+}
+
+/** @deprecated Use hasDb() instead */
+export function hasPostgres() {
+  return hasDb();
 }
 
 export function getDb() {
   if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is not set. Start docker compose or set a hosted Postgres URL.");
+    throw new Error("DATABASE_URL is not set. Set a MySQL connection URL in .env");
   }
-  if (!cached) {
-    const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false });
-    cached = drizzle(sql, { schema });
+
+  const pool =
+    global.__statiq_mysql_pool ??
+    mysql.createPool({
+      uri: process.env.DATABASE_URL,
+      waitForConnections: true,
+      connectionLimit: process.env.NODE_ENV === "production" ? 10 : 2,
+      queueLimit: 0,
+    });
+
+  if (process.env.NODE_ENV !== "production") {
+    global.__statiq_mysql_pool = pool;
   }
-  return cached;
+
+  return drizzle({ client: pool, schema, mode: "default" });
 }

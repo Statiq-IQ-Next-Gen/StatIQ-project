@@ -1,0 +1,2501 @@
+assessment_id,learner_id,competency_id,competency,category,assessment_type,score,required_score,role_weight
+A00001,L0001,STAT001,Survey Design,Statistical,pre,59,80,1.0
+A00002,L0001,STAT002,Sampling,Statistical,pre,59,80,1.0
+A00003,L0001,STAT003,National Accounts,Statistical,pre,50,70,0.9
+A00004,L0001,STAT004,Price Statistics,Statistical,pre,62,70,0.9
+A00005,L0001,STAT006,Data Quality,Statistical,pre,59,80,1.0
+A00010,L0002,STAT006,Data Quality,Statistical,pre,55,75,0.9
+A00006,L0002,TECH001,Python,Technical,pre,36,80,1.0
+A00007,L0002,TECH003,SQL,Technical,pre,68,85,1.0
+A00008,L0002,TECH004,Data Visualization,Technical,pre,49,75,0.9
+A00009,L0002,TECH005,Machine Learning,Technical,pre,45,70,0.8
+A00011,L0003,STAT001,Survey Design,Statistical,pre,70,80,1.0
+A00012,L0003,STAT002,Sampling,Statistical,pre,84,80,1.0
+A00013,L0003,STAT003,National Accounts,Statistical,pre,67,70,0.9
+A00014,L0003,STAT004,Price Statistics,Statistical,pre,59,70,0.9
+A00015,L0003,STAT006,Data Quality,Statistical,pre,56,80,1.0
+A00020,L0004,BEH001,Communication,Behavioural,pre,48,75,0.8
+A00016,L0004,STAT001,Survey Design,Statistical,pre,45,85,1.0
+A00017,L0004,STAT002,Sampling,Statistical,pre,64,85,1.0
+A00018,L0004,STAT005,Labour Statistics,Statistical,pre,70,75,0.9
+A00019,L0004,STAT006,Data Quality,Statistical,pre,56,80,1.0
+A00021,L0005,STAT001,Survey Design,Statistical,pre,69,80,1.0
+A00022,L0005,STAT002,Sampling,Statistical,pre,39,80,1.0
+A00023,L0005,STAT003,National Accounts,Statistical,pre,46,70,0.9
+A00024,L0005,STAT004,Price Statistics,Statistical,pre,58,70,0.9
+A00025,L0005,STAT006,Data Quality,Statistical,pre,74,80,1.0
+A00030,L0006,DIG001,Cybersecurity,Digital Governance,pre,45,75,0.8
+A00026,L0006,TECH001,Python,Technical,pre,68,85,1.0
+A00027,L0006,TECH003,SQL,Technical,pre,78,85,1.0
+A00028,L0006,TECH004,Data Visualization,Technical,pre,71,80,0.9
+A00029,L0006,TECH006,APIs,Technical,pre,79,80,0.9
+A00035,L0007,STAT006,Data Quality,Statistical,pre,42,75,0.9
+A00031,L0007,TECH001,Python,Technical,pre,69,80,1.0
+A00032,L0007,TECH003,SQL,Technical,pre,43,85,1.0
+A00033,L0007,TECH004,Data Visualization,Technical,pre,20,75,0.9
+A00034,L0007,TECH005,Machine Learning,Technical,pre,41,70,0.8
+A00040,L0008,BEH001,Communication,Behavioural,pre,35,75,0.8
+A00036,L0008,STAT001,Survey Design,Statistical,pre,73,85,1.0
+A00037,L0008,STAT002,Sampling,Statistical,pre,70,85,1.0
+A00038,L0008,STAT005,Labour Statistics,Statistical,pre,32,75,0.9
+A00039,L0008,STAT006,Data Quality,Statistical,pre,68,80,1.0
+A00045,L0009,STAT006,Data Quality,Statistical,pre,68,75,0.9
+A00041,L0009,TECH001,Python,Technical,pre,62,80,1.0
+A00042,L0009,TECH003,SQL,Technical,pre,64,85,1.0
+A00043,L0009,TECH004,Data Visualization,Technical,pre,60,75,0.9
+A00044,L0009,TECH005,Machine Learning,Technical,pre,65,70,0.8
+A00050,L0010,BEH004,Decision Making,Behavioural,pre,44,75,0.8
+A00046,L0010,STAT003,National Accounts,Statistical,pre,60,75,1.0
+A00047,L0010,STAT005,Labour Statistics,Statistical,pre,65,75,0.9
+A00048,L0010,STAT006,Data Quality,Statistical,pre,67,80,1.0
+A00049,L0010,TECH002,R,Technical,pre,35,65,0.7
+A00055,L0011,BEH004,Decision Making,Behavioural,pre,39,75,0.8
+A00051,L0011,STAT003,National Accounts,Statistical,pre,45,75,1.0
+A00052,L0011,STAT005,Labour Statistics,Statistical,pre,59,75,0.9
+A00053,L0011,STAT006,Data Quality,Statistical,pre,53,80,1.0
+A00054,L0011,TECH002,R,Technical,pre,77,65,0.7
+A00060,L0012,BEH001,Communication,Behavioural,pre,71,75,0.8
+A00056,L0012,STAT001,Survey Design,Statistical,pre,52,85,1.0
+A00057,L0012,STAT002,Sampling,Statistical,pre,80,85,1.0
+A00058,L0012,STAT005,Labour Statistics,Statistical,pre,80,75,0.9
+A00059,L0012,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A00065,L0013,BEH004,Decision Making,Behavioural,pre,65,75,0.8
+A00061,L0013,STAT003,National Accounts,Statistical,pre,72,75,1.0
+A00062,L0013,STAT005,Labour Statistics,Statistical,pre,49,75,0.9
+A00063,L0013,STAT006,Data Quality,Statistical,pre,34,80,1.0
+A00064,L0013,TECH002,R,Technical,pre,33,65,0.7
+A00070,L0014,BEH001,Communication,Behavioural,pre,70,75,0.8
+A00066,L0014,STAT001,Survey Design,Statistical,pre,48,85,1.0
+A00067,L0014,STAT002,Sampling,Statistical,pre,70,85,1.0
+A00068,L0014,STAT005,Labour Statistics,Statistical,pre,63,75,0.9
+A00069,L0014,STAT006,Data Quality,Statistical,pre,60,80,1.0
+A00071,L0015,STAT001,Survey Design,Statistical,pre,76,80,1.0
+A00072,L0015,STAT002,Sampling,Statistical,pre,95,80,1.0
+A00073,L0015,STAT003,National Accounts,Statistical,pre,66,70,0.9
+A00074,L0015,STAT004,Price Statistics,Statistical,pre,48,70,0.9
+A00075,L0015,STAT006,Data Quality,Statistical,pre,59,80,1.0
+A00080,L0016,DIG001,Cybersecurity,Digital Governance,pre,73,75,0.8
+A00076,L0016,TECH001,Python,Technical,pre,60,85,1.0
+A00077,L0016,TECH003,SQL,Technical,pre,86,85,1.0
+A00078,L0016,TECH004,Data Visualization,Technical,pre,58,80,0.9
+A00079,L0016,TECH006,APIs,Technical,pre,66,80,0.9
+A00085,L0017,STAT006,Data Quality,Statistical,pre,42,75,0.9
+A00081,L0017,TECH001,Python,Technical,pre,45,80,1.0
+A00082,L0017,TECH003,SQL,Technical,pre,56,85,1.0
+A00083,L0017,TECH004,Data Visualization,Technical,pre,23,75,0.9
+A00084,L0017,TECH005,Machine Learning,Technical,pre,30,70,0.8
+A00090,L0018,STAT006,Data Quality,Statistical,pre,54,75,0.9
+A00086,L0018,TECH001,Python,Technical,pre,63,80,1.0
+A00087,L0018,TECH003,SQL,Technical,pre,80,85,1.0
+A00088,L0018,TECH004,Data Visualization,Technical,pre,51,75,0.9
+A00089,L0018,TECH005,Machine Learning,Technical,pre,51,70,0.8
+A00095,L0019,STAT006,Data Quality,Statistical,pre,73,75,0.9
+A00091,L0019,TECH001,Python,Technical,pre,81,80,1.0
+A00092,L0019,TECH003,SQL,Technical,pre,83,85,1.0
+A00093,L0019,TECH004,Data Visualization,Technical,pre,64,75,0.9
+A00094,L0019,TECH005,Machine Learning,Technical,pre,39,70,0.8
+A00100,L0020,BEH004,Decision Making,Behavioural,pre,57,75,0.8
+A00096,L0020,STAT003,National Accounts,Statistical,pre,68,75,1.0
+A00097,L0020,STAT005,Labour Statistics,Statistical,pre,80,75,0.9
+A00098,L0020,STAT006,Data Quality,Statistical,pre,67,80,1.0
+A00099,L0020,TECH002,R,Technical,pre,81,65,0.7
+A00105,L0021,BEH004,Decision Making,Behavioural,pre,57,75,0.8
+A00101,L0021,STAT003,National Accounts,Statistical,pre,83,75,1.0
+A00102,L0021,STAT005,Labour Statistics,Statistical,pre,61,75,0.9
+A00103,L0021,STAT006,Data Quality,Statistical,pre,56,80,1.0
+A00104,L0021,TECH002,R,Technical,pre,32,65,0.7
+A00110,L0022,BEH004,Decision Making,Behavioural,pre,67,75,0.8
+A00106,L0022,STAT003,National Accounts,Statistical,pre,78,75,1.0
+A00107,L0022,STAT005,Labour Statistics,Statistical,pre,69,75,0.9
+A00108,L0022,STAT006,Data Quality,Statistical,pre,72,80,1.0
+A00109,L0022,TECH002,R,Technical,pre,20,65,0.7
+A00111,L0023,STAT001,Survey Design,Statistical,pre,75,80,1.0
+A00112,L0023,STAT002,Sampling,Statistical,pre,59,80,1.0
+A00113,L0023,STAT003,National Accounts,Statistical,pre,48,70,0.9
+A00114,L0023,STAT004,Price Statistics,Statistical,pre,57,70,0.9
+A00115,L0023,STAT006,Data Quality,Statistical,pre,93,80,1.0
+A00120,L0024,STAT006,Data Quality,Statistical,pre,56,75,0.9
+A00116,L0024,TECH001,Python,Technical,pre,50,80,1.0
+A00117,L0024,TECH003,SQL,Technical,pre,65,85,1.0
+A00118,L0024,TECH004,Data Visualization,Technical,pre,82,75,0.9
+A00119,L0024,TECH005,Machine Learning,Technical,pre,50,70,0.8
+A00125,L0025,BEH001,Communication,Behavioural,pre,75,75,0.8
+A00121,L0025,STAT001,Survey Design,Statistical,pre,73,85,1.0
+A00122,L0025,STAT002,Sampling,Statistical,pre,53,85,1.0
+A00123,L0025,STAT005,Labour Statistics,Statistical,pre,65,75,0.9
+A00124,L0025,STAT006,Data Quality,Statistical,pre,49,80,1.0
+A00130,L0026,DIG001,Cybersecurity,Digital Governance,pre,38,75,0.8
+A00126,L0026,TECH001,Python,Technical,pre,68,85,1.0
+A00127,L0026,TECH003,SQL,Technical,pre,95,85,1.0
+A00128,L0026,TECH004,Data Visualization,Technical,pre,67,80,0.9
+A00129,L0026,TECH006,APIs,Technical,pre,83,80,0.9
+A00131,L0027,STAT001,Survey Design,Statistical,pre,54,80,1.0
+A00132,L0027,STAT002,Sampling,Statistical,pre,61,80,1.0
+A00133,L0027,STAT003,National Accounts,Statistical,pre,72,70,0.9
+A00134,L0027,STAT004,Price Statistics,Statistical,pre,21,70,0.9
+A00135,L0027,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A00140,L0028,BEH004,Decision Making,Behavioural,pre,49,75,0.8
+A00136,L0028,STAT003,National Accounts,Statistical,pre,65,75,1.0
+A00137,L0028,STAT005,Labour Statistics,Statistical,pre,79,75,0.9
+A00138,L0028,STAT006,Data Quality,Statistical,pre,72,80,1.0
+A00139,L0028,TECH002,R,Technical,pre,47,65,0.7
+A00141,L0029,STAT001,Survey Design,Statistical,pre,48,80,1.0
+A00142,L0029,STAT002,Sampling,Statistical,pre,70,80,1.0
+A00143,L0029,STAT003,National Accounts,Statistical,pre,54,70,0.9
+A00144,L0029,STAT004,Price Statistics,Statistical,pre,87,70,0.9
+A00145,L0029,STAT006,Data Quality,Statistical,pre,58,80,1.0
+A00150,L0030,BEH004,Decision Making,Behavioural,pre,74,75,0.8
+A00146,L0030,STAT003,National Accounts,Statistical,pre,67,75,1.0
+A00147,L0030,STAT005,Labour Statistics,Statistical,pre,38,75,0.9
+A00148,L0030,STAT006,Data Quality,Statistical,pre,61,80,1.0
+A00149,L0030,TECH002,R,Technical,pre,56,65,0.7
+A00155,L0031,BEH001,Communication,Behavioural,pre,70,75,0.8
+A00151,L0031,STAT001,Survey Design,Statistical,pre,94,85,1.0
+A00152,L0031,STAT002,Sampling,Statistical,pre,71,85,1.0
+A00153,L0031,STAT005,Labour Statistics,Statistical,pre,45,75,0.9
+A00154,L0031,STAT006,Data Quality,Statistical,pre,74,80,1.0
+A00160,L0032,BEH001,Communication,Behavioural,pre,67,75,0.8
+A00156,L0032,STAT001,Survey Design,Statistical,pre,74,85,1.0
+A00157,L0032,STAT002,Sampling,Statistical,pre,56,85,1.0
+A00158,L0032,STAT005,Labour Statistics,Statistical,pre,73,75,0.9
+A00159,L0032,STAT006,Data Quality,Statistical,pre,63,80,1.0
+A00165,L0033,STAT006,Data Quality,Statistical,pre,66,75,0.9
+A00161,L0033,TECH001,Python,Technical,pre,86,80,1.0
+A00162,L0033,TECH003,SQL,Technical,pre,81,85,1.0
+A00163,L0033,TECH004,Data Visualization,Technical,pre,66,75,0.9
+A00164,L0033,TECH005,Machine Learning,Technical,pre,89,70,0.8
+A00170,L0034,DIG001,Cybersecurity,Digital Governance,pre,70,75,0.8
+A00166,L0034,TECH001,Python,Technical,pre,68,85,1.0
+A00167,L0034,TECH003,SQL,Technical,pre,74,85,1.0
+A00168,L0034,TECH004,Data Visualization,Technical,pre,89,80,0.9
+A00169,L0034,TECH006,APIs,Technical,pre,69,80,0.9
+A00175,L0035,BEH001,Communication,Behavioural,pre,62,75,0.8
+A00171,L0035,STAT001,Survey Design,Statistical,pre,87,85,1.0
+A00172,L0035,STAT002,Sampling,Statistical,pre,61,85,1.0
+A00173,L0035,STAT005,Labour Statistics,Statistical,pre,33,75,0.9
+A00174,L0035,STAT006,Data Quality,Statistical,pre,68,80,1.0
+A00180,L0036,STAT006,Data Quality,Statistical,pre,70,75,0.9
+A00176,L0036,TECH001,Python,Technical,pre,58,80,1.0
+A00177,L0036,TECH003,SQL,Technical,pre,85,85,1.0
+A00178,L0036,TECH004,Data Visualization,Technical,pre,71,75,0.9
+A00179,L0036,TECH005,Machine Learning,Technical,pre,42,70,0.8
+A00185,L0037,BEH001,Communication,Behavioural,pre,40,75,0.8
+A00181,L0037,STAT001,Survey Design,Statistical,pre,58,85,1.0
+A00182,L0037,STAT002,Sampling,Statistical,pre,39,85,1.0
+A00183,L0037,STAT005,Labour Statistics,Statistical,pre,58,75,0.9
+A00184,L0037,STAT006,Data Quality,Statistical,pre,55,80,1.0
+A00186,L0038,STAT001,Survey Design,Statistical,pre,75,80,1.0
+A00187,L0038,STAT002,Sampling,Statistical,pre,74,80,1.0
+A00188,L0038,STAT003,National Accounts,Statistical,pre,48,70,0.9
+A00189,L0038,STAT004,Price Statistics,Statistical,pre,63,70,0.9
+A00190,L0038,STAT006,Data Quality,Statistical,pre,82,80,1.0
+A00195,L0039,STAT006,Data Quality,Statistical,pre,34,75,0.9
+A00191,L0039,TECH001,Python,Technical,pre,56,80,1.0
+A00192,L0039,TECH003,SQL,Technical,pre,78,85,1.0
+A00193,L0039,TECH004,Data Visualization,Technical,pre,62,75,0.9
+A00194,L0039,TECH005,Machine Learning,Technical,pre,91,70,0.8
+A00196,L0040,STAT001,Survey Design,Statistical,pre,75,80,1.0
+A00197,L0040,STAT002,Sampling,Statistical,pre,60,80,1.0
+A00198,L0040,STAT003,National Accounts,Statistical,pre,53,70,0.9
+A00199,L0040,STAT004,Price Statistics,Statistical,pre,83,70,0.9
+A00200,L0040,STAT006,Data Quality,Statistical,pre,64,80,1.0
+A00205,L0041,DIG001,Cybersecurity,Digital Governance,pre,52,75,0.8
+A00201,L0041,TECH001,Python,Technical,pre,95,85,1.0
+A00202,L0041,TECH003,SQL,Technical,pre,65,85,1.0
+A00203,L0041,TECH004,Data Visualization,Technical,pre,72,80,0.9
+A00204,L0041,TECH006,APIs,Technical,pre,60,80,0.9
+A00210,L0042,BEH004,Decision Making,Behavioural,pre,82,75,0.8
+A00206,L0042,STAT003,National Accounts,Statistical,pre,53,75,1.0
+A00207,L0042,STAT005,Labour Statistics,Statistical,pre,48,75,0.9
+A00208,L0042,STAT006,Data Quality,Statistical,pre,60,80,1.0
+A00209,L0042,TECH002,R,Technical,pre,20,65,0.7
+A00215,L0043,DIG001,Cybersecurity,Digital Governance,pre,95,75,0.8
+A00211,L0043,TECH001,Python,Technical,pre,69,85,1.0
+A00212,L0043,TECH003,SQL,Technical,pre,95,85,1.0
+A00213,L0043,TECH004,Data Visualization,Technical,pre,52,80,0.9
+A00214,L0043,TECH006,APIs,Technical,pre,71,80,0.9
+A00220,L0044,BEH004,Decision Making,Behavioural,pre,68,75,0.8
+A00216,L0044,STAT003,National Accounts,Statistical,pre,44,75,1.0
+A00217,L0044,STAT005,Labour Statistics,Statistical,pre,35,75,0.9
+A00218,L0044,STAT006,Data Quality,Statistical,pre,54,80,1.0
+A00219,L0044,TECH002,R,Technical,pre,54,65,0.7
+A00225,L0045,BEH001,Communication,Behavioural,pre,80,75,0.8
+A00221,L0045,STAT001,Survey Design,Statistical,pre,91,85,1.0
+A00222,L0045,STAT002,Sampling,Statistical,pre,67,85,1.0
+A00223,L0045,STAT005,Labour Statistics,Statistical,pre,37,75,0.9
+A00224,L0045,STAT006,Data Quality,Statistical,pre,60,80,1.0
+A00226,L0046,STAT001,Survey Design,Statistical,pre,74,80,1.0
+A00227,L0046,STAT002,Sampling,Statistical,pre,38,80,1.0
+A00228,L0046,STAT003,National Accounts,Statistical,pre,56,70,0.9
+A00229,L0046,STAT004,Price Statistics,Statistical,pre,78,70,0.9
+A00230,L0046,STAT006,Data Quality,Statistical,pre,95,80,1.0
+A00235,L0047,STAT006,Data Quality,Statistical,pre,63,75,0.9
+A00231,L0047,TECH001,Python,Technical,pre,75,80,1.0
+A00232,L0047,TECH003,SQL,Technical,pre,77,85,1.0
+A00233,L0047,TECH004,Data Visualization,Technical,pre,43,75,0.9
+A00234,L0047,TECH005,Machine Learning,Technical,pre,44,70,0.8
+A00240,L0048,BEH004,Decision Making,Behavioural,pre,42,75,0.8
+A00236,L0048,STAT003,National Accounts,Statistical,pre,61,75,1.0
+A00237,L0048,STAT005,Labour Statistics,Statistical,pre,62,75,0.9
+A00238,L0048,STAT006,Data Quality,Statistical,pre,51,80,1.0
+A00239,L0048,TECH002,R,Technical,pre,26,65,0.7
+A00245,L0049,BEH004,Decision Making,Behavioural,pre,69,75,0.8
+A00241,L0049,STAT003,National Accounts,Statistical,pre,45,75,1.0
+A00242,L0049,STAT005,Labour Statistics,Statistical,pre,72,75,0.9
+A00243,L0049,STAT006,Data Quality,Statistical,pre,32,80,1.0
+A00244,L0049,TECH002,R,Technical,pre,47,65,0.7
+A00250,L0050,DIG001,Cybersecurity,Digital Governance,pre,51,75,0.8
+A00246,L0050,TECH001,Python,Technical,pre,95,85,1.0
+A00247,L0050,TECH003,SQL,Technical,pre,73,85,1.0
+A00248,L0050,TECH004,Data Visualization,Technical,pre,82,80,0.9
+A00249,L0050,TECH006,APIs,Technical,pre,61,80,0.9
+A00255,L0051,BEH004,Decision Making,Behavioural,pre,95,75,0.8
+A00251,L0051,STAT003,National Accounts,Statistical,pre,40,75,1.0
+A00252,L0051,STAT005,Labour Statistics,Statistical,pre,73,75,0.9
+A00253,L0051,STAT006,Data Quality,Statistical,pre,70,80,1.0
+A00254,L0051,TECH002,R,Technical,pre,47,65,0.7
+A00256,L0052,STAT001,Survey Design,Statistical,pre,62,80,1.0
+A00257,L0052,STAT002,Sampling,Statistical,pre,72,80,1.0
+A00258,L0052,STAT003,National Accounts,Statistical,pre,57,70,0.9
+A00259,L0052,STAT004,Price Statistics,Statistical,pre,49,70,0.9
+A00260,L0052,STAT006,Data Quality,Statistical,pre,95,80,1.0
+A00265,L0053,STAT006,Data Quality,Statistical,pre,67,75,0.9
+A00261,L0053,TECH001,Python,Technical,pre,83,80,1.0
+A00262,L0053,TECH003,SQL,Technical,pre,45,85,1.0
+A00263,L0053,TECH004,Data Visualization,Technical,pre,50,75,0.9
+A00264,L0053,TECH005,Machine Learning,Technical,pre,57,70,0.8
+A00270,L0054,DIG001,Cybersecurity,Digital Governance,pre,50,75,0.8
+A00266,L0054,TECH001,Python,Technical,pre,41,85,1.0
+A00267,L0054,TECH003,SQL,Technical,pre,28,85,1.0
+A00268,L0054,TECH004,Data Visualization,Technical,pre,28,80,0.9
+A00269,L0054,TECH006,APIs,Technical,pre,56,80,0.9
+A00275,L0055,BEH001,Communication,Behavioural,pre,67,75,0.8
+A00271,L0055,STAT001,Survey Design,Statistical,pre,77,85,1.0
+A00272,L0055,STAT002,Sampling,Statistical,pre,60,85,1.0
+A00273,L0055,STAT005,Labour Statistics,Statistical,pre,44,75,0.9
+A00274,L0055,STAT006,Data Quality,Statistical,pre,37,80,1.0
+A00280,L0056,STAT006,Data Quality,Statistical,pre,82,75,0.9
+A00276,L0056,TECH001,Python,Technical,pre,73,80,1.0
+A00277,L0056,TECH003,SQL,Technical,pre,87,85,1.0
+A00278,L0056,TECH004,Data Visualization,Technical,pre,74,75,0.9
+A00279,L0056,TECH005,Machine Learning,Technical,pre,54,70,0.8
+A00285,L0057,DIG001,Cybersecurity,Digital Governance,pre,24,75,0.8
+A00281,L0057,TECH001,Python,Technical,pre,64,85,1.0
+A00282,L0057,TECH003,SQL,Technical,pre,56,85,1.0
+A00283,L0057,TECH004,Data Visualization,Technical,pre,54,80,0.9
+A00284,L0057,TECH006,APIs,Technical,pre,53,80,0.9
+A00290,L0058,DIG001,Cybersecurity,Digital Governance,pre,60,75,0.8
+A00286,L0058,TECH001,Python,Technical,pre,67,85,1.0
+A00287,L0058,TECH003,SQL,Technical,pre,69,85,1.0
+A00288,L0058,TECH004,Data Visualization,Technical,pre,54,80,0.9
+A00289,L0058,TECH006,APIs,Technical,pre,49,80,0.9
+A00295,L0059,DIG001,Cybersecurity,Digital Governance,pre,56,75,0.8
+A00291,L0059,TECH001,Python,Technical,pre,93,85,1.0
+A00292,L0059,TECH003,SQL,Technical,pre,68,85,1.0
+A00293,L0059,TECH004,Data Visualization,Technical,pre,55,80,0.9
+A00294,L0059,TECH006,APIs,Technical,pre,53,80,0.9
+A00300,L0060,BEH001,Communication,Behavioural,pre,75,75,0.8
+A00296,L0060,STAT001,Survey Design,Statistical,pre,52,85,1.0
+A00297,L0060,STAT002,Sampling,Statistical,pre,69,85,1.0
+A00298,L0060,STAT005,Labour Statistics,Statistical,pre,62,75,0.9
+A00299,L0060,STAT006,Data Quality,Statistical,pre,94,80,1.0
+A00305,L0061,DIG001,Cybersecurity,Digital Governance,pre,57,75,0.8
+A00301,L0061,TECH001,Python,Technical,pre,78,85,1.0
+A00302,L0061,TECH003,SQL,Technical,pre,52,85,1.0
+A00303,L0061,TECH004,Data Visualization,Technical,pre,67,80,0.9
+A00304,L0061,TECH006,APIs,Technical,pre,40,80,0.9
+A00310,L0062,STAT006,Data Quality,Statistical,pre,23,75,0.9
+A00306,L0062,TECH001,Python,Technical,pre,63,80,1.0
+A00307,L0062,TECH003,SQL,Technical,pre,50,85,1.0
+A00308,L0062,TECH004,Data Visualization,Technical,pre,82,75,0.9
+A00309,L0062,TECH005,Machine Learning,Technical,pre,55,70,0.8
+A00315,L0063,BEH004,Decision Making,Behavioural,pre,68,75,0.8
+A00311,L0063,STAT003,National Accounts,Statistical,pre,70,75,1.0
+A00312,L0063,STAT005,Labour Statistics,Statistical,pre,56,75,0.9
+A00313,L0063,STAT006,Data Quality,Statistical,pre,67,80,1.0
+A00314,L0063,TECH002,R,Technical,pre,59,65,0.7
+A00320,L0064,DIG001,Cybersecurity,Digital Governance,pre,91,75,0.8
+A00316,L0064,TECH001,Python,Technical,pre,41,85,1.0
+A00317,L0064,TECH003,SQL,Technical,pre,55,85,1.0
+A00318,L0064,TECH004,Data Visualization,Technical,pre,79,80,0.9
+A00319,L0064,TECH006,APIs,Technical,pre,87,80,0.9
+A00325,L0065,STAT006,Data Quality,Statistical,pre,76,75,0.9
+A00321,L0065,TECH001,Python,Technical,pre,84,80,1.0
+A00322,L0065,TECH003,SQL,Technical,pre,31,85,1.0
+A00323,L0065,TECH004,Data Visualization,Technical,pre,63,75,0.9
+A00324,L0065,TECH005,Machine Learning,Technical,pre,20,70,0.8
+A00326,L0066,STAT001,Survey Design,Statistical,pre,60,80,1.0
+A00327,L0066,STAT002,Sampling,Statistical,pre,39,80,1.0
+A00328,L0066,STAT003,National Accounts,Statistical,pre,77,70,0.9
+A00329,L0066,STAT004,Price Statistics,Statistical,pre,56,70,0.9
+A00330,L0066,STAT006,Data Quality,Statistical,pre,28,80,1.0
+A00331,L0067,STAT001,Survey Design,Statistical,pre,61,80,1.0
+A00332,L0067,STAT002,Sampling,Statistical,pre,46,80,1.0
+A00333,L0067,STAT003,National Accounts,Statistical,pre,48,70,0.9
+A00334,L0067,STAT004,Price Statistics,Statistical,pre,40,70,0.9
+A00335,L0067,STAT006,Data Quality,Statistical,pre,77,80,1.0
+A00340,L0068,DIG001,Cybersecurity,Digital Governance,pre,60,75,0.8
+A00336,L0068,TECH001,Python,Technical,pre,45,85,1.0
+A00337,L0068,TECH003,SQL,Technical,pre,71,85,1.0
+A00338,L0068,TECH004,Data Visualization,Technical,pre,89,80,0.9
+A00339,L0068,TECH006,APIs,Technical,pre,49,80,0.9
+A00345,L0069,BEH001,Communication,Behavioural,pre,48,75,0.8
+A00341,L0069,STAT001,Survey Design,Statistical,pre,75,85,1.0
+A00342,L0069,STAT002,Sampling,Statistical,pre,62,85,1.0
+A00343,L0069,STAT005,Labour Statistics,Statistical,pre,72,75,0.9
+A00344,L0069,STAT006,Data Quality,Statistical,pre,68,80,1.0
+A00350,L0070,STAT006,Data Quality,Statistical,pre,44,75,0.9
+A00346,L0070,TECH001,Python,Technical,pre,87,80,1.0
+A00347,L0070,TECH003,SQL,Technical,pre,77,85,1.0
+A00348,L0070,TECH004,Data Visualization,Technical,pre,53,75,0.9
+A00349,L0070,TECH005,Machine Learning,Technical,pre,41,70,0.8
+A00355,L0071,BEH001,Communication,Behavioural,pre,64,75,0.8
+A00351,L0071,STAT001,Survey Design,Statistical,pre,83,85,1.0
+A00352,L0071,STAT002,Sampling,Statistical,pre,63,85,1.0
+A00353,L0071,STAT005,Labour Statistics,Statistical,pre,62,75,0.9
+A00354,L0071,STAT006,Data Quality,Statistical,pre,57,80,1.0
+A00356,L0072,STAT001,Survey Design,Statistical,pre,64,80,1.0
+A00357,L0072,STAT002,Sampling,Statistical,pre,77,80,1.0
+A00358,L0072,STAT003,National Accounts,Statistical,pre,53,70,0.9
+A00359,L0072,STAT004,Price Statistics,Statistical,pre,68,70,0.9
+A00360,L0072,STAT006,Data Quality,Statistical,pre,75,80,1.0
+A00365,L0073,BEH004,Decision Making,Behavioural,pre,46,75,0.8
+A00361,L0073,STAT003,National Accounts,Statistical,pre,59,75,1.0
+A00362,L0073,STAT005,Labour Statistics,Statistical,pre,48,75,0.9
+A00363,L0073,STAT006,Data Quality,Statistical,pre,51,80,1.0
+A00364,L0073,TECH002,R,Technical,pre,39,65,0.7
+A00370,L0074,BEH001,Communication,Behavioural,pre,62,75,0.8
+A00366,L0074,STAT001,Survey Design,Statistical,pre,85,85,1.0
+A00367,L0074,STAT002,Sampling,Statistical,pre,71,85,1.0
+A00368,L0074,STAT005,Labour Statistics,Statistical,pre,86,75,0.9
+A00369,L0074,STAT006,Data Quality,Statistical,pre,95,80,1.0
+A00371,L0075,STAT001,Survey Design,Statistical,pre,41,80,1.0
+A00372,L0075,STAT002,Sampling,Statistical,pre,59,80,1.0
+A00373,L0075,STAT003,National Accounts,Statistical,pre,53,70,0.9
+A00374,L0075,STAT004,Price Statistics,Statistical,pre,32,70,0.9
+A00375,L0075,STAT006,Data Quality,Statistical,pre,61,80,1.0
+A00380,L0076,BEH004,Decision Making,Behavioural,pre,82,75,0.8
+A00376,L0076,STAT003,National Accounts,Statistical,pre,60,75,1.0
+A00377,L0076,STAT005,Labour Statistics,Statistical,pre,49,75,0.9
+A00378,L0076,STAT006,Data Quality,Statistical,pre,49,80,1.0
+A00379,L0076,TECH002,R,Technical,pre,34,65,0.7
+A00385,L0077,STAT006,Data Quality,Statistical,pre,52,75,0.9
+A00381,L0077,TECH001,Python,Technical,pre,65,80,1.0
+A00382,L0077,TECH003,SQL,Technical,pre,60,85,1.0
+A00383,L0077,TECH004,Data Visualization,Technical,pre,56,75,0.9
+A00384,L0077,TECH005,Machine Learning,Technical,pre,71,70,0.8
+A00390,L0078,BEH001,Communication,Behavioural,pre,52,75,0.8
+A00386,L0078,STAT001,Survey Design,Statistical,pre,78,85,1.0
+A00387,L0078,STAT002,Sampling,Statistical,pre,81,85,1.0
+A00388,L0078,STAT005,Labour Statistics,Statistical,pre,72,75,0.9
+A00389,L0078,STAT006,Data Quality,Statistical,pre,86,80,1.0
+A00395,L0079,STAT006,Data Quality,Statistical,pre,74,75,0.9
+A00391,L0079,TECH001,Python,Technical,pre,83,80,1.0
+A00392,L0079,TECH003,SQL,Technical,pre,59,85,1.0
+A00393,L0079,TECH004,Data Visualization,Technical,pre,55,75,0.9
+A00394,L0079,TECH005,Machine Learning,Technical,pre,74,70,0.8
+A00400,L0080,STAT006,Data Quality,Statistical,pre,47,75,0.9
+A00396,L0080,TECH001,Python,Technical,pre,66,80,1.0
+A00397,L0080,TECH003,SQL,Technical,pre,53,85,1.0
+A00398,L0080,TECH004,Data Visualization,Technical,pre,70,75,0.9
+A00399,L0080,TECH005,Machine Learning,Technical,pre,47,70,0.8
+A00405,L0081,DIG001,Cybersecurity,Digital Governance,pre,53,75,0.8
+A00401,L0081,TECH001,Python,Technical,pre,51,85,1.0
+A00402,L0081,TECH003,SQL,Technical,pre,64,85,1.0
+A00403,L0081,TECH004,Data Visualization,Technical,pre,24,80,0.9
+A00404,L0081,TECH006,APIs,Technical,pre,61,80,0.9
+A00410,L0082,DIG001,Cybersecurity,Digital Governance,pre,42,75,0.8
+A00406,L0082,TECH001,Python,Technical,pre,53,85,1.0
+A00407,L0082,TECH003,SQL,Technical,pre,77,85,1.0
+A00408,L0082,TECH004,Data Visualization,Technical,pre,66,80,0.9
+A00409,L0082,TECH006,APIs,Technical,pre,48,80,0.9
+A00415,L0083,STAT006,Data Quality,Statistical,pre,61,75,0.9
+A00411,L0083,TECH001,Python,Technical,pre,76,80,1.0
+A00412,L0083,TECH003,SQL,Technical,pre,48,85,1.0
+A00413,L0083,TECH004,Data Visualization,Technical,pre,55,75,0.9
+A00414,L0083,TECH005,Machine Learning,Technical,pre,46,70,0.8
+A00420,L0084,BEH001,Communication,Behavioural,pre,50,75,0.8
+A00416,L0084,STAT001,Survey Design,Statistical,pre,68,85,1.0
+A00417,L0084,STAT002,Sampling,Statistical,pre,65,85,1.0
+A00418,L0084,STAT005,Labour Statistics,Statistical,pre,72,75,0.9
+A00419,L0084,STAT006,Data Quality,Statistical,pre,63,80,1.0
+A00425,L0085,BEH001,Communication,Behavioural,pre,43,75,0.8
+A00421,L0085,STAT001,Survey Design,Statistical,pre,46,85,1.0
+A00422,L0085,STAT002,Sampling,Statistical,pre,75,85,1.0
+A00423,L0085,STAT005,Labour Statistics,Statistical,pre,62,75,0.9
+A00424,L0085,STAT006,Data Quality,Statistical,pre,81,80,1.0
+A00430,L0086,BEH001,Communication,Behavioural,pre,34,75,0.8
+A00426,L0086,STAT001,Survey Design,Statistical,pre,70,85,1.0
+A00427,L0086,STAT002,Sampling,Statistical,pre,69,85,1.0
+A00428,L0086,STAT005,Labour Statistics,Statistical,pre,58,75,0.9
+A00429,L0086,STAT006,Data Quality,Statistical,pre,65,80,1.0
+A00435,L0087,BEH004,Decision Making,Behavioural,pre,52,75,0.8
+A00431,L0087,STAT003,National Accounts,Statistical,pre,70,75,1.0
+A00432,L0087,STAT005,Labour Statistics,Statistical,pre,67,75,0.9
+A00433,L0087,STAT006,Data Quality,Statistical,pre,79,80,1.0
+A00434,L0087,TECH002,R,Technical,pre,81,65,0.7
+A00440,L0088,BEH001,Communication,Behavioural,pre,60,75,0.8
+A00436,L0088,STAT001,Survey Design,Statistical,pre,63,85,1.0
+A00437,L0088,STAT002,Sampling,Statistical,pre,63,85,1.0
+A00438,L0088,STAT005,Labour Statistics,Statistical,pre,82,75,0.9
+A00439,L0088,STAT006,Data Quality,Statistical,pre,32,80,1.0
+A00445,L0089,STAT006,Data Quality,Statistical,pre,71,75,0.9
+A00441,L0089,TECH001,Python,Technical,pre,38,80,1.0
+A00442,L0089,TECH003,SQL,Technical,pre,26,85,1.0
+A00443,L0089,TECH004,Data Visualization,Technical,pre,24,75,0.9
+A00444,L0089,TECH005,Machine Learning,Technical,pre,29,70,0.8
+A00446,L0090,STAT001,Survey Design,Statistical,pre,50,80,1.0
+A00447,L0090,STAT002,Sampling,Statistical,pre,60,80,1.0
+A00448,L0090,STAT003,National Accounts,Statistical,pre,36,70,0.9
+A00449,L0090,STAT004,Price Statistics,Statistical,pre,62,70,0.9
+A00450,L0090,STAT006,Data Quality,Statistical,pre,46,80,1.0
+A00451,L0091,STAT001,Survey Design,Statistical,pre,87,80,1.0
+A00452,L0091,STAT002,Sampling,Statistical,pre,52,80,1.0
+A00453,L0091,STAT003,National Accounts,Statistical,pre,46,70,0.9
+A00454,L0091,STAT004,Price Statistics,Statistical,pre,59,70,0.9
+A00455,L0091,STAT006,Data Quality,Statistical,pre,67,80,1.0
+A00460,L0092,BEH001,Communication,Behavioural,pre,42,75,0.8
+A00456,L0092,STAT001,Survey Design,Statistical,pre,82,85,1.0
+A00457,L0092,STAT002,Sampling,Statistical,pre,63,85,1.0
+A00458,L0092,STAT005,Labour Statistics,Statistical,pre,33,75,0.9
+A00459,L0092,STAT006,Data Quality,Statistical,pre,47,80,1.0
+A00465,L0093,DIG001,Cybersecurity,Digital Governance,pre,46,75,0.8
+A00461,L0093,TECH001,Python,Technical,pre,75,85,1.0
+A00462,L0093,TECH003,SQL,Technical,pre,70,85,1.0
+A00463,L0093,TECH004,Data Visualization,Technical,pre,57,80,0.9
+A00464,L0093,TECH006,APIs,Technical,pre,72,80,0.9
+A00466,L0094,STAT001,Survey Design,Statistical,pre,59,80,1.0
+A00467,L0094,STAT002,Sampling,Statistical,pre,63,80,1.0
+A00468,L0094,STAT003,National Accounts,Statistical,pre,74,70,0.9
+A00469,L0094,STAT004,Price Statistics,Statistical,pre,49,70,0.9
+A00470,L0094,STAT006,Data Quality,Statistical,pre,55,80,1.0
+A00475,L0095,BEH001,Communication,Behavioural,pre,33,75,0.8
+A00471,L0095,STAT001,Survey Design,Statistical,pre,56,85,1.0
+A00472,L0095,STAT002,Sampling,Statistical,pre,82,85,1.0
+A00473,L0095,STAT005,Labour Statistics,Statistical,pre,53,75,0.9
+A00474,L0095,STAT006,Data Quality,Statistical,pre,72,80,1.0
+A00480,L0096,STAT006,Data Quality,Statistical,pre,42,75,0.9
+A00476,L0096,TECH001,Python,Technical,pre,83,80,1.0
+A00477,L0096,TECH003,SQL,Technical,pre,52,85,1.0
+A00478,L0096,TECH004,Data Visualization,Technical,pre,50,75,0.9
+A00479,L0096,TECH005,Machine Learning,Technical,pre,73,70,0.8
+A00481,L0097,STAT001,Survey Design,Statistical,pre,66,80,1.0
+A00482,L0097,STAT002,Sampling,Statistical,pre,68,80,1.0
+A00483,L0097,STAT003,National Accounts,Statistical,pre,42,70,0.9
+A00484,L0097,STAT004,Price Statistics,Statistical,pre,77,70,0.9
+A00485,L0097,STAT006,Data Quality,Statistical,pre,89,80,1.0
+A00490,L0098,DIG001,Cybersecurity,Digital Governance,pre,51,75,0.8
+A00486,L0098,TECH001,Python,Technical,pre,37,85,1.0
+A00487,L0098,TECH003,SQL,Technical,pre,45,85,1.0
+A00488,L0098,TECH004,Data Visualization,Technical,pre,74,80,0.9
+A00489,L0098,TECH006,APIs,Technical,pre,42,80,0.9
+A00495,L0099,STAT006,Data Quality,Statistical,pre,44,75,0.9
+A00491,L0099,TECH001,Python,Technical,pre,63,80,1.0
+A00492,L0099,TECH003,SQL,Technical,pre,76,85,1.0
+A00493,L0099,TECH004,Data Visualization,Technical,pre,52,75,0.9
+A00494,L0099,TECH005,Machine Learning,Technical,pre,52,70,0.8
+A00500,L0100,BEH004,Decision Making,Behavioural,pre,55,75,0.8
+A00496,L0100,STAT003,National Accounts,Statistical,pre,73,75,1.0
+A00497,L0100,STAT005,Labour Statistics,Statistical,pre,46,75,0.9
+A00498,L0100,STAT006,Data Quality,Statistical,pre,63,80,1.0
+A00499,L0100,TECH002,R,Technical,pre,36,65,0.7
+A00505,L0101,BEH004,Decision Making,Behavioural,pre,79,75,0.8
+A00501,L0101,STAT003,National Accounts,Statistical,pre,55,75,1.0
+A00502,L0101,STAT005,Labour Statistics,Statistical,pre,56,75,0.9
+A00503,L0101,STAT006,Data Quality,Statistical,pre,48,80,1.0
+A00504,L0101,TECH002,R,Technical,pre,60,65,0.7
+A00506,L0102,STAT001,Survey Design,Statistical,pre,70,80,1.0
+A00507,L0102,STAT002,Sampling,Statistical,pre,77,80,1.0
+A00508,L0102,STAT003,National Accounts,Statistical,pre,69,70,0.9
+A00509,L0102,STAT004,Price Statistics,Statistical,pre,70,70,0.9
+A00510,L0102,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A00515,L0103,DIG001,Cybersecurity,Digital Governance,pre,52,75,0.8
+A00511,L0103,TECH001,Python,Technical,pre,65,85,1.0
+A00512,L0103,TECH003,SQL,Technical,pre,75,85,1.0
+A00513,L0103,TECH004,Data Visualization,Technical,pre,58,80,0.9
+A00514,L0103,TECH006,APIs,Technical,pre,42,80,0.9
+A00520,L0104,DIG001,Cybersecurity,Digital Governance,pre,64,75,0.8
+A00516,L0104,TECH001,Python,Technical,pre,44,85,1.0
+A00517,L0104,TECH003,SQL,Technical,pre,72,85,1.0
+A00518,L0104,TECH004,Data Visualization,Technical,pre,73,80,0.9
+A00519,L0104,TECH006,APIs,Technical,pre,86,80,0.9
+A00525,L0105,BEH004,Decision Making,Behavioural,pre,44,75,0.8
+A00521,L0105,STAT003,National Accounts,Statistical,pre,73,75,1.0
+A00522,L0105,STAT005,Labour Statistics,Statistical,pre,59,75,0.9
+A00523,L0105,STAT006,Data Quality,Statistical,pre,48,80,1.0
+A00524,L0105,TECH002,R,Technical,pre,28,65,0.7
+A00526,L0106,STAT001,Survey Design,Statistical,pre,43,80,1.0
+A00527,L0106,STAT002,Sampling,Statistical,pre,73,80,1.0
+A00528,L0106,STAT003,National Accounts,Statistical,pre,51,70,0.9
+A00529,L0106,STAT004,Price Statistics,Statistical,pre,62,70,0.9
+A00530,L0106,STAT006,Data Quality,Statistical,pre,65,80,1.0
+A00535,L0107,BEH004,Decision Making,Behavioural,pre,53,75,0.8
+A00531,L0107,STAT003,National Accounts,Statistical,pre,77,75,1.0
+A00532,L0107,STAT005,Labour Statistics,Statistical,pre,77,75,0.9
+A00533,L0107,STAT006,Data Quality,Statistical,pre,57,80,1.0
+A00534,L0107,TECH002,R,Technical,pre,47,65,0.7
+A00540,L0108,DIG001,Cybersecurity,Digital Governance,pre,55,75,0.8
+A00536,L0108,TECH001,Python,Technical,pre,48,85,1.0
+A00537,L0108,TECH003,SQL,Technical,pre,82,85,1.0
+A00538,L0108,TECH004,Data Visualization,Technical,pre,85,80,0.9
+A00539,L0108,TECH006,APIs,Technical,pre,67,80,0.9
+A00545,L0109,DIG001,Cybersecurity,Digital Governance,pre,53,75,0.8
+A00541,L0109,TECH001,Python,Technical,pre,88,85,1.0
+A00542,L0109,TECH003,SQL,Technical,pre,37,85,1.0
+A00543,L0109,TECH004,Data Visualization,Technical,pre,70,80,0.9
+A00544,L0109,TECH006,APIs,Technical,pre,69,80,0.9
+A00550,L0110,BEH004,Decision Making,Behavioural,pre,47,75,0.8
+A00546,L0110,STAT003,National Accounts,Statistical,pre,74,75,1.0
+A00547,L0110,STAT005,Labour Statistics,Statistical,pre,68,75,0.9
+A00548,L0110,STAT006,Data Quality,Statistical,pre,54,80,1.0
+A00549,L0110,TECH002,R,Technical,pre,42,65,0.7
+A00555,L0111,BEH004,Decision Making,Behavioural,pre,64,75,0.8
+A00551,L0111,STAT003,National Accounts,Statistical,pre,45,75,1.0
+A00552,L0111,STAT005,Labour Statistics,Statistical,pre,33,75,0.9
+A00553,L0111,STAT006,Data Quality,Statistical,pre,78,80,1.0
+A00554,L0111,TECH002,R,Technical,pre,58,65,0.7
+A00560,L0112,DIG001,Cybersecurity,Digital Governance,pre,43,75,0.8
+A00556,L0112,TECH001,Python,Technical,pre,50,85,1.0
+A00557,L0112,TECH003,SQL,Technical,pre,95,85,1.0
+A00558,L0112,TECH004,Data Visualization,Technical,pre,91,80,0.9
+A00559,L0112,TECH006,APIs,Technical,pre,64,80,0.9
+A00565,L0113,BEH004,Decision Making,Behavioural,pre,74,75,0.8
+A00561,L0113,STAT003,National Accounts,Statistical,pre,45,75,1.0
+A00562,L0113,STAT005,Labour Statistics,Statistical,pre,64,75,0.9
+A00563,L0113,STAT006,Data Quality,Statistical,pre,49,80,1.0
+A00564,L0113,TECH002,R,Technical,pre,47,65,0.7
+A00570,L0114,STAT006,Data Quality,Statistical,pre,41,75,0.9
+A00566,L0114,TECH001,Python,Technical,pre,44,80,1.0
+A00567,L0114,TECH003,SQL,Technical,pre,95,85,1.0
+A00568,L0114,TECH004,Data Visualization,Technical,pre,86,75,0.9
+A00569,L0114,TECH005,Machine Learning,Technical,pre,38,70,0.8
+A00575,L0115,BEH001,Communication,Behavioural,pre,47,75,0.8
+A00571,L0115,STAT001,Survey Design,Statistical,pre,57,85,1.0
+A00572,L0115,STAT002,Sampling,Statistical,pre,45,85,1.0
+A00573,L0115,STAT005,Labour Statistics,Statistical,pre,47,75,0.9
+A00574,L0115,STAT006,Data Quality,Statistical,pre,20,80,1.0
+A00576,L0116,STAT001,Survey Design,Statistical,pre,88,80,1.0
+A00577,L0116,STAT002,Sampling,Statistical,pre,45,80,1.0
+A00578,L0116,STAT003,National Accounts,Statistical,pre,47,70,0.9
+A00579,L0116,STAT004,Price Statistics,Statistical,pre,29,70,0.9
+A00580,L0116,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A00581,L0117,STAT001,Survey Design,Statistical,pre,60,80,1.0
+A00582,L0117,STAT002,Sampling,Statistical,pre,92,80,1.0
+A00583,L0117,STAT003,National Accounts,Statistical,pre,56,70,0.9
+A00584,L0117,STAT004,Price Statistics,Statistical,pre,47,70,0.9
+A00585,L0117,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A00590,L0118,STAT006,Data Quality,Statistical,pre,56,75,0.9
+A00586,L0118,TECH001,Python,Technical,pre,51,80,1.0
+A00587,L0118,TECH003,SQL,Technical,pre,44,85,1.0
+A00588,L0118,TECH004,Data Visualization,Technical,pre,59,75,0.9
+A00589,L0118,TECH005,Machine Learning,Technical,pre,46,70,0.8
+A00595,L0119,BEH001,Communication,Behavioural,pre,45,75,0.8
+A00591,L0119,STAT001,Survey Design,Statistical,pre,78,85,1.0
+A00592,L0119,STAT002,Sampling,Statistical,pre,64,85,1.0
+A00593,L0119,STAT005,Labour Statistics,Statistical,pre,68,75,0.9
+A00594,L0119,STAT006,Data Quality,Statistical,pre,93,80,1.0
+A00596,L0120,STAT001,Survey Design,Statistical,pre,83,80,1.0
+A00597,L0120,STAT002,Sampling,Statistical,pre,53,80,1.0
+A00598,L0120,STAT003,National Accounts,Statistical,pre,35,70,0.9
+A00599,L0120,STAT004,Price Statistics,Statistical,pre,83,70,0.9
+A00600,L0120,STAT006,Data Quality,Statistical,pre,59,80,1.0
+A00605,L0121,STAT006,Data Quality,Statistical,pre,51,75,0.9
+A00601,L0121,TECH001,Python,Technical,pre,84,80,1.0
+A00602,L0121,TECH003,SQL,Technical,pre,81,85,1.0
+A00603,L0121,TECH004,Data Visualization,Technical,pre,34,75,0.9
+A00604,L0121,TECH005,Machine Learning,Technical,pre,56,70,0.8
+A00610,L0122,DIG001,Cybersecurity,Digital Governance,pre,66,75,0.8
+A00606,L0122,TECH001,Python,Technical,pre,50,85,1.0
+A00607,L0122,TECH003,SQL,Technical,pre,44,85,1.0
+A00608,L0122,TECH004,Data Visualization,Technical,pre,67,80,0.9
+A00609,L0122,TECH006,APIs,Technical,pre,74,80,0.9
+A00615,L0123,STAT006,Data Quality,Statistical,pre,42,75,0.9
+A00611,L0123,TECH001,Python,Technical,pre,58,80,1.0
+A00612,L0123,TECH003,SQL,Technical,pre,55,85,1.0
+A00613,L0123,TECH004,Data Visualization,Technical,pre,42,75,0.9
+A00614,L0123,TECH005,Machine Learning,Technical,pre,44,70,0.8
+A00620,L0124,BEH004,Decision Making,Behavioural,pre,47,75,0.8
+A00616,L0124,STAT003,National Accounts,Statistical,pre,56,75,1.0
+A00617,L0124,STAT005,Labour Statistics,Statistical,pre,58,75,0.9
+A00618,L0124,STAT006,Data Quality,Statistical,pre,50,80,1.0
+A00619,L0124,TECH002,R,Technical,pre,45,65,0.7
+A00625,L0125,STAT006,Data Quality,Statistical,pre,28,75,0.9
+A00621,L0125,TECH001,Python,Technical,pre,57,80,1.0
+A00622,L0125,TECH003,SQL,Technical,pre,70,85,1.0
+A00623,L0125,TECH004,Data Visualization,Technical,pre,55,75,0.9
+A00624,L0125,TECH005,Machine Learning,Technical,pre,54,70,0.8
+A00630,L0126,BEH004,Decision Making,Behavioural,pre,64,75,0.8
+A00626,L0126,STAT003,National Accounts,Statistical,pre,56,75,1.0
+A00627,L0126,STAT005,Labour Statistics,Statistical,pre,66,75,0.9
+A00628,L0126,STAT006,Data Quality,Statistical,pre,77,80,1.0
+A00629,L0126,TECH002,R,Technical,pre,28,65,0.7
+A00635,L0127,STAT006,Data Quality,Statistical,pre,58,75,0.9
+A00631,L0127,TECH001,Python,Technical,pre,77,80,1.0
+A00632,L0127,TECH003,SQL,Technical,pre,61,85,1.0
+A00633,L0127,TECH004,Data Visualization,Technical,pre,53,75,0.9
+A00634,L0127,TECH005,Machine Learning,Technical,pre,56,70,0.8
+A00640,L0128,STAT006,Data Quality,Statistical,pre,47,75,0.9
+A00636,L0128,TECH001,Python,Technical,pre,65,80,1.0
+A00637,L0128,TECH003,SQL,Technical,pre,61,85,1.0
+A00638,L0128,TECH004,Data Visualization,Technical,pre,52,75,0.9
+A00639,L0128,TECH005,Machine Learning,Technical,pre,33,70,0.8
+A00645,L0129,STAT006,Data Quality,Statistical,pre,72,75,0.9
+A00641,L0129,TECH001,Python,Technical,pre,84,80,1.0
+A00642,L0129,TECH003,SQL,Technical,pre,67,85,1.0
+A00643,L0129,TECH004,Data Visualization,Technical,pre,58,75,0.9
+A00644,L0129,TECH005,Machine Learning,Technical,pre,48,70,0.8
+A00650,L0130,STAT006,Data Quality,Statistical,pre,57,75,0.9
+A00646,L0130,TECH001,Python,Technical,pre,46,80,1.0
+A00647,L0130,TECH003,SQL,Technical,pre,78,85,1.0
+A00648,L0130,TECH004,Data Visualization,Technical,pre,40,75,0.9
+A00649,L0130,TECH005,Machine Learning,Technical,pre,33,70,0.8
+A00651,L0131,STAT001,Survey Design,Statistical,pre,58,80,1.0
+A00652,L0131,STAT002,Sampling,Statistical,pre,60,80,1.0
+A00653,L0131,STAT003,National Accounts,Statistical,pre,62,70,0.9
+A00654,L0131,STAT004,Price Statistics,Statistical,pre,40,70,0.9
+A00655,L0131,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A00660,L0132,BEH001,Communication,Behavioural,pre,58,75,0.8
+A00656,L0132,STAT001,Survey Design,Statistical,pre,51,85,1.0
+A00657,L0132,STAT002,Sampling,Statistical,pre,84,85,1.0
+A00658,L0132,STAT005,Labour Statistics,Statistical,pre,64,75,0.9
+A00659,L0132,STAT006,Data Quality,Statistical,pre,68,80,1.0
+A00665,L0133,BEH001,Communication,Behavioural,pre,59,75,0.8
+A00661,L0133,STAT001,Survey Design,Statistical,pre,55,85,1.0
+A00662,L0133,STAT002,Sampling,Statistical,pre,62,85,1.0
+A00663,L0133,STAT005,Labour Statistics,Statistical,pre,65,75,0.9
+A00664,L0133,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A00670,L0134,STAT006,Data Quality,Statistical,pre,48,75,0.9
+A00666,L0134,TECH001,Python,Technical,pre,35,80,1.0
+A00667,L0134,TECH003,SQL,Technical,pre,63,85,1.0
+A00668,L0134,TECH004,Data Visualization,Technical,pre,40,75,0.9
+A00669,L0134,TECH005,Machine Learning,Technical,pre,29,70,0.8
+A00675,L0135,STAT006,Data Quality,Statistical,pre,43,75,0.9
+A00671,L0135,TECH001,Python,Technical,pre,35,80,1.0
+A00672,L0135,TECH003,SQL,Technical,pre,78,85,1.0
+A00673,L0135,TECH004,Data Visualization,Technical,pre,71,75,0.9
+A00674,L0135,TECH005,Machine Learning,Technical,pre,52,70,0.8
+A00680,L0136,BEH004,Decision Making,Behavioural,pre,66,75,0.8
+A00676,L0136,STAT003,National Accounts,Statistical,pre,42,75,1.0
+A00677,L0136,STAT005,Labour Statistics,Statistical,pre,54,75,0.9
+A00678,L0136,STAT006,Data Quality,Statistical,pre,25,80,1.0
+A00679,L0136,TECH002,R,Technical,pre,49,65,0.7
+A00685,L0137,BEH004,Decision Making,Behavioural,pre,78,75,0.8
+A00681,L0137,STAT003,National Accounts,Statistical,pre,57,75,1.0
+A00682,L0137,STAT005,Labour Statistics,Statistical,pre,55,75,0.9
+A00683,L0137,STAT006,Data Quality,Statistical,pre,70,80,1.0
+A00684,L0137,TECH002,R,Technical,pre,57,65,0.7
+A00690,L0138,BEH004,Decision Making,Behavioural,pre,76,75,0.8
+A00686,L0138,STAT003,National Accounts,Statistical,pre,53,75,1.0
+A00687,L0138,STAT005,Labour Statistics,Statistical,pre,42,75,0.9
+A00688,L0138,STAT006,Data Quality,Statistical,pre,50,80,1.0
+A00689,L0138,TECH002,R,Technical,pre,45,65,0.7
+A00695,L0139,BEH004,Decision Making,Behavioural,pre,67,75,0.8
+A00691,L0139,STAT003,National Accounts,Statistical,pre,57,75,1.0
+A00692,L0139,STAT005,Labour Statistics,Statistical,pre,46,75,0.9
+A00693,L0139,STAT006,Data Quality,Statistical,pre,54,80,1.0
+A00694,L0139,TECH002,R,Technical,pre,21,65,0.7
+A00700,L0140,BEH004,Decision Making,Behavioural,pre,61,75,0.8
+A00696,L0140,STAT003,National Accounts,Statistical,pre,32,75,1.0
+A00697,L0140,STAT005,Labour Statistics,Statistical,pre,34,75,0.9
+A00698,L0140,STAT006,Data Quality,Statistical,pre,28,80,1.0
+A00699,L0140,TECH002,R,Technical,pre,26,65,0.7
+A00705,L0141,DIG001,Cybersecurity,Digital Governance,pre,65,75,0.8
+A00701,L0141,TECH001,Python,Technical,pre,49,85,1.0
+A00702,L0141,TECH003,SQL,Technical,pre,43,85,1.0
+A00703,L0141,TECH004,Data Visualization,Technical,pre,66,80,0.9
+A00704,L0141,TECH006,APIs,Technical,pre,59,80,0.9
+A00710,L0142,BEH004,Decision Making,Behavioural,pre,70,75,0.8
+A00706,L0142,STAT003,National Accounts,Statistical,pre,73,75,1.0
+A00707,L0142,STAT005,Labour Statistics,Statistical,pre,62,75,0.9
+A00708,L0142,STAT006,Data Quality,Statistical,pre,48,80,1.0
+A00709,L0142,TECH002,R,Technical,pre,50,65,0.7
+A00715,L0143,DIG001,Cybersecurity,Digital Governance,pre,53,75,0.8
+A00711,L0143,TECH001,Python,Technical,pre,61,85,1.0
+A00712,L0143,TECH003,SQL,Technical,pre,48,85,1.0
+A00713,L0143,TECH004,Data Visualization,Technical,pre,81,80,0.9
+A00714,L0143,TECH006,APIs,Technical,pre,58,80,0.9
+A00720,L0144,DIG001,Cybersecurity,Digital Governance,pre,67,75,0.8
+A00716,L0144,TECH001,Python,Technical,pre,67,85,1.0
+A00717,L0144,TECH003,SQL,Technical,pre,82,85,1.0
+A00718,L0144,TECH004,Data Visualization,Technical,pre,65,80,0.9
+A00719,L0144,TECH006,APIs,Technical,pre,56,80,0.9
+A00721,L0145,STAT001,Survey Design,Statistical,pre,87,80,1.0
+A00722,L0145,STAT002,Sampling,Statistical,pre,76,80,1.0
+A00723,L0145,STAT003,National Accounts,Statistical,pre,55,70,0.9
+A00724,L0145,STAT004,Price Statistics,Statistical,pre,28,70,0.9
+A00725,L0145,STAT006,Data Quality,Statistical,pre,95,80,1.0
+A00730,L0146,DIG001,Cybersecurity,Digital Governance,pre,65,75,0.8
+A00726,L0146,TECH001,Python,Technical,pre,51,85,1.0
+A00727,L0146,TECH003,SQL,Technical,pre,63,85,1.0
+A00728,L0146,TECH004,Data Visualization,Technical,pre,53,80,0.9
+A00729,L0146,TECH006,APIs,Technical,pre,88,80,0.9
+A00735,L0147,BEH001,Communication,Behavioural,pre,40,75,0.8
+A00731,L0147,STAT001,Survey Design,Statistical,pre,47,85,1.0
+A00732,L0147,STAT002,Sampling,Statistical,pre,72,85,1.0
+A00733,L0147,STAT005,Labour Statistics,Statistical,pre,66,75,0.9
+A00734,L0147,STAT006,Data Quality,Statistical,pre,58,80,1.0
+A00740,L0148,DIG001,Cybersecurity,Digital Governance,pre,63,75,0.8
+A00736,L0148,TECH001,Python,Technical,pre,52,85,1.0
+A00737,L0148,TECH003,SQL,Technical,pre,56,85,1.0
+A00738,L0148,TECH004,Data Visualization,Technical,pre,58,80,0.9
+A00739,L0148,TECH006,APIs,Technical,pre,50,80,0.9
+A00745,L0149,BEH004,Decision Making,Behavioural,pre,52,75,0.8
+A00741,L0149,STAT003,National Accounts,Statistical,pre,46,75,1.0
+A00742,L0149,STAT005,Labour Statistics,Statistical,pre,34,75,0.9
+A00743,L0149,STAT006,Data Quality,Statistical,pre,54,80,1.0
+A00744,L0149,TECH002,R,Technical,pre,71,65,0.7
+A00750,L0150,BEH004,Decision Making,Behavioural,pre,61,75,0.8
+A00746,L0150,STAT003,National Accounts,Statistical,pre,92,75,1.0
+A00747,L0150,STAT005,Labour Statistics,Statistical,pre,65,75,0.9
+A00748,L0150,STAT006,Data Quality,Statistical,pre,45,80,1.0
+A00749,L0150,TECH002,R,Technical,pre,35,65,0.7
+A00755,L0151,DIG001,Cybersecurity,Digital Governance,pre,77,75,0.8
+A00751,L0151,TECH001,Python,Technical,pre,47,85,1.0
+A00752,L0151,TECH003,SQL,Technical,pre,95,85,1.0
+A00753,L0151,TECH004,Data Visualization,Technical,pre,45,80,0.9
+A00754,L0151,TECH006,APIs,Technical,pre,70,80,0.9
+A00760,L0152,BEH001,Communication,Behavioural,pre,67,75,0.8
+A00756,L0152,STAT001,Survey Design,Statistical,pre,62,85,1.0
+A00757,L0152,STAT002,Sampling,Statistical,pre,49,85,1.0
+A00758,L0152,STAT005,Labour Statistics,Statistical,pre,50,75,0.9
+A00759,L0152,STAT006,Data Quality,Statistical,pre,64,80,1.0
+A00765,L0153,DIG001,Cybersecurity,Digital Governance,pre,27,75,0.8
+A00761,L0153,TECH001,Python,Technical,pre,70,85,1.0
+A00762,L0153,TECH003,SQL,Technical,pre,49,85,1.0
+A00763,L0153,TECH004,Data Visualization,Technical,pre,65,80,0.9
+A00764,L0153,TECH006,APIs,Technical,pre,54,80,0.9
+A00770,L0154,DIG001,Cybersecurity,Digital Governance,pre,85,75,0.8
+A00766,L0154,TECH001,Python,Technical,pre,57,85,1.0
+A00767,L0154,TECH003,SQL,Technical,pre,46,85,1.0
+A00768,L0154,TECH004,Data Visualization,Technical,pre,71,80,0.9
+A00769,L0154,TECH006,APIs,Technical,pre,91,80,0.9
+A00775,L0155,BEH004,Decision Making,Behavioural,pre,54,75,0.8
+A00771,L0155,STAT003,National Accounts,Statistical,pre,52,75,1.0
+A00772,L0155,STAT005,Labour Statistics,Statistical,pre,53,75,0.9
+A00773,L0155,STAT006,Data Quality,Statistical,pre,76,80,1.0
+A00774,L0155,TECH002,R,Technical,pre,66,65,0.7
+A00780,L0156,DIG001,Cybersecurity,Digital Governance,pre,63,75,0.8
+A00776,L0156,TECH001,Python,Technical,pre,69,85,1.0
+A00777,L0156,TECH003,SQL,Technical,pre,95,85,1.0
+A00778,L0156,TECH004,Data Visualization,Technical,pre,65,80,0.9
+A00779,L0156,TECH006,APIs,Technical,pre,59,80,0.9
+A00785,L0157,BEH001,Communication,Behavioural,pre,51,75,0.8
+A00781,L0157,STAT001,Survey Design,Statistical,pre,73,85,1.0
+A00782,L0157,STAT002,Sampling,Statistical,pre,49,85,1.0
+A00783,L0157,STAT005,Labour Statistics,Statistical,pre,51,75,0.9
+A00784,L0157,STAT006,Data Quality,Statistical,pre,42,80,1.0
+A00790,L0158,DIG001,Cybersecurity,Digital Governance,pre,49,75,0.8
+A00786,L0158,TECH001,Python,Technical,pre,92,85,1.0
+A00787,L0158,TECH003,SQL,Technical,pre,75,85,1.0
+A00788,L0158,TECH004,Data Visualization,Technical,pre,58,80,0.9
+A00789,L0158,TECH006,APIs,Technical,pre,45,80,0.9
+A00791,L0159,STAT001,Survey Design,Statistical,pre,83,80,1.0
+A00792,L0159,STAT002,Sampling,Statistical,pre,59,80,1.0
+A00793,L0159,STAT003,National Accounts,Statistical,pre,79,70,0.9
+A00794,L0159,STAT004,Price Statistics,Statistical,pre,36,70,0.9
+A00795,L0159,STAT006,Data Quality,Statistical,pre,63,80,1.0
+A00800,L0160,DIG001,Cybersecurity,Digital Governance,pre,50,75,0.8
+A00796,L0160,TECH001,Python,Technical,pre,88,85,1.0
+A00797,L0160,TECH003,SQL,Technical,pre,31,85,1.0
+A00798,L0160,TECH004,Data Visualization,Technical,pre,74,80,0.9
+A00799,L0160,TECH006,APIs,Technical,pre,29,80,0.9
+A00805,L0161,STAT006,Data Quality,Statistical,pre,47,75,0.9
+A00801,L0161,TECH001,Python,Technical,pre,58,80,1.0
+A00802,L0161,TECH003,SQL,Technical,pre,78,85,1.0
+A00803,L0161,TECH004,Data Visualization,Technical,pre,20,75,0.9
+A00804,L0161,TECH005,Machine Learning,Technical,pre,22,70,0.8
+A00810,L0162,STAT006,Data Quality,Statistical,pre,44,75,0.9
+A00806,L0162,TECH001,Python,Technical,pre,56,80,1.0
+A00807,L0162,TECH003,SQL,Technical,pre,47,85,1.0
+A00808,L0162,TECH004,Data Visualization,Technical,pre,47,75,0.9
+A00809,L0162,TECH005,Machine Learning,Technical,pre,27,70,0.8
+A00811,L0163,STAT001,Survey Design,Statistical,pre,54,80,1.0
+A00812,L0163,STAT002,Sampling,Statistical,pre,71,80,1.0
+A00813,L0163,STAT003,National Accounts,Statistical,pre,66,70,0.9
+A00814,L0163,STAT004,Price Statistics,Statistical,pre,78,70,0.9
+A00815,L0163,STAT006,Data Quality,Statistical,pre,57,80,1.0
+A00820,L0164,DIG001,Cybersecurity,Digital Governance,pre,38,75,0.8
+A00816,L0164,TECH001,Python,Technical,pre,66,85,1.0
+A00817,L0164,TECH003,SQL,Technical,pre,72,85,1.0
+A00818,L0164,TECH004,Data Visualization,Technical,pre,62,80,0.9
+A00819,L0164,TECH006,APIs,Technical,pre,65,80,0.9
+A00825,L0165,BEH001,Communication,Behavioural,pre,77,75,0.8
+A00821,L0165,STAT001,Survey Design,Statistical,pre,75,85,1.0
+A00822,L0165,STAT002,Sampling,Statistical,pre,56,85,1.0
+A00823,L0165,STAT005,Labour Statistics,Statistical,pre,45,75,0.9
+A00824,L0165,STAT006,Data Quality,Statistical,pre,41,80,1.0
+A00830,L0166,BEH001,Communication,Behavioural,pre,39,75,0.8
+A00826,L0166,STAT001,Survey Design,Statistical,pre,63,85,1.0
+A00827,L0166,STAT002,Sampling,Statistical,pre,83,85,1.0
+A00828,L0166,STAT005,Labour Statistics,Statistical,pre,60,75,0.9
+A00829,L0166,STAT006,Data Quality,Statistical,pre,35,80,1.0
+A00835,L0167,STAT006,Data Quality,Statistical,pre,50,75,0.9
+A00831,L0167,TECH001,Python,Technical,pre,69,80,1.0
+A00832,L0167,TECH003,SQL,Technical,pre,51,85,1.0
+A00833,L0167,TECH004,Data Visualization,Technical,pre,36,75,0.9
+A00834,L0167,TECH005,Machine Learning,Technical,pre,45,70,0.8
+A00840,L0168,BEH001,Communication,Behavioural,pre,62,75,0.8
+A00836,L0168,STAT001,Survey Design,Statistical,pre,49,85,1.0
+A00837,L0168,STAT002,Sampling,Statistical,pre,59,85,1.0
+A00838,L0168,STAT005,Labour Statistics,Statistical,pre,47,75,0.9
+A00839,L0168,STAT006,Data Quality,Statistical,pre,20,80,1.0
+A00845,L0169,DIG001,Cybersecurity,Digital Governance,pre,69,75,0.8
+A00841,L0169,TECH001,Python,Technical,pre,49,85,1.0
+A00842,L0169,TECH003,SQL,Technical,pre,80,85,1.0
+A00843,L0169,TECH004,Data Visualization,Technical,pre,39,80,0.9
+A00844,L0169,TECH006,APIs,Technical,pre,32,80,0.9
+A00850,L0170,DIG001,Cybersecurity,Digital Governance,pre,28,75,0.8
+A00846,L0170,TECH001,Python,Technical,pre,39,85,1.0
+A00847,L0170,TECH003,SQL,Technical,pre,53,85,1.0
+A00848,L0170,TECH004,Data Visualization,Technical,pre,66,80,0.9
+A00849,L0170,TECH006,APIs,Technical,pre,52,80,0.9
+A00855,L0171,BEH001,Communication,Behavioural,pre,95,75,0.8
+A00851,L0171,STAT001,Survey Design,Statistical,pre,74,85,1.0
+A00852,L0171,STAT002,Sampling,Statistical,pre,68,85,1.0
+A00853,L0171,STAT005,Labour Statistics,Statistical,pre,80,75,0.9
+A00854,L0171,STAT006,Data Quality,Statistical,pre,75,80,1.0
+A00860,L0172,DIG001,Cybersecurity,Digital Governance,pre,74,75,0.8
+A00856,L0172,TECH001,Python,Technical,pre,47,85,1.0
+A00857,L0172,TECH003,SQL,Technical,pre,71,85,1.0
+A00858,L0172,TECH004,Data Visualization,Technical,pre,50,80,0.9
+A00859,L0172,TECH006,APIs,Technical,pre,84,80,0.9
+A00865,L0173,DIG001,Cybersecurity,Digital Governance,pre,88,75,0.8
+A00861,L0173,TECH001,Python,Technical,pre,83,85,1.0
+A00862,L0173,TECH003,SQL,Technical,pre,60,85,1.0
+A00863,L0173,TECH004,Data Visualization,Technical,pre,56,80,0.9
+A00864,L0173,TECH006,APIs,Technical,pre,37,80,0.9
+A00870,L0174,BEH001,Communication,Behavioural,pre,77,75,0.8
+A00866,L0174,STAT001,Survey Design,Statistical,pre,80,85,1.0
+A00867,L0174,STAT002,Sampling,Statistical,pre,68,85,1.0
+A00868,L0174,STAT005,Labour Statistics,Statistical,pre,76,75,0.9
+A00869,L0174,STAT006,Data Quality,Statistical,pre,78,80,1.0
+A00875,L0175,BEH001,Communication,Behavioural,pre,70,75,0.8
+A00871,L0175,STAT001,Survey Design,Statistical,pre,41,85,1.0
+A00872,L0175,STAT002,Sampling,Statistical,pre,55,85,1.0
+A00873,L0175,STAT005,Labour Statistics,Statistical,pre,59,75,0.9
+A00874,L0175,STAT006,Data Quality,Statistical,pre,66,80,1.0
+A00880,L0176,BEH004,Decision Making,Behavioural,pre,75,75,0.8
+A00876,L0176,STAT003,National Accounts,Statistical,pre,47,75,1.0
+A00877,L0176,STAT005,Labour Statistics,Statistical,pre,64,75,0.9
+A00878,L0176,STAT006,Data Quality,Statistical,pre,95,80,1.0
+A00879,L0176,TECH002,R,Technical,pre,62,65,0.7
+A00885,L0177,STAT006,Data Quality,Statistical,pre,80,75,0.9
+A00881,L0177,TECH001,Python,Technical,pre,66,80,1.0
+A00882,L0177,TECH003,SQL,Technical,pre,83,85,1.0
+A00883,L0177,TECH004,Data Visualization,Technical,pre,88,75,0.9
+A00884,L0177,TECH005,Machine Learning,Technical,pre,58,70,0.8
+A00886,L0178,STAT001,Survey Design,Statistical,pre,47,80,1.0
+A00887,L0178,STAT002,Sampling,Statistical,pre,69,80,1.0
+A00888,L0178,STAT003,National Accounts,Statistical,pre,64,70,0.9
+A00889,L0178,STAT004,Price Statistics,Statistical,pre,39,70,0.9
+A00890,L0178,STAT006,Data Quality,Statistical,pre,77,80,1.0
+A00895,L0179,BEH004,Decision Making,Behavioural,pre,63,75,0.8
+A00891,L0179,STAT003,National Accounts,Statistical,pre,48,75,1.0
+A00892,L0179,STAT005,Labour Statistics,Statistical,pre,46,75,0.9
+A00893,L0179,STAT006,Data Quality,Statistical,pre,63,80,1.0
+A00894,L0179,TECH002,R,Technical,pre,77,65,0.7
+A00900,L0180,DIG001,Cybersecurity,Digital Governance,pre,45,75,0.8
+A00896,L0180,TECH001,Python,Technical,pre,77,85,1.0
+A00897,L0180,TECH003,SQL,Technical,pre,52,85,1.0
+A00898,L0180,TECH004,Data Visualization,Technical,pre,59,80,0.9
+A00899,L0180,TECH006,APIs,Technical,pre,41,80,0.9
+A00905,L0181,STAT006,Data Quality,Statistical,pre,57,75,0.9
+A00901,L0181,TECH001,Python,Technical,pre,77,80,1.0
+A00902,L0181,TECH003,SQL,Technical,pre,69,85,1.0
+A00903,L0181,TECH004,Data Visualization,Technical,pre,81,75,0.9
+A00904,L0181,TECH005,Machine Learning,Technical,pre,52,70,0.8
+A00910,L0182,STAT006,Data Quality,Statistical,pre,58,75,0.9
+A00906,L0182,TECH001,Python,Technical,pre,76,80,1.0
+A00907,L0182,TECH003,SQL,Technical,pre,52,85,1.0
+A00908,L0182,TECH004,Data Visualization,Technical,pre,29,75,0.9
+A00909,L0182,TECH005,Machine Learning,Technical,pre,66,70,0.8
+A00915,L0183,BEH001,Communication,Behavioural,pre,47,75,0.8
+A00911,L0183,STAT001,Survey Design,Statistical,pre,36,85,1.0
+A00912,L0183,STAT002,Sampling,Statistical,pre,69,85,1.0
+A00913,L0183,STAT005,Labour Statistics,Statistical,pre,52,75,0.9
+A00914,L0183,STAT006,Data Quality,Statistical,pre,89,80,1.0
+A00920,L0184,DIG001,Cybersecurity,Digital Governance,pre,39,75,0.8
+A00916,L0184,TECH001,Python,Technical,pre,62,85,1.0
+A00917,L0184,TECH003,SQL,Technical,pre,57,85,1.0
+A00918,L0184,TECH004,Data Visualization,Technical,pre,50,80,0.9
+A00919,L0184,TECH006,APIs,Technical,pre,55,80,0.9
+A00921,L0185,STAT001,Survey Design,Statistical,pre,50,80,1.0
+A00922,L0185,STAT002,Sampling,Statistical,pre,41,80,1.0
+A00923,L0185,STAT003,National Accounts,Statistical,pre,33,70,0.9
+A00924,L0185,STAT004,Price Statistics,Statistical,pre,32,70,0.9
+A00925,L0185,STAT006,Data Quality,Statistical,pre,58,80,1.0
+A00930,L0186,BEH001,Communication,Behavioural,pre,56,75,0.8
+A00926,L0186,STAT001,Survey Design,Statistical,pre,62,85,1.0
+A00927,L0186,STAT002,Sampling,Statistical,pre,54,85,1.0
+A00928,L0186,STAT005,Labour Statistics,Statistical,pre,69,75,0.9
+A00929,L0186,STAT006,Data Quality,Statistical,pre,66,80,1.0
+A00935,L0187,BEH001,Communication,Behavioural,pre,20,75,0.8
+A00931,L0187,STAT001,Survey Design,Statistical,pre,53,85,1.0
+A00932,L0187,STAT002,Sampling,Statistical,pre,84,85,1.0
+A00933,L0187,STAT005,Labour Statistics,Statistical,pre,54,75,0.9
+A00934,L0187,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A00940,L0188,BEH004,Decision Making,Behavioural,pre,49,75,0.8
+A00936,L0188,STAT003,National Accounts,Statistical,pre,50,75,1.0
+A00937,L0188,STAT005,Labour Statistics,Statistical,pre,27,75,0.9
+A00938,L0188,STAT006,Data Quality,Statistical,pre,58,80,1.0
+A00939,L0188,TECH002,R,Technical,pre,55,65,0.7
+A00945,L0189,BEH001,Communication,Behavioural,pre,58,75,0.8
+A00941,L0189,STAT001,Survey Design,Statistical,pre,80,85,1.0
+A00942,L0189,STAT002,Sampling,Statistical,pre,57,85,1.0
+A00943,L0189,STAT005,Labour Statistics,Statistical,pre,71,75,0.9
+A00944,L0189,STAT006,Data Quality,Statistical,pre,44,80,1.0
+A00950,L0190,STAT006,Data Quality,Statistical,pre,54,75,0.9
+A00946,L0190,TECH001,Python,Technical,pre,72,80,1.0
+A00947,L0190,TECH003,SQL,Technical,pre,78,85,1.0
+A00948,L0190,TECH004,Data Visualization,Technical,pre,58,75,0.9
+A00949,L0190,TECH005,Machine Learning,Technical,pre,84,70,0.8
+A00955,L0191,BEH001,Communication,Behavioural,pre,42,75,0.8
+A00951,L0191,STAT001,Survey Design,Statistical,pre,63,85,1.0
+A00952,L0191,STAT002,Sampling,Statistical,pre,28,85,1.0
+A00953,L0191,STAT005,Labour Statistics,Statistical,pre,86,75,0.9
+A00954,L0191,STAT006,Data Quality,Statistical,pre,59,80,1.0
+A00960,L0192,BEH004,Decision Making,Behavioural,pre,60,75,0.8
+A00956,L0192,STAT003,National Accounts,Statistical,pre,74,75,1.0
+A00957,L0192,STAT005,Labour Statistics,Statistical,pre,73,75,0.9
+A00958,L0192,STAT006,Data Quality,Statistical,pre,61,80,1.0
+A00959,L0192,TECH002,R,Technical,pre,22,65,0.7
+A00965,L0193,BEH001,Communication,Behavioural,pre,71,75,0.8
+A00961,L0193,STAT001,Survey Design,Statistical,pre,63,85,1.0
+A00962,L0193,STAT002,Sampling,Statistical,pre,54,85,1.0
+A00963,L0193,STAT005,Labour Statistics,Statistical,pre,78,75,0.9
+A00964,L0193,STAT006,Data Quality,Statistical,pre,35,80,1.0
+A00970,L0194,DIG001,Cybersecurity,Digital Governance,pre,47,75,0.8
+A00966,L0194,TECH001,Python,Technical,pre,76,85,1.0
+A00967,L0194,TECH003,SQL,Technical,pre,95,85,1.0
+A00968,L0194,TECH004,Data Visualization,Technical,pre,69,80,0.9
+A00969,L0194,TECH006,APIs,Technical,pre,34,80,0.9
+A00975,L0195,DIG001,Cybersecurity,Digital Governance,pre,47,75,0.8
+A00971,L0195,TECH001,Python,Technical,pre,63,85,1.0
+A00972,L0195,TECH003,SQL,Technical,pre,67,85,1.0
+A00973,L0195,TECH004,Data Visualization,Technical,pre,71,80,0.9
+A00974,L0195,TECH006,APIs,Technical,pre,27,80,0.9
+A00980,L0196,BEH001,Communication,Behavioural,pre,78,75,0.8
+A00976,L0196,STAT001,Survey Design,Statistical,pre,86,85,1.0
+A00977,L0196,STAT002,Sampling,Statistical,pre,94,85,1.0
+A00978,L0196,STAT005,Labour Statistics,Statistical,pre,89,75,0.9
+A00979,L0196,STAT006,Data Quality,Statistical,pre,60,80,1.0
+A00985,L0197,STAT006,Data Quality,Statistical,pre,45,75,0.9
+A00981,L0197,TECH001,Python,Technical,pre,87,80,1.0
+A00982,L0197,TECH003,SQL,Technical,pre,84,85,1.0
+A00983,L0197,TECH004,Data Visualization,Technical,pre,67,75,0.9
+A00984,L0197,TECH005,Machine Learning,Technical,pre,64,70,0.8
+A00990,L0198,BEH001,Communication,Behavioural,pre,46,75,0.8
+A00986,L0198,STAT001,Survey Design,Statistical,pre,43,85,1.0
+A00987,L0198,STAT002,Sampling,Statistical,pre,80,85,1.0
+A00988,L0198,STAT005,Labour Statistics,Statistical,pre,50,75,0.9
+A00989,L0198,STAT006,Data Quality,Statistical,pre,59,80,1.0
+A00995,L0199,BEH001,Communication,Behavioural,pre,62,75,0.8
+A00991,L0199,STAT001,Survey Design,Statistical,pre,62,85,1.0
+A00992,L0199,STAT002,Sampling,Statistical,pre,71,85,1.0
+A00993,L0199,STAT005,Labour Statistics,Statistical,pre,43,75,0.9
+A00994,L0199,STAT006,Data Quality,Statistical,pre,64,80,1.0
+A01000,L0200,BEH001,Communication,Behavioural,pre,51,75,0.8
+A00996,L0200,STAT001,Survey Design,Statistical,pre,69,85,1.0
+A00997,L0200,STAT002,Sampling,Statistical,pre,59,85,1.0
+A00998,L0200,STAT005,Labour Statistics,Statistical,pre,72,75,0.9
+A00999,L0200,STAT006,Data Quality,Statistical,pre,93,80,1.0
+A01005,L0201,BEH004,Decision Making,Behavioural,pre,52,75,0.8
+A01001,L0201,STAT003,National Accounts,Statistical,pre,81,75,1.0
+A01002,L0201,STAT005,Labour Statistics,Statistical,pre,75,75,0.9
+A01003,L0201,STAT006,Data Quality,Statistical,pre,27,80,1.0
+A01004,L0201,TECH002,R,Technical,pre,41,65,0.7
+A01006,L0202,STAT001,Survey Design,Statistical,pre,76,80,1.0
+A01007,L0202,STAT002,Sampling,Statistical,pre,67,80,1.0
+A01008,L0202,STAT003,National Accounts,Statistical,pre,61,70,0.9
+A01009,L0202,STAT004,Price Statistics,Statistical,pre,63,70,0.9
+A01010,L0202,STAT006,Data Quality,Statistical,pre,50,80,1.0
+A01015,L0203,STAT006,Data Quality,Statistical,pre,65,75,0.9
+A01011,L0203,TECH001,Python,Technical,pre,56,80,1.0
+A01012,L0203,TECH003,SQL,Technical,pre,54,85,1.0
+A01013,L0203,TECH004,Data Visualization,Technical,pre,59,75,0.9
+A01014,L0203,TECH005,Machine Learning,Technical,pre,55,70,0.8
+A01016,L0204,STAT001,Survey Design,Statistical,pre,50,80,1.0
+A01017,L0204,STAT002,Sampling,Statistical,pre,74,80,1.0
+A01018,L0204,STAT003,National Accounts,Statistical,pre,64,70,0.9
+A01019,L0204,STAT004,Price Statistics,Statistical,pre,74,70,0.9
+A01020,L0204,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A01025,L0205,STAT006,Data Quality,Statistical,pre,81,75,0.9
+A01021,L0205,TECH001,Python,Technical,pre,70,80,1.0
+A01022,L0205,TECH003,SQL,Technical,pre,82,85,1.0
+A01023,L0205,TECH004,Data Visualization,Technical,pre,71,75,0.9
+A01024,L0205,TECH005,Machine Learning,Technical,pre,47,70,0.8
+A01030,L0206,STAT006,Data Quality,Statistical,pre,59,75,0.9
+A01026,L0206,TECH001,Python,Technical,pre,84,80,1.0
+A01027,L0206,TECH003,SQL,Technical,pre,93,85,1.0
+A01028,L0206,TECH004,Data Visualization,Technical,pre,54,75,0.9
+A01029,L0206,TECH005,Machine Learning,Technical,pre,53,70,0.8
+A01035,L0207,BEH001,Communication,Behavioural,pre,88,75,0.8
+A01031,L0207,STAT001,Survey Design,Statistical,pre,72,85,1.0
+A01032,L0207,STAT002,Sampling,Statistical,pre,81,85,1.0
+A01033,L0207,STAT005,Labour Statistics,Statistical,pre,60,75,0.9
+A01034,L0207,STAT006,Data Quality,Statistical,pre,64,80,1.0
+A01040,L0208,STAT006,Data Quality,Statistical,pre,61,75,0.9
+A01036,L0208,TECH001,Python,Technical,pre,64,80,1.0
+A01037,L0208,TECH003,SQL,Technical,pre,67,85,1.0
+A01038,L0208,TECH004,Data Visualization,Technical,pre,70,75,0.9
+A01039,L0208,TECH005,Machine Learning,Technical,pre,54,70,0.8
+A01045,L0209,BEH004,Decision Making,Behavioural,pre,65,75,0.8
+A01041,L0209,STAT003,National Accounts,Statistical,pre,61,75,1.0
+A01042,L0209,STAT005,Labour Statistics,Statistical,pre,44,75,0.9
+A01043,L0209,STAT006,Data Quality,Statistical,pre,67,80,1.0
+A01044,L0209,TECH002,R,Technical,pre,35,65,0.7
+A01050,L0210,DIG001,Cybersecurity,Digital Governance,pre,52,75,0.8
+A01046,L0210,TECH001,Python,Technical,pre,46,85,1.0
+A01047,L0210,TECH003,SQL,Technical,pre,78,85,1.0
+A01048,L0210,TECH004,Data Visualization,Technical,pre,70,80,0.9
+A01049,L0210,TECH006,APIs,Technical,pre,63,80,0.9
+A01055,L0211,BEH004,Decision Making,Behavioural,pre,67,75,0.8
+A01051,L0211,STAT003,National Accounts,Statistical,pre,68,75,1.0
+A01052,L0211,STAT005,Labour Statistics,Statistical,pre,33,75,0.9
+A01053,L0211,STAT006,Data Quality,Statistical,pre,51,80,1.0
+A01054,L0211,TECH002,R,Technical,pre,50,65,0.7
+A01056,L0212,STAT001,Survey Design,Statistical,pre,66,80,1.0
+A01057,L0212,STAT002,Sampling,Statistical,pre,52,80,1.0
+A01058,L0212,STAT003,National Accounts,Statistical,pre,59,70,0.9
+A01059,L0212,STAT004,Price Statistics,Statistical,pre,50,70,0.9
+A01060,L0212,STAT006,Data Quality,Statistical,pre,51,80,1.0
+A01065,L0213,BEH001,Communication,Behavioural,pre,66,75,0.8
+A01061,L0213,STAT001,Survey Design,Statistical,pre,70,85,1.0
+A01062,L0213,STAT002,Sampling,Statistical,pre,62,85,1.0
+A01063,L0213,STAT005,Labour Statistics,Statistical,pre,73,75,0.9
+A01064,L0213,STAT006,Data Quality,Statistical,pre,70,80,1.0
+A01066,L0214,STAT001,Survey Design,Statistical,pre,62,80,1.0
+A01067,L0214,STAT002,Sampling,Statistical,pre,45,80,1.0
+A01068,L0214,STAT003,National Accounts,Statistical,pre,33,70,0.9
+A01069,L0214,STAT004,Price Statistics,Statistical,pre,25,70,0.9
+A01070,L0214,STAT006,Data Quality,Statistical,pre,95,80,1.0
+A01075,L0215,BEH004,Decision Making,Behavioural,pre,53,75,0.8
+A01071,L0215,STAT003,National Accounts,Statistical,pre,46,75,1.0
+A01072,L0215,STAT005,Labour Statistics,Statistical,pre,59,75,0.9
+A01073,L0215,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A01074,L0215,TECH002,R,Technical,pre,48,65,0.7
+A01076,L0216,STAT001,Survey Design,Statistical,pre,39,80,1.0
+A01077,L0216,STAT002,Sampling,Statistical,pre,52,80,1.0
+A01078,L0216,STAT003,National Accounts,Statistical,pre,36,70,0.9
+A01079,L0216,STAT004,Price Statistics,Statistical,pre,55,70,0.9
+A01080,L0216,STAT006,Data Quality,Statistical,pre,57,80,1.0
+A01085,L0217,BEH001,Communication,Behavioural,pre,46,75,0.8
+A01081,L0217,STAT001,Survey Design,Statistical,pre,51,85,1.0
+A01082,L0217,STAT002,Sampling,Statistical,pre,65,85,1.0
+A01083,L0217,STAT005,Labour Statistics,Statistical,pre,43,75,0.9
+A01084,L0217,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A01090,L0218,DIG001,Cybersecurity,Digital Governance,pre,56,75,0.8
+A01086,L0218,TECH001,Python,Technical,pre,63,85,1.0
+A01087,L0218,TECH003,SQL,Technical,pre,40,85,1.0
+A01088,L0218,TECH004,Data Visualization,Technical,pre,65,80,0.9
+A01089,L0218,TECH006,APIs,Technical,pre,49,80,0.9
+A01095,L0219,BEH001,Communication,Behavioural,pre,73,75,0.8
+A01091,L0219,STAT001,Survey Design,Statistical,pre,67,85,1.0
+A01092,L0219,STAT002,Sampling,Statistical,pre,60,85,1.0
+A01093,L0219,STAT005,Labour Statistics,Statistical,pre,56,75,0.9
+A01094,L0219,STAT006,Data Quality,Statistical,pre,52,80,1.0
+A01100,L0220,BEH001,Communication,Behavioural,pre,52,75,0.8
+A01096,L0220,STAT001,Survey Design,Statistical,pre,86,85,1.0
+A01097,L0220,STAT002,Sampling,Statistical,pre,79,85,1.0
+A01098,L0220,STAT005,Labour Statistics,Statistical,pre,44,75,0.9
+A01099,L0220,STAT006,Data Quality,Statistical,pre,51,80,1.0
+A01105,L0221,BEH001,Communication,Behavioural,pre,60,75,0.8
+A01101,L0221,STAT001,Survey Design,Statistical,pre,67,85,1.0
+A01102,L0221,STAT002,Sampling,Statistical,pre,77,85,1.0
+A01103,L0221,STAT005,Labour Statistics,Statistical,pre,47,75,0.9
+A01104,L0221,STAT006,Data Quality,Statistical,pre,83,80,1.0
+A01110,L0222,STAT006,Data Quality,Statistical,pre,54,75,0.9
+A01106,L0222,TECH001,Python,Technical,pre,37,80,1.0
+A01107,L0222,TECH003,SQL,Technical,pre,65,85,1.0
+A01108,L0222,TECH004,Data Visualization,Technical,pre,23,75,0.9
+A01109,L0222,TECH005,Machine Learning,Technical,pre,46,70,0.8
+A01115,L0223,DIG001,Cybersecurity,Digital Governance,pre,84,75,0.8
+A01111,L0223,TECH001,Python,Technical,pre,62,85,1.0
+A01112,L0223,TECH003,SQL,Technical,pre,66,85,1.0
+A01113,L0223,TECH004,Data Visualization,Technical,pre,60,80,0.9
+A01114,L0223,TECH006,APIs,Technical,pre,57,80,0.9
+A01120,L0224,BEH001,Communication,Behavioural,pre,46,75,0.8
+A01116,L0224,STAT001,Survey Design,Statistical,pre,86,85,1.0
+A01117,L0224,STAT002,Sampling,Statistical,pre,51,85,1.0
+A01118,L0224,STAT005,Labour Statistics,Statistical,pre,77,75,0.9
+A01119,L0224,STAT006,Data Quality,Statistical,pre,39,80,1.0
+A01125,L0225,STAT006,Data Quality,Statistical,pre,54,75,0.9
+A01121,L0225,TECH001,Python,Technical,pre,84,80,1.0
+A01122,L0225,TECH003,SQL,Technical,pre,33,85,1.0
+A01123,L0225,TECH004,Data Visualization,Technical,pre,65,75,0.9
+A01124,L0225,TECH005,Machine Learning,Technical,pre,33,70,0.8
+A01130,L0226,BEH001,Communication,Behavioural,pre,71,75,0.8
+A01126,L0226,STAT001,Survey Design,Statistical,pre,68,85,1.0
+A01127,L0226,STAT002,Sampling,Statistical,pre,95,85,1.0
+A01128,L0226,STAT005,Labour Statistics,Statistical,pre,49,75,0.9
+A01129,L0226,STAT006,Data Quality,Statistical,pre,65,80,1.0
+A01135,L0227,DIG001,Cybersecurity,Digital Governance,pre,71,75,0.8
+A01131,L0227,TECH001,Python,Technical,pre,64,85,1.0
+A01132,L0227,TECH003,SQL,Technical,pre,56,85,1.0
+A01133,L0227,TECH004,Data Visualization,Technical,pre,62,80,0.9
+A01134,L0227,TECH006,APIs,Technical,pre,64,80,0.9
+A01136,L0228,STAT001,Survey Design,Statistical,pre,49,80,1.0
+A01137,L0228,STAT002,Sampling,Statistical,pre,56,80,1.0
+A01138,L0228,STAT003,National Accounts,Statistical,pre,58,70,0.9
+A01139,L0228,STAT004,Price Statistics,Statistical,pre,50,70,0.9
+A01140,L0228,STAT006,Data Quality,Statistical,pre,60,80,1.0
+A01145,L0229,STAT006,Data Quality,Statistical,pre,38,75,0.9
+A01141,L0229,TECH001,Python,Technical,pre,60,80,1.0
+A01142,L0229,TECH003,SQL,Technical,pre,54,85,1.0
+A01143,L0229,TECH004,Data Visualization,Technical,pre,43,75,0.9
+A01144,L0229,TECH005,Machine Learning,Technical,pre,56,70,0.8
+A01150,L0230,BEH004,Decision Making,Behavioural,pre,61,75,0.8
+A01146,L0230,STAT003,National Accounts,Statistical,pre,75,75,1.0
+A01147,L0230,STAT005,Labour Statistics,Statistical,pre,61,75,0.9
+A01148,L0230,STAT006,Data Quality,Statistical,pre,44,80,1.0
+A01149,L0230,TECH002,R,Technical,pre,52,65,0.7
+A01155,L0231,BEH004,Decision Making,Behavioural,pre,53,75,0.8
+A01151,L0231,STAT003,National Accounts,Statistical,pre,73,75,1.0
+A01152,L0231,STAT005,Labour Statistics,Statistical,pre,79,75,0.9
+A01153,L0231,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A01154,L0231,TECH002,R,Technical,pre,41,65,0.7
+A01156,L0232,STAT001,Survey Design,Statistical,pre,42,80,1.0
+A01157,L0232,STAT002,Sampling,Statistical,pre,45,80,1.0
+A01158,L0232,STAT003,National Accounts,Statistical,pre,51,70,0.9
+A01159,L0232,STAT004,Price Statistics,Statistical,pre,47,70,0.9
+A01160,L0232,STAT006,Data Quality,Statistical,pre,49,80,1.0
+A01165,L0233,STAT006,Data Quality,Statistical,pre,60,75,0.9
+A01161,L0233,TECH001,Python,Technical,pre,56,80,1.0
+A01162,L0233,TECH003,SQL,Technical,pre,77,85,1.0
+A01163,L0233,TECH004,Data Visualization,Technical,pre,54,75,0.9
+A01164,L0233,TECH005,Machine Learning,Technical,pre,41,70,0.8
+A01170,L0234,DIG001,Cybersecurity,Digital Governance,pre,63,75,0.8
+A01166,L0234,TECH001,Python,Technical,pre,68,85,1.0
+A01167,L0234,TECH003,SQL,Technical,pre,56,85,1.0
+A01168,L0234,TECH004,Data Visualization,Technical,pre,79,80,0.9
+A01169,L0234,TECH006,APIs,Technical,pre,80,80,0.9
+A01175,L0235,BEH001,Communication,Behavioural,pre,75,75,0.8
+A01171,L0235,STAT001,Survey Design,Statistical,pre,62,85,1.0
+A01172,L0235,STAT002,Sampling,Statistical,pre,68,85,1.0
+A01173,L0235,STAT005,Labour Statistics,Statistical,pre,50,75,0.9
+A01174,L0235,STAT006,Data Quality,Statistical,pre,68,80,1.0
+A01176,L0236,STAT001,Survey Design,Statistical,pre,62,80,1.0
+A01177,L0236,STAT002,Sampling,Statistical,pre,67,80,1.0
+A01178,L0236,STAT003,National Accounts,Statistical,pre,64,70,0.9
+A01179,L0236,STAT004,Price Statistics,Statistical,pre,46,70,0.9
+A01180,L0236,STAT006,Data Quality,Statistical,pre,44,80,1.0
+A01185,L0237,BEH001,Communication,Behavioural,pre,60,75,0.8
+A01181,L0237,STAT001,Survey Design,Statistical,pre,81,85,1.0
+A01182,L0237,STAT002,Sampling,Statistical,pre,44,85,1.0
+A01183,L0237,STAT005,Labour Statistics,Statistical,pre,84,75,0.9
+A01184,L0237,STAT006,Data Quality,Statistical,pre,75,80,1.0
+A01190,L0238,DIG001,Cybersecurity,Digital Governance,pre,53,75,0.8
+A01186,L0238,TECH001,Python,Technical,pre,73,85,1.0
+A01187,L0238,TECH003,SQL,Technical,pre,95,85,1.0
+A01188,L0238,TECH004,Data Visualization,Technical,pre,53,80,0.9
+A01189,L0238,TECH006,APIs,Technical,pre,50,80,0.9
+A01195,L0239,DIG001,Cybersecurity,Digital Governance,pre,48,75,0.8
+A01191,L0239,TECH001,Python,Technical,pre,66,85,1.0
+A01192,L0239,TECH003,SQL,Technical,pre,55,85,1.0
+A01193,L0239,TECH004,Data Visualization,Technical,pre,68,80,0.9
+A01194,L0239,TECH006,APIs,Technical,pre,67,80,0.9
+A01200,L0240,DIG001,Cybersecurity,Digital Governance,pre,56,75,0.8
+A01196,L0240,TECH001,Python,Technical,pre,93,85,1.0
+A01197,L0240,TECH003,SQL,Technical,pre,48,85,1.0
+A01198,L0240,TECH004,Data Visualization,Technical,pre,45,80,0.9
+A01199,L0240,TECH006,APIs,Technical,pre,69,80,0.9
+A01205,L0241,BEH001,Communication,Behavioural,pre,47,75,0.8
+A01201,L0241,STAT001,Survey Design,Statistical,pre,73,85,1.0
+A01202,L0241,STAT002,Sampling,Statistical,pre,58,85,1.0
+A01203,L0241,STAT005,Labour Statistics,Statistical,pre,42,75,0.9
+A01204,L0241,STAT006,Data Quality,Statistical,pre,53,80,1.0
+A01210,L0242,BEH004,Decision Making,Behavioural,pre,68,75,0.8
+A01206,L0242,STAT003,National Accounts,Statistical,pre,60,75,1.0
+A01207,L0242,STAT005,Labour Statistics,Statistical,pre,45,75,0.9
+A01208,L0242,STAT006,Data Quality,Statistical,pre,69,80,1.0
+A01209,L0242,TECH002,R,Technical,pre,51,65,0.7
+A01215,L0243,STAT006,Data Quality,Statistical,pre,48,75,0.9
+A01211,L0243,TECH001,Python,Technical,pre,71,80,1.0
+A01212,L0243,TECH003,SQL,Technical,pre,74,85,1.0
+A01213,L0243,TECH004,Data Visualization,Technical,pre,64,75,0.9
+A01214,L0243,TECH005,Machine Learning,Technical,pre,40,70,0.8
+A01220,L0244,DIG001,Cybersecurity,Digital Governance,pre,63,75,0.8
+A01216,L0244,TECH001,Python,Technical,pre,37,85,1.0
+A01217,L0244,TECH003,SQL,Technical,pre,69,85,1.0
+A01218,L0244,TECH004,Data Visualization,Technical,pre,50,80,0.9
+A01219,L0244,TECH006,APIs,Technical,pre,66,80,0.9
+A01225,L0245,STAT006,Data Quality,Statistical,pre,59,75,0.9
+A01221,L0245,TECH001,Python,Technical,pre,41,80,1.0
+A01222,L0245,TECH003,SQL,Technical,pre,51,85,1.0
+A01223,L0245,TECH004,Data Visualization,Technical,pre,51,75,0.9
+A01224,L0245,TECH005,Machine Learning,Technical,pre,44,70,0.8
+A01230,L0246,DIG001,Cybersecurity,Digital Governance,pre,63,75,0.8
+A01226,L0246,TECH001,Python,Technical,pre,45,85,1.0
+A01227,L0246,TECH003,SQL,Technical,pre,63,85,1.0
+A01228,L0246,TECH004,Data Visualization,Technical,pre,32,80,0.9
+A01229,L0246,TECH006,APIs,Technical,pre,25,80,0.9
+A01235,L0247,STAT006,Data Quality,Statistical,pre,50,75,0.9
+A01231,L0247,TECH001,Python,Technical,pre,41,80,1.0
+A01232,L0247,TECH003,SQL,Technical,pre,57,85,1.0
+A01233,L0247,TECH004,Data Visualization,Technical,pre,34,75,0.9
+A01234,L0247,TECH005,Machine Learning,Technical,pre,29,70,0.8
+A01240,L0248,BEH004,Decision Making,Behavioural,pre,69,75,0.8
+A01236,L0248,STAT003,National Accounts,Statistical,pre,51,75,1.0
+A01237,L0248,STAT005,Labour Statistics,Statistical,pre,72,75,0.9
+A01238,L0248,STAT006,Data Quality,Statistical,pre,69,80,1.0
+A01239,L0248,TECH002,R,Technical,pre,43,65,0.7
+A01241,L0249,STAT001,Survey Design,Statistical,pre,78,80,1.0
+A01242,L0249,STAT002,Sampling,Statistical,pre,68,80,1.0
+A01243,L0249,STAT003,National Accounts,Statistical,pre,45,70,0.9
+A01244,L0249,STAT004,Price Statistics,Statistical,pre,67,70,0.9
+A01245,L0249,STAT006,Data Quality,Statistical,pre,88,80,1.0
+A01246,L0250,STAT001,Survey Design,Statistical,pre,77,80,1.0
+A01247,L0250,STAT002,Sampling,Statistical,pre,94,80,1.0
+A01248,L0250,STAT003,National Accounts,Statistical,pre,71,70,0.9
+A01249,L0250,STAT004,Price Statistics,Statistical,pre,70,70,0.9
+A01250,L0250,STAT006,Data Quality,Statistical,pre,51,80,1.0
+A01255,L0251,BEH004,Decision Making,Behavioural,pre,75,75,0.8
+A01251,L0251,STAT003,National Accounts,Statistical,pre,45,75,1.0
+A01252,L0251,STAT005,Labour Statistics,Statistical,pre,61,75,0.9
+A01253,L0251,STAT006,Data Quality,Statistical,pre,42,80,1.0
+A01254,L0251,TECH002,R,Technical,pre,43,65,0.7
+A01260,L0252,BEH001,Communication,Behavioural,pre,65,75,0.8
+A01256,L0252,STAT001,Survey Design,Statistical,pre,50,85,1.0
+A01257,L0252,STAT002,Sampling,Statistical,pre,68,85,1.0
+A01258,L0252,STAT005,Labour Statistics,Statistical,pre,30,75,0.9
+A01259,L0252,STAT006,Data Quality,Statistical,pre,48,80,1.0
+A01265,L0253,DIG001,Cybersecurity,Digital Governance,pre,49,75,0.8
+A01261,L0253,TECH001,Python,Technical,pre,75,85,1.0
+A01262,L0253,TECH003,SQL,Technical,pre,76,85,1.0
+A01263,L0253,TECH004,Data Visualization,Technical,pre,93,80,0.9
+A01264,L0253,TECH006,APIs,Technical,pre,86,80,0.9
+A01270,L0254,BEH001,Communication,Behavioural,pre,74,75,0.8
+A01266,L0254,STAT001,Survey Design,Statistical,pre,88,85,1.0
+A01267,L0254,STAT002,Sampling,Statistical,pre,59,85,1.0
+A01268,L0254,STAT005,Labour Statistics,Statistical,pre,58,75,0.9
+A01269,L0254,STAT006,Data Quality,Statistical,pre,63,80,1.0
+A01275,L0255,STAT006,Data Quality,Statistical,pre,53,75,0.9
+A01271,L0255,TECH001,Python,Technical,pre,44,80,1.0
+A01272,L0255,TECH003,SQL,Technical,pre,73,85,1.0
+A01273,L0255,TECH004,Data Visualization,Technical,pre,64,75,0.9
+A01274,L0255,TECH005,Machine Learning,Technical,pre,64,70,0.8
+A01280,L0256,BEH001,Communication,Behavioural,pre,31,75,0.8
+A01276,L0256,STAT001,Survey Design,Statistical,pre,77,85,1.0
+A01277,L0256,STAT002,Sampling,Statistical,pre,51,85,1.0
+A01278,L0256,STAT005,Labour Statistics,Statistical,pre,69,75,0.9
+A01279,L0256,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A01285,L0257,BEH001,Communication,Behavioural,pre,48,75,0.8
+A01281,L0257,STAT001,Survey Design,Statistical,pre,68,85,1.0
+A01282,L0257,STAT002,Sampling,Statistical,pre,64,85,1.0
+A01283,L0257,STAT005,Labour Statistics,Statistical,pre,46,75,0.9
+A01284,L0257,STAT006,Data Quality,Statistical,pre,46,80,1.0
+A01290,L0258,DIG001,Cybersecurity,Digital Governance,pre,70,75,0.8
+A01286,L0258,TECH001,Python,Technical,pre,42,85,1.0
+A01287,L0258,TECH003,SQL,Technical,pre,89,85,1.0
+A01288,L0258,TECH004,Data Visualization,Technical,pre,41,80,0.9
+A01289,L0258,TECH006,APIs,Technical,pre,48,80,0.9
+A01295,L0259,STAT006,Data Quality,Statistical,pre,36,75,0.9
+A01291,L0259,TECH001,Python,Technical,pre,65,80,1.0
+A01292,L0259,TECH003,SQL,Technical,pre,72,85,1.0
+A01293,L0259,TECH004,Data Visualization,Technical,pre,74,75,0.9
+A01294,L0259,TECH005,Machine Learning,Technical,pre,42,70,0.8
+A01300,L0260,STAT006,Data Quality,Statistical,pre,81,75,0.9
+A01296,L0260,TECH001,Python,Technical,pre,80,80,1.0
+A01297,L0260,TECH003,SQL,Technical,pre,84,85,1.0
+A01298,L0260,TECH004,Data Visualization,Technical,pre,57,75,0.9
+A01299,L0260,TECH005,Machine Learning,Technical,pre,38,70,0.8
+A01305,L0261,BEH001,Communication,Behavioural,pre,55,75,0.8
+A01301,L0261,STAT001,Survey Design,Statistical,pre,81,85,1.0
+A01302,L0261,STAT002,Sampling,Statistical,pre,51,85,1.0
+A01303,L0261,STAT005,Labour Statistics,Statistical,pre,74,75,0.9
+A01304,L0261,STAT006,Data Quality,Statistical,pre,45,80,1.0
+A01310,L0262,BEH001,Communication,Behavioural,pre,72,75,0.8
+A01306,L0262,STAT001,Survey Design,Statistical,pre,54,85,1.0
+A01307,L0262,STAT002,Sampling,Statistical,pre,62,85,1.0
+A01308,L0262,STAT005,Labour Statistics,Statistical,pre,49,75,0.9
+A01309,L0262,STAT006,Data Quality,Statistical,pre,57,80,1.0
+A01315,L0263,BEH004,Decision Making,Behavioural,pre,58,75,0.8
+A01311,L0263,STAT003,National Accounts,Statistical,pre,62,75,1.0
+A01312,L0263,STAT005,Labour Statistics,Statistical,pre,67,75,0.9
+A01313,L0263,STAT006,Data Quality,Statistical,pre,79,80,1.0
+A01314,L0263,TECH002,R,Technical,pre,42,65,0.7
+A01320,L0264,DIG001,Cybersecurity,Digital Governance,pre,77,75,0.8
+A01316,L0264,TECH001,Python,Technical,pre,80,85,1.0
+A01317,L0264,TECH003,SQL,Technical,pre,95,85,1.0
+A01318,L0264,TECH004,Data Visualization,Technical,pre,80,80,0.9
+A01319,L0264,TECH006,APIs,Technical,pre,88,80,0.9
+A01321,L0265,STAT001,Survey Design,Statistical,pre,83,80,1.0
+A01322,L0265,STAT002,Sampling,Statistical,pre,40,80,1.0
+A01323,L0265,STAT003,National Accounts,Statistical,pre,70,70,0.9
+A01324,L0265,STAT004,Price Statistics,Statistical,pre,60,70,0.9
+A01325,L0265,STAT006,Data Quality,Statistical,pre,68,80,1.0
+A01330,L0266,STAT006,Data Quality,Statistical,pre,29,75,0.9
+A01326,L0266,TECH001,Python,Technical,pre,49,80,1.0
+A01327,L0266,TECH003,SQL,Technical,pre,55,85,1.0
+A01328,L0266,TECH004,Data Visualization,Technical,pre,58,75,0.9
+A01329,L0266,TECH005,Machine Learning,Technical,pre,59,70,0.8
+A01335,L0267,STAT006,Data Quality,Statistical,pre,49,75,0.9
+A01331,L0267,TECH001,Python,Technical,pre,62,80,1.0
+A01332,L0267,TECH003,SQL,Technical,pre,56,85,1.0
+A01333,L0267,TECH004,Data Visualization,Technical,pre,40,75,0.9
+A01334,L0267,TECH005,Machine Learning,Technical,pre,55,70,0.8
+A01340,L0268,DIG001,Cybersecurity,Digital Governance,pre,38,75,0.8
+A01336,L0268,TECH001,Python,Technical,pre,54,85,1.0
+A01337,L0268,TECH003,SQL,Technical,pre,52,85,1.0
+A01338,L0268,TECH004,Data Visualization,Technical,pre,63,80,0.9
+A01339,L0268,TECH006,APIs,Technical,pre,59,80,0.9
+A01341,L0269,STAT001,Survey Design,Statistical,pre,54,80,1.0
+A01342,L0269,STAT002,Sampling,Statistical,pre,63,80,1.0
+A01343,L0269,STAT003,National Accounts,Statistical,pre,62,70,0.9
+A01344,L0269,STAT004,Price Statistics,Statistical,pre,40,70,0.9
+A01345,L0269,STAT006,Data Quality,Statistical,pre,74,80,1.0
+A01350,L0270,DIG001,Cybersecurity,Digital Governance,pre,60,75,0.8
+A01346,L0270,TECH001,Python,Technical,pre,55,85,1.0
+A01347,L0270,TECH003,SQL,Technical,pre,95,85,1.0
+A01348,L0270,TECH004,Data Visualization,Technical,pre,48,80,0.9
+A01349,L0270,TECH006,APIs,Technical,pre,50,80,0.9
+A01351,L0271,STAT001,Survey Design,Statistical,pre,49,80,1.0
+A01352,L0271,STAT002,Sampling,Statistical,pre,75,80,1.0
+A01353,L0271,STAT003,National Accounts,Statistical,pre,79,70,0.9
+A01354,L0271,STAT004,Price Statistics,Statistical,pre,46,70,0.9
+A01355,L0271,STAT006,Data Quality,Statistical,pre,65,80,1.0
+A01360,L0272,BEH004,Decision Making,Behavioural,pre,38,75,0.8
+A01356,L0272,STAT003,National Accounts,Statistical,pre,44,75,1.0
+A01357,L0272,STAT005,Labour Statistics,Statistical,pre,52,75,0.9
+A01358,L0272,STAT006,Data Quality,Statistical,pre,78,80,1.0
+A01359,L0272,TECH002,R,Technical,pre,55,65,0.7
+A01365,L0273,STAT006,Data Quality,Statistical,pre,63,75,0.9
+A01361,L0273,TECH001,Python,Technical,pre,90,80,1.0
+A01362,L0273,TECH003,SQL,Technical,pre,89,85,1.0
+A01363,L0273,TECH004,Data Visualization,Technical,pre,69,75,0.9
+A01364,L0273,TECH005,Machine Learning,Technical,pre,47,70,0.8
+A01370,L0274,DIG001,Cybersecurity,Digital Governance,pre,74,75,0.8
+A01366,L0274,TECH001,Python,Technical,pre,58,85,1.0
+A01367,L0274,TECH003,SQL,Technical,pre,77,85,1.0
+A01368,L0274,TECH004,Data Visualization,Technical,pre,61,80,0.9
+A01369,L0274,TECH006,APIs,Technical,pre,32,80,0.9
+A01371,L0275,STAT001,Survey Design,Statistical,pre,70,80,1.0
+A01372,L0275,STAT002,Sampling,Statistical,pre,83,80,1.0
+A01373,L0275,STAT003,National Accounts,Statistical,pre,55,70,0.9
+A01374,L0275,STAT004,Price Statistics,Statistical,pre,60,70,0.9
+A01375,L0275,STAT006,Data Quality,Statistical,pre,84,80,1.0
+A01380,L0276,STAT006,Data Quality,Statistical,pre,56,75,0.9
+A01376,L0276,TECH001,Python,Technical,pre,64,80,1.0
+A01377,L0276,TECH003,SQL,Technical,pre,68,85,1.0
+A01378,L0276,TECH004,Data Visualization,Technical,pre,95,75,0.9
+A01379,L0276,TECH005,Machine Learning,Technical,pre,46,70,0.8
+A01381,L0277,STAT001,Survey Design,Statistical,pre,85,80,1.0
+A01382,L0277,STAT002,Sampling,Statistical,pre,47,80,1.0
+A01383,L0277,STAT003,National Accounts,Statistical,pre,33,70,0.9
+A01384,L0277,STAT004,Price Statistics,Statistical,pre,28,70,0.9
+A01385,L0277,STAT006,Data Quality,Statistical,pre,67,80,1.0
+A01390,L0278,BEH004,Decision Making,Behavioural,pre,79,75,0.8
+A01386,L0278,STAT003,National Accounts,Statistical,pre,71,75,1.0
+A01387,L0278,STAT005,Labour Statistics,Statistical,pre,72,75,0.9
+A01388,L0278,STAT006,Data Quality,Statistical,pre,46,80,1.0
+A01389,L0278,TECH002,R,Technical,pre,66,65,0.7
+A01391,L0279,STAT001,Survey Design,Statistical,pre,61,80,1.0
+A01392,L0279,STAT002,Sampling,Statistical,pre,63,80,1.0
+A01393,L0279,STAT003,National Accounts,Statistical,pre,62,70,0.9
+A01394,L0279,STAT004,Price Statistics,Statistical,pre,58,70,0.9
+A01395,L0279,STAT006,Data Quality,Statistical,pre,72,80,1.0
+A01400,L0280,BEH001,Communication,Behavioural,pre,70,75,0.8
+A01396,L0280,STAT001,Survey Design,Statistical,pre,56,85,1.0
+A01397,L0280,STAT002,Sampling,Statistical,pre,69,85,1.0
+A01398,L0280,STAT005,Labour Statistics,Statistical,pre,44,75,0.9
+A01399,L0280,STAT006,Data Quality,Statistical,pre,76,80,1.0
+A01405,L0281,DIG001,Cybersecurity,Digital Governance,pre,54,75,0.8
+A01401,L0281,TECH001,Python,Technical,pre,70,85,1.0
+A01402,L0281,TECH003,SQL,Technical,pre,76,85,1.0
+A01403,L0281,TECH004,Data Visualization,Technical,pre,43,80,0.9
+A01404,L0281,TECH006,APIs,Technical,pre,79,80,0.9
+A01406,L0282,STAT001,Survey Design,Statistical,pre,67,80,1.0
+A01407,L0282,STAT002,Sampling,Statistical,pre,82,80,1.0
+A01408,L0282,STAT003,National Accounts,Statistical,pre,44,70,0.9
+A01409,L0282,STAT004,Price Statistics,Statistical,pre,73,70,0.9
+A01410,L0282,STAT006,Data Quality,Statistical,pre,67,80,1.0
+A01415,L0283,BEH004,Decision Making,Behavioural,pre,51,75,0.8
+A01411,L0283,STAT003,National Accounts,Statistical,pre,50,75,1.0
+A01412,L0283,STAT005,Labour Statistics,Statistical,pre,58,75,0.9
+A01413,L0283,STAT006,Data Quality,Statistical,pre,36,80,1.0
+A01414,L0283,TECH002,R,Technical,pre,49,65,0.7
+A01416,L0284,STAT001,Survey Design,Statistical,pre,83,80,1.0
+A01417,L0284,STAT002,Sampling,Statistical,pre,64,80,1.0
+A01418,L0284,STAT003,National Accounts,Statistical,pre,52,70,0.9
+A01419,L0284,STAT004,Price Statistics,Statistical,pre,63,70,0.9
+A01420,L0284,STAT006,Data Quality,Statistical,pre,66,80,1.0
+A01425,L0285,DIG001,Cybersecurity,Digital Governance,pre,43,75,0.8
+A01421,L0285,TECH001,Python,Technical,pre,49,85,1.0
+A01422,L0285,TECH003,SQL,Technical,pre,63,85,1.0
+A01423,L0285,TECH004,Data Visualization,Technical,pre,80,80,0.9
+A01424,L0285,TECH006,APIs,Technical,pre,60,80,0.9
+A01430,L0286,DIG001,Cybersecurity,Digital Governance,pre,57,75,0.8
+A01426,L0286,TECH001,Python,Technical,pre,75,85,1.0
+A01427,L0286,TECH003,SQL,Technical,pre,36,85,1.0
+A01428,L0286,TECH004,Data Visualization,Technical,pre,27,80,0.9
+A01429,L0286,TECH006,APIs,Technical,pre,59,80,0.9
+A01435,L0287,BEH001,Communication,Behavioural,pre,60,75,0.8
+A01431,L0287,STAT001,Survey Design,Statistical,pre,70,85,1.0
+A01432,L0287,STAT002,Sampling,Statistical,pre,53,85,1.0
+A01433,L0287,STAT005,Labour Statistics,Statistical,pre,54,75,0.9
+A01434,L0287,STAT006,Data Quality,Statistical,pre,40,80,1.0
+A01440,L0288,STAT006,Data Quality,Statistical,pre,54,75,0.9
+A01436,L0288,TECH001,Python,Technical,pre,43,80,1.0
+A01437,L0288,TECH003,SQL,Technical,pre,70,85,1.0
+A01438,L0288,TECH004,Data Visualization,Technical,pre,66,75,0.9
+A01439,L0288,TECH005,Machine Learning,Technical,pre,31,70,0.8
+A01445,L0289,BEH001,Communication,Behavioural,pre,43,75,0.8
+A01441,L0289,STAT001,Survey Design,Statistical,pre,84,85,1.0
+A01442,L0289,STAT002,Sampling,Statistical,pre,95,85,1.0
+A01443,L0289,STAT005,Labour Statistics,Statistical,pre,39,75,0.9
+A01444,L0289,STAT006,Data Quality,Statistical,pre,72,80,1.0
+A01450,L0290,BEH004,Decision Making,Behavioural,pre,61,75,0.8
+A01446,L0290,STAT003,National Accounts,Statistical,pre,38,75,1.0
+A01447,L0290,STAT005,Labour Statistics,Statistical,pre,82,75,0.9
+A01448,L0290,STAT006,Data Quality,Statistical,pre,73,80,1.0
+A01449,L0290,TECH002,R,Technical,pre,36,65,0.7
+A01455,L0291,BEH004,Decision Making,Behavioural,pre,20,75,0.8
+A01451,L0291,STAT003,National Accounts,Statistical,pre,64,75,1.0
+A01452,L0291,STAT005,Labour Statistics,Statistical,pre,57,75,0.9
+A01453,L0291,STAT006,Data Quality,Statistical,pre,93,80,1.0
+A01454,L0291,TECH002,R,Technical,pre,53,65,0.7
+A01460,L0292,BEH004,Decision Making,Behavioural,pre,52,75,0.8
+A01456,L0292,STAT003,National Accounts,Statistical,pre,58,75,1.0
+A01457,L0292,STAT005,Labour Statistics,Statistical,pre,51,75,0.9
+A01458,L0292,STAT006,Data Quality,Statistical,pre,64,80,1.0
+A01459,L0292,TECH002,R,Technical,pre,52,65,0.7
+A01465,L0293,BEH004,Decision Making,Behavioural,pre,72,75,0.8
+A01461,L0293,STAT003,National Accounts,Statistical,pre,46,75,1.0
+A01462,L0293,STAT005,Labour Statistics,Statistical,pre,82,75,0.9
+A01463,L0293,STAT006,Data Quality,Statistical,pre,76,80,1.0
+A01464,L0293,TECH002,R,Technical,pre,42,65,0.7
+A01466,L0294,STAT001,Survey Design,Statistical,pre,67,80,1.0
+A01467,L0294,STAT002,Sampling,Statistical,pre,76,80,1.0
+A01468,L0294,STAT003,National Accounts,Statistical,pre,31,70,0.9
+A01469,L0294,STAT004,Price Statistics,Statistical,pre,58,70,0.9
+A01470,L0294,STAT006,Data Quality,Statistical,pre,47,80,1.0
+A01475,L0295,BEH004,Decision Making,Behavioural,pre,31,75,0.8
+A01471,L0295,STAT003,National Accounts,Statistical,pre,75,75,1.0
+A01472,L0295,STAT005,Labour Statistics,Statistical,pre,55,75,0.9
+A01473,L0295,STAT006,Data Quality,Statistical,pre,29,80,1.0
+A01474,L0295,TECH002,R,Technical,pre,49,65,0.7
+A01476,L0296,STAT001,Survey Design,Statistical,pre,64,80,1.0
+A01477,L0296,STAT002,Sampling,Statistical,pre,66,80,1.0
+A01478,L0296,STAT003,National Accounts,Statistical,pre,51,70,0.9
+A01479,L0296,STAT004,Price Statistics,Statistical,pre,35,70,0.9
+A01480,L0296,STAT006,Data Quality,Statistical,pre,50,80,1.0
+A01481,L0297,STAT001,Survey Design,Statistical,pre,53,80,1.0
+A01482,L0297,STAT002,Sampling,Statistical,pre,62,80,1.0
+A01483,L0297,STAT003,National Accounts,Statistical,pre,75,70,0.9
+A01484,L0297,STAT004,Price Statistics,Statistical,pre,66,70,0.9
+A01485,L0297,STAT006,Data Quality,Statistical,pre,58,80,1.0
+A01486,L0298,STAT001,Survey Design,Statistical,pre,86,80,1.0
+A01487,L0298,STAT002,Sampling,Statistical,pre,46,80,1.0
+A01488,L0298,STAT003,National Accounts,Statistical,pre,67,70,0.9
+A01489,L0298,STAT004,Price Statistics,Statistical,pre,54,70,0.9
+A01490,L0298,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A01495,L0299,BEH004,Decision Making,Behavioural,pre,95,75,0.8
+A01491,L0299,STAT003,National Accounts,Statistical,pre,72,75,1.0
+A01492,L0299,STAT005,Labour Statistics,Statistical,pre,52,75,0.9
+A01493,L0299,STAT006,Data Quality,Statistical,pre,79,80,1.0
+A01494,L0299,TECH002,R,Technical,pre,52,65,0.7
+A01500,L0300,BEH001,Communication,Behavioural,pre,75,75,0.8
+A01496,L0300,STAT001,Survey Design,Statistical,pre,60,85,1.0
+A01497,L0300,STAT002,Sampling,Statistical,pre,84,85,1.0
+A01498,L0300,STAT005,Labour Statistics,Statistical,pre,65,75,0.9
+A01499,L0300,STAT006,Data Quality,Statistical,pre,42,80,1.0
+A01505,L0301,BEH004,Decision Making,Behavioural,pre,58,75,0.8
+A01501,L0301,STAT003,National Accounts,Statistical,pre,41,75,1.0
+A01502,L0301,STAT005,Labour Statistics,Statistical,pre,24,75,0.9
+A01503,L0301,STAT006,Data Quality,Statistical,pre,75,80,1.0
+A01504,L0301,TECH002,R,Technical,pre,63,65,0.7
+A01510,L0302,BEH001,Communication,Behavioural,pre,63,75,0.8
+A01506,L0302,STAT001,Survey Design,Statistical,pre,58,85,1.0
+A01507,L0302,STAT002,Sampling,Statistical,pre,86,85,1.0
+A01508,L0302,STAT005,Labour Statistics,Statistical,pre,63,75,0.9
+A01509,L0302,STAT006,Data Quality,Statistical,pre,48,80,1.0
+A01511,L0303,STAT001,Survey Design,Statistical,pre,40,80,1.0
+A01512,L0303,STAT002,Sampling,Statistical,pre,51,80,1.0
+A01513,L0303,STAT003,National Accounts,Statistical,pre,33,70,0.9
+A01514,L0303,STAT004,Price Statistics,Statistical,pre,20,70,0.9
+A01515,L0303,STAT006,Data Quality,Statistical,pre,41,80,1.0
+A01520,L0304,BEH004,Decision Making,Behavioural,pre,75,75,0.8
+A01516,L0304,STAT003,National Accounts,Statistical,pre,80,75,1.0
+A01517,L0304,STAT005,Labour Statistics,Statistical,pre,46,75,0.9
+A01518,L0304,STAT006,Data Quality,Statistical,pre,59,80,1.0
+A01519,L0304,TECH002,R,Technical,pre,35,65,0.7
+A01525,L0305,BEH001,Communication,Behavioural,pre,41,75,0.8
+A01521,L0305,STAT001,Survey Design,Statistical,pre,66,85,1.0
+A01522,L0305,STAT002,Sampling,Statistical,pre,73,85,1.0
+A01523,L0305,STAT005,Labour Statistics,Statistical,pre,54,75,0.9
+A01524,L0305,STAT006,Data Quality,Statistical,pre,43,80,1.0
+A01526,L0306,STAT001,Survey Design,Statistical,pre,70,80,1.0
+A01527,L0306,STAT002,Sampling,Statistical,pre,57,80,1.0
+A01528,L0306,STAT003,National Accounts,Statistical,pre,59,70,0.9
+A01529,L0306,STAT004,Price Statistics,Statistical,pre,20,70,0.9
+A01530,L0306,STAT006,Data Quality,Statistical,pre,74,80,1.0
+A01535,L0307,STAT006,Data Quality,Statistical,pre,67,75,0.9
+A01531,L0307,TECH001,Python,Technical,pre,55,80,1.0
+A01532,L0307,TECH003,SQL,Technical,pre,95,85,1.0
+A01533,L0307,TECH004,Data Visualization,Technical,pre,50,75,0.9
+A01534,L0307,TECH005,Machine Learning,Technical,pre,53,70,0.8
+A01540,L0308,DIG001,Cybersecurity,Digital Governance,pre,72,75,0.8
+A01536,L0308,TECH001,Python,Technical,pre,57,85,1.0
+A01537,L0308,TECH003,SQL,Technical,pre,83,85,1.0
+A01538,L0308,TECH004,Data Visualization,Technical,pre,56,80,0.9
+A01539,L0308,TECH006,APIs,Technical,pre,85,80,0.9
+A01545,L0309,BEH001,Communication,Behavioural,pre,25,75,0.8
+A01541,L0309,STAT001,Survey Design,Statistical,pre,73,85,1.0
+A01542,L0309,STAT002,Sampling,Statistical,pre,55,85,1.0
+A01543,L0309,STAT005,Labour Statistics,Statistical,pre,52,75,0.9
+A01544,L0309,STAT006,Data Quality,Statistical,pre,65,80,1.0
+A01550,L0310,BEH001,Communication,Behavioural,pre,50,75,0.8
+A01546,L0310,STAT001,Survey Design,Statistical,pre,61,85,1.0
+A01547,L0310,STAT002,Sampling,Statistical,pre,84,85,1.0
+A01548,L0310,STAT005,Labour Statistics,Statistical,pre,41,75,0.9
+A01549,L0310,STAT006,Data Quality,Statistical,pre,84,80,1.0
+A01555,L0311,STAT006,Data Quality,Statistical,pre,69,75,0.9
+A01551,L0311,TECH001,Python,Technical,pre,61,80,1.0
+A01552,L0311,TECH003,SQL,Technical,pre,44,85,1.0
+A01553,L0311,TECH004,Data Visualization,Technical,pre,59,75,0.9
+A01554,L0311,TECH005,Machine Learning,Technical,pre,54,70,0.8
+A01560,L0312,BEH004,Decision Making,Behavioural,pre,78,75,0.8
+A01556,L0312,STAT003,National Accounts,Statistical,pre,78,75,1.0
+A01557,L0312,STAT005,Labour Statistics,Statistical,pre,77,75,0.9
+A01558,L0312,STAT006,Data Quality,Statistical,pre,66,80,1.0
+A01559,L0312,TECH002,R,Technical,pre,30,65,0.7
+A01565,L0313,DIG001,Cybersecurity,Digital Governance,pre,74,75,0.8
+A01561,L0313,TECH001,Python,Technical,pre,40,85,1.0
+A01562,L0313,TECH003,SQL,Technical,pre,53,85,1.0
+A01563,L0313,TECH004,Data Visualization,Technical,pre,66,80,0.9
+A01564,L0313,TECH006,APIs,Technical,pre,62,80,0.9
+A01570,L0314,BEH004,Decision Making,Behavioural,pre,57,75,0.8
+A01566,L0314,STAT003,National Accounts,Statistical,pre,62,75,1.0
+A01567,L0314,STAT005,Labour Statistics,Statistical,pre,37,75,0.9
+A01568,L0314,STAT006,Data Quality,Statistical,pre,63,80,1.0
+A01569,L0314,TECH002,R,Technical,pre,55,65,0.7
+A01575,L0315,DIG001,Cybersecurity,Digital Governance,pre,36,75,0.8
+A01571,L0315,TECH001,Python,Technical,pre,84,85,1.0
+A01572,L0315,TECH003,SQL,Technical,pre,59,85,1.0
+A01573,L0315,TECH004,Data Visualization,Technical,pre,37,80,0.9
+A01574,L0315,TECH006,APIs,Technical,pre,65,80,0.9
+A01580,L0316,BEH001,Communication,Behavioural,pre,94,75,0.8
+A01576,L0316,STAT001,Survey Design,Statistical,pre,94,85,1.0
+A01577,L0316,STAT002,Sampling,Statistical,pre,73,85,1.0
+A01578,L0316,STAT005,Labour Statistics,Statistical,pre,38,75,0.9
+A01579,L0316,STAT006,Data Quality,Statistical,pre,80,80,1.0
+A01585,L0317,BEH004,Decision Making,Behavioural,pre,66,75,0.8
+A01581,L0317,STAT003,National Accounts,Statistical,pre,31,75,1.0
+A01582,L0317,STAT005,Labour Statistics,Statistical,pre,75,75,0.9
+A01583,L0317,STAT006,Data Quality,Statistical,pre,73,80,1.0
+A01584,L0317,TECH002,R,Technical,pre,54,65,0.7
+A01590,L0318,BEH004,Decision Making,Behavioural,pre,85,75,0.8
+A01586,L0318,STAT003,National Accounts,Statistical,pre,63,75,1.0
+A01587,L0318,STAT005,Labour Statistics,Statistical,pre,45,75,0.9
+A01588,L0318,STAT006,Data Quality,Statistical,pre,82,80,1.0
+A01589,L0318,TECH002,R,Technical,pre,25,65,0.7
+A01595,L0319,DIG001,Cybersecurity,Digital Governance,pre,48,75,0.8
+A01591,L0319,TECH001,Python,Technical,pre,89,85,1.0
+A01592,L0319,TECH003,SQL,Technical,pre,48,85,1.0
+A01593,L0319,TECH004,Data Visualization,Technical,pre,61,80,0.9
+A01594,L0319,TECH006,APIs,Technical,pre,82,80,0.9
+A01600,L0320,BEH001,Communication,Behavioural,pre,58,75,0.8
+A01596,L0320,STAT001,Survey Design,Statistical,pre,66,85,1.0
+A01597,L0320,STAT002,Sampling,Statistical,pre,62,85,1.0
+A01598,L0320,STAT005,Labour Statistics,Statistical,pre,76,75,0.9
+A01599,L0320,STAT006,Data Quality,Statistical,pre,54,80,1.0
+A01605,L0321,BEH001,Communication,Behavioural,pre,37,75,0.8
+A01601,L0321,STAT001,Survey Design,Statistical,pre,78,85,1.0
+A01602,L0321,STAT002,Sampling,Statistical,pre,66,85,1.0
+A01603,L0321,STAT005,Labour Statistics,Statistical,pre,47,75,0.9
+A01604,L0321,STAT006,Data Quality,Statistical,pre,44,80,1.0
+A01610,L0322,STAT006,Data Quality,Statistical,pre,52,75,0.9
+A01606,L0322,TECH001,Python,Technical,pre,38,80,1.0
+A01607,L0322,TECH003,SQL,Technical,pre,35,85,1.0
+A01608,L0322,TECH004,Data Visualization,Technical,pre,40,75,0.9
+A01609,L0322,TECH005,Machine Learning,Technical,pre,50,70,0.8
+A01615,L0323,STAT006,Data Quality,Statistical,pre,34,75,0.9
+A01611,L0323,TECH001,Python,Technical,pre,45,80,1.0
+A01612,L0323,TECH003,SQL,Technical,pre,47,85,1.0
+A01613,L0323,TECH004,Data Visualization,Technical,pre,37,75,0.9
+A01614,L0323,TECH005,Machine Learning,Technical,pre,27,70,0.8
+A01620,L0324,BEH001,Communication,Behavioural,pre,95,75,0.8
+A01616,L0324,STAT001,Survey Design,Statistical,pre,83,85,1.0
+A01617,L0324,STAT002,Sampling,Statistical,pre,51,85,1.0
+A01618,L0324,STAT005,Labour Statistics,Statistical,pre,62,75,0.9
+A01619,L0324,STAT006,Data Quality,Statistical,pre,58,80,1.0
+A01625,L0325,BEH001,Communication,Behavioural,pre,58,75,0.8
+A01621,L0325,STAT001,Survey Design,Statistical,pre,36,85,1.0
+A01622,L0325,STAT002,Sampling,Statistical,pre,66,85,1.0
+A01623,L0325,STAT005,Labour Statistics,Statistical,pre,48,75,0.9
+A01624,L0325,STAT006,Data Quality,Statistical,pre,47,80,1.0
+A01630,L0326,BEH001,Communication,Behavioural,pre,71,75,0.8
+A01626,L0326,STAT001,Survey Design,Statistical,pre,64,85,1.0
+A01627,L0326,STAT002,Sampling,Statistical,pre,46,85,1.0
+A01628,L0326,STAT005,Labour Statistics,Statistical,pre,58,75,0.9
+A01629,L0326,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A01635,L0327,BEH001,Communication,Behavioural,pre,66,75,0.8
+A01631,L0327,STAT001,Survey Design,Statistical,pre,59,85,1.0
+A01632,L0327,STAT002,Sampling,Statistical,pre,90,85,1.0
+A01633,L0327,STAT005,Labour Statistics,Statistical,pre,55,75,0.9
+A01634,L0327,STAT006,Data Quality,Statistical,pre,33,80,1.0
+A01640,L0328,DIG001,Cybersecurity,Digital Governance,pre,77,75,0.8
+A01636,L0328,TECH001,Python,Technical,pre,71,85,1.0
+A01637,L0328,TECH003,SQL,Technical,pre,59,85,1.0
+A01638,L0328,TECH004,Data Visualization,Technical,pre,81,80,0.9
+A01639,L0328,TECH006,APIs,Technical,pre,60,80,0.9
+A01641,L0329,STAT001,Survey Design,Statistical,pre,66,80,1.0
+A01642,L0329,STAT002,Sampling,Statistical,pre,78,80,1.0
+A01643,L0329,STAT003,National Accounts,Statistical,pre,67,70,0.9
+A01644,L0329,STAT004,Price Statistics,Statistical,pre,64,70,0.9
+A01645,L0329,STAT006,Data Quality,Statistical,pre,52,80,1.0
+A01650,L0330,BEH001,Communication,Behavioural,pre,73,75,0.8
+A01646,L0330,STAT001,Survey Design,Statistical,pre,86,85,1.0
+A01647,L0330,STAT002,Sampling,Statistical,pre,72,85,1.0
+A01648,L0330,STAT005,Labour Statistics,Statistical,pre,92,75,0.9
+A01649,L0330,STAT006,Data Quality,Statistical,pre,74,80,1.0
+A01655,L0331,BEH001,Communication,Behavioural,pre,44,75,0.8
+A01651,L0331,STAT001,Survey Design,Statistical,pre,61,85,1.0
+A01652,L0331,STAT002,Sampling,Statistical,pre,66,85,1.0
+A01653,L0331,STAT005,Labour Statistics,Statistical,pre,63,75,0.9
+A01654,L0331,STAT006,Data Quality,Statistical,pre,49,80,1.0
+A01656,L0332,STAT001,Survey Design,Statistical,pre,65,80,1.0
+A01657,L0332,STAT002,Sampling,Statistical,pre,66,80,1.0
+A01658,L0332,STAT003,National Accounts,Statistical,pre,60,70,0.9
+A01659,L0332,STAT004,Price Statistics,Statistical,pre,74,70,0.9
+A01660,L0332,STAT006,Data Quality,Statistical,pre,61,80,1.0
+A01665,L0333,BEH004,Decision Making,Behavioural,pre,21,75,0.8
+A01661,L0333,STAT003,National Accounts,Statistical,pre,62,75,1.0
+A01662,L0333,STAT005,Labour Statistics,Statistical,pre,49,75,0.9
+A01663,L0333,STAT006,Data Quality,Statistical,pre,54,80,1.0
+A01664,L0333,TECH002,R,Technical,pre,45,65,0.7
+A01670,L0334,BEH001,Communication,Behavioural,pre,55,75,0.8
+A01666,L0334,STAT001,Survey Design,Statistical,pre,73,85,1.0
+A01667,L0334,STAT002,Sampling,Statistical,pre,62,85,1.0
+A01668,L0334,STAT005,Labour Statistics,Statistical,pre,48,75,0.9
+A01669,L0334,STAT006,Data Quality,Statistical,pre,39,80,1.0
+A01671,L0335,STAT001,Survey Design,Statistical,pre,31,80,1.0
+A01672,L0335,STAT002,Sampling,Statistical,pre,72,80,1.0
+A01673,L0335,STAT003,National Accounts,Statistical,pre,45,70,0.9
+A01674,L0335,STAT004,Price Statistics,Statistical,pre,24,70,0.9
+A01675,L0335,STAT006,Data Quality,Statistical,pre,49,80,1.0
+A01680,L0336,BEH004,Decision Making,Behavioural,pre,49,75,0.8
+A01676,L0336,STAT003,National Accounts,Statistical,pre,62,75,1.0
+A01677,L0336,STAT005,Labour Statistics,Statistical,pre,42,75,0.9
+A01678,L0336,STAT006,Data Quality,Statistical,pre,52,80,1.0
+A01679,L0336,TECH002,R,Technical,pre,35,65,0.7
+A01685,L0337,BEH004,Decision Making,Behavioural,pre,54,75,0.8
+A01681,L0337,STAT003,National Accounts,Statistical,pre,32,75,1.0
+A01682,L0337,STAT005,Labour Statistics,Statistical,pre,57,75,0.9
+A01683,L0337,STAT006,Data Quality,Statistical,pre,54,80,1.0
+A01684,L0337,TECH002,R,Technical,pre,92,65,0.7
+A01690,L0338,BEH004,Decision Making,Behavioural,pre,47,75,0.8
+A01686,L0338,STAT003,National Accounts,Statistical,pre,54,75,1.0
+A01687,L0338,STAT005,Labour Statistics,Statistical,pre,75,75,0.9
+A01688,L0338,STAT006,Data Quality,Statistical,pre,63,80,1.0
+A01689,L0338,TECH002,R,Technical,pre,54,65,0.7
+A01695,L0339,STAT006,Data Quality,Statistical,pre,57,75,0.9
+A01691,L0339,TECH001,Python,Technical,pre,90,80,1.0
+A01692,L0339,TECH003,SQL,Technical,pre,63,85,1.0
+A01693,L0339,TECH004,Data Visualization,Technical,pre,68,75,0.9
+A01694,L0339,TECH005,Machine Learning,Technical,pre,74,70,0.8
+A01700,L0340,BEH001,Communication,Behavioural,pre,57,75,0.8
+A01696,L0340,STAT001,Survey Design,Statistical,pre,64,85,1.0
+A01697,L0340,STAT002,Sampling,Statistical,pre,73,85,1.0
+A01698,L0340,STAT005,Labour Statistics,Statistical,pre,64,75,0.9
+A01699,L0340,STAT006,Data Quality,Statistical,pre,43,80,1.0
+A01705,L0341,STAT006,Data Quality,Statistical,pre,86,75,0.9
+A01701,L0341,TECH001,Python,Technical,pre,53,80,1.0
+A01702,L0341,TECH003,SQL,Technical,pre,61,85,1.0
+A01703,L0341,TECH004,Data Visualization,Technical,pre,52,75,0.9
+A01704,L0341,TECH005,Machine Learning,Technical,pre,75,70,0.8
+A01710,L0342,BEH001,Communication,Behavioural,pre,86,75,0.8
+A01706,L0342,STAT001,Survey Design,Statistical,pre,95,85,1.0
+A01707,L0342,STAT002,Sampling,Statistical,pre,71,85,1.0
+A01708,L0342,STAT005,Labour Statistics,Statistical,pre,49,75,0.9
+A01709,L0342,STAT006,Data Quality,Statistical,pre,52,80,1.0
+A01715,L0343,DIG001,Cybersecurity,Digital Governance,pre,40,75,0.8
+A01711,L0343,TECH001,Python,Technical,pre,43,85,1.0
+A01712,L0343,TECH003,SQL,Technical,pre,61,85,1.0
+A01713,L0343,TECH004,Data Visualization,Technical,pre,52,80,0.9
+A01714,L0343,TECH006,APIs,Technical,pre,87,80,0.9
+A01720,L0344,BEH001,Communication,Behavioural,pre,38,75,0.8
+A01716,L0344,STAT001,Survey Design,Statistical,pre,88,85,1.0
+A01717,L0344,STAT002,Sampling,Statistical,pre,91,85,1.0
+A01718,L0344,STAT005,Labour Statistics,Statistical,pre,59,75,0.9
+A01719,L0344,STAT006,Data Quality,Statistical,pre,73,80,1.0
+A01725,L0345,BEH004,Decision Making,Behavioural,pre,67,75,0.8
+A01721,L0345,STAT003,National Accounts,Statistical,pre,60,75,1.0
+A01722,L0345,STAT005,Labour Statistics,Statistical,pre,58,75,0.9
+A01723,L0345,STAT006,Data Quality,Statistical,pre,28,80,1.0
+A01724,L0345,TECH002,R,Technical,pre,57,65,0.7
+A01730,L0346,BEH004,Decision Making,Behavioural,pre,47,75,0.8
+A01726,L0346,STAT003,National Accounts,Statistical,pre,26,75,1.0
+A01727,L0346,STAT005,Labour Statistics,Statistical,pre,30,75,0.9
+A01728,L0346,STAT006,Data Quality,Statistical,pre,45,80,1.0
+A01729,L0346,TECH002,R,Technical,pre,34,65,0.7
+A01735,L0347,BEH001,Communication,Behavioural,pre,60,75,0.8
+A01731,L0347,STAT001,Survey Design,Statistical,pre,58,85,1.0
+A01732,L0347,STAT002,Sampling,Statistical,pre,57,85,1.0
+A01733,L0347,STAT005,Labour Statistics,Statistical,pre,67,75,0.9
+A01734,L0347,STAT006,Data Quality,Statistical,pre,60,80,1.0
+A01740,L0348,BEH004,Decision Making,Behavioural,pre,58,75,0.8
+A01736,L0348,STAT003,National Accounts,Statistical,pre,53,75,1.0
+A01737,L0348,STAT005,Labour Statistics,Statistical,pre,63,75,0.9
+A01738,L0348,STAT006,Data Quality,Statistical,pre,59,80,1.0
+A01739,L0348,TECH002,R,Technical,pre,59,65,0.7
+A01745,L0349,BEH001,Communication,Behavioural,pre,82,75,0.8
+A01741,L0349,STAT001,Survey Design,Statistical,pre,78,85,1.0
+A01742,L0349,STAT002,Sampling,Statistical,pre,84,85,1.0
+A01743,L0349,STAT005,Labour Statistics,Statistical,pre,33,75,0.9
+A01744,L0349,STAT006,Data Quality,Statistical,pre,74,80,1.0
+A01750,L0350,BEH001,Communication,Behavioural,pre,60,75,0.8
+A01746,L0350,STAT001,Survey Design,Statistical,pre,48,85,1.0
+A01747,L0350,STAT002,Sampling,Statistical,pre,62,85,1.0
+A01748,L0350,STAT005,Labour Statistics,Statistical,pre,47,75,0.9
+A01749,L0350,STAT006,Data Quality,Statistical,pre,64,80,1.0
+A01755,L0351,STAT006,Data Quality,Statistical,pre,77,75,0.9
+A01751,L0351,TECH001,Python,Technical,pre,57,80,1.0
+A01752,L0351,TECH003,SQL,Technical,pre,92,85,1.0
+A01753,L0351,TECH004,Data Visualization,Technical,pre,49,75,0.9
+A01754,L0351,TECH005,Machine Learning,Technical,pre,55,70,0.8
+A01760,L0352,BEH004,Decision Making,Behavioural,pre,33,75,0.8
+A01756,L0352,STAT003,National Accounts,Statistical,pre,87,75,1.0
+A01757,L0352,STAT005,Labour Statistics,Statistical,pre,50,75,0.9
+A01758,L0352,STAT006,Data Quality,Statistical,pre,74,80,1.0
+A01759,L0352,TECH002,R,Technical,pre,51,65,0.7
+A01761,L0353,STAT001,Survey Design,Statistical,pre,47,80,1.0
+A01762,L0353,STAT002,Sampling,Statistical,pre,43,80,1.0
+A01763,L0353,STAT003,National Accounts,Statistical,pre,44,70,0.9
+A01764,L0353,STAT004,Price Statistics,Statistical,pre,45,70,0.9
+A01765,L0353,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A01766,L0354,STAT001,Survey Design,Statistical,pre,86,80,1.0
+A01767,L0354,STAT002,Sampling,Statistical,pre,73,80,1.0
+A01768,L0354,STAT003,National Accounts,Statistical,pre,95,70,0.9
+A01769,L0354,STAT004,Price Statistics,Statistical,pre,53,70,0.9
+A01770,L0354,STAT006,Data Quality,Statistical,pre,79,80,1.0
+A01775,L0355,BEH001,Communication,Behavioural,pre,80,75,0.8
+A01771,L0355,STAT001,Survey Design,Statistical,pre,72,85,1.0
+A01772,L0355,STAT002,Sampling,Statistical,pre,88,85,1.0
+A01773,L0355,STAT005,Labour Statistics,Statistical,pre,50,75,0.9
+A01774,L0355,STAT006,Data Quality,Statistical,pre,73,80,1.0
+A01780,L0356,DIG001,Cybersecurity,Digital Governance,pre,42,75,0.8
+A01776,L0356,TECH001,Python,Technical,pre,55,85,1.0
+A01777,L0356,TECH003,SQL,Technical,pre,64,85,1.0
+A01778,L0356,TECH004,Data Visualization,Technical,pre,68,80,0.9
+A01779,L0356,TECH006,APIs,Technical,pre,54,80,0.9
+A01785,L0357,STAT006,Data Quality,Statistical,pre,50,75,0.9
+A01781,L0357,TECH001,Python,Technical,pre,86,80,1.0
+A01782,L0357,TECH003,SQL,Technical,pre,60,85,1.0
+A01783,L0357,TECH004,Data Visualization,Technical,pre,79,75,0.9
+A01784,L0357,TECH005,Machine Learning,Technical,pre,41,70,0.8
+A01786,L0358,STAT001,Survey Design,Statistical,pre,74,80,1.0
+A01787,L0358,STAT002,Sampling,Statistical,pre,59,80,1.0
+A01788,L0358,STAT003,National Accounts,Statistical,pre,39,70,0.9
+A01789,L0358,STAT004,Price Statistics,Statistical,pre,41,70,0.9
+A01790,L0358,STAT006,Data Quality,Statistical,pre,66,80,1.0
+A01795,L0359,BEH001,Communication,Behavioural,pre,59,75,0.8
+A01791,L0359,STAT001,Survey Design,Statistical,pre,62,85,1.0
+A01792,L0359,STAT002,Sampling,Statistical,pre,73,85,1.0
+A01793,L0359,STAT005,Labour Statistics,Statistical,pre,28,75,0.9
+A01794,L0359,STAT006,Data Quality,Statistical,pre,59,80,1.0
+A01800,L0360,BEH004,Decision Making,Behavioural,pre,74,75,0.8
+A01796,L0360,STAT003,National Accounts,Statistical,pre,44,75,1.0
+A01797,L0360,STAT005,Labour Statistics,Statistical,pre,37,75,0.9
+A01798,L0360,STAT006,Data Quality,Statistical,pre,43,80,1.0
+A01799,L0360,TECH002,R,Technical,pre,43,65,0.7
+A01805,L0361,BEH004,Decision Making,Behavioural,pre,59,75,0.8
+A01801,L0361,STAT003,National Accounts,Statistical,pre,39,75,1.0
+A01802,L0361,STAT005,Labour Statistics,Statistical,pre,56,75,0.9
+A01803,L0361,STAT006,Data Quality,Statistical,pre,80,80,1.0
+A01804,L0361,TECH002,R,Technical,pre,55,65,0.7
+A01810,L0362,STAT006,Data Quality,Statistical,pre,42,75,0.9
+A01806,L0362,TECH001,Python,Technical,pre,51,80,1.0
+A01807,L0362,TECH003,SQL,Technical,pre,63,85,1.0
+A01808,L0362,TECH004,Data Visualization,Technical,pre,52,75,0.9
+A01809,L0362,TECH005,Machine Learning,Technical,pre,20,70,0.8
+A01815,L0363,DIG001,Cybersecurity,Digital Governance,pre,74,75,0.8
+A01811,L0363,TECH001,Python,Technical,pre,43,85,1.0
+A01812,L0363,TECH003,SQL,Technical,pre,91,85,1.0
+A01813,L0363,TECH004,Data Visualization,Technical,pre,79,80,0.9
+A01814,L0363,TECH006,APIs,Technical,pre,55,80,0.9
+A01820,L0364,DIG001,Cybersecurity,Digital Governance,pre,50,75,0.8
+A01816,L0364,TECH001,Python,Technical,pre,95,85,1.0
+A01817,L0364,TECH003,SQL,Technical,pre,55,85,1.0
+A01818,L0364,TECH004,Data Visualization,Technical,pre,78,80,0.9
+A01819,L0364,TECH006,APIs,Technical,pre,64,80,0.9
+A01825,L0365,BEH004,Decision Making,Behavioural,pre,65,75,0.8
+A01821,L0365,STAT003,National Accounts,Statistical,pre,41,75,1.0
+A01822,L0365,STAT005,Labour Statistics,Statistical,pre,49,75,0.9
+A01823,L0365,STAT006,Data Quality,Statistical,pre,56,80,1.0
+A01824,L0365,TECH002,R,Technical,pre,20,65,0.7
+A01830,L0366,BEH004,Decision Making,Behavioural,pre,36,75,0.8
+A01826,L0366,STAT003,National Accounts,Statistical,pre,56,75,1.0
+A01827,L0366,STAT005,Labour Statistics,Statistical,pre,68,75,0.9
+A01828,L0366,STAT006,Data Quality,Statistical,pre,60,80,1.0
+A01829,L0366,TECH002,R,Technical,pre,95,65,0.7
+A01831,L0367,STAT001,Survey Design,Statistical,pre,47,80,1.0
+A01832,L0367,STAT002,Sampling,Statistical,pre,71,80,1.0
+A01833,L0367,STAT003,National Accounts,Statistical,pre,86,70,0.9
+A01834,L0367,STAT004,Price Statistics,Statistical,pre,36,70,0.9
+A01835,L0367,STAT006,Data Quality,Statistical,pre,88,80,1.0
+A01840,L0368,BEH001,Communication,Behavioural,pre,78,75,0.8
+A01836,L0368,STAT001,Survey Design,Statistical,pre,48,85,1.0
+A01837,L0368,STAT002,Sampling,Statistical,pre,81,85,1.0
+A01838,L0368,STAT005,Labour Statistics,Statistical,pre,53,75,0.9
+A01839,L0368,STAT006,Data Quality,Statistical,pre,90,80,1.0
+A01845,L0369,BEH001,Communication,Behavioural,pre,84,75,0.8
+A01841,L0369,STAT001,Survey Design,Statistical,pre,57,85,1.0
+A01842,L0369,STAT002,Sampling,Statistical,pre,95,85,1.0
+A01843,L0369,STAT005,Labour Statistics,Statistical,pre,40,75,0.9
+A01844,L0369,STAT006,Data Quality,Statistical,pre,57,80,1.0
+A01850,L0370,DIG001,Cybersecurity,Digital Governance,pre,67,75,0.8
+A01846,L0370,TECH001,Python,Technical,pre,60,85,1.0
+A01847,L0370,TECH003,SQL,Technical,pre,62,85,1.0
+A01848,L0370,TECH004,Data Visualization,Technical,pre,68,80,0.9
+A01849,L0370,TECH006,APIs,Technical,pre,73,80,0.9
+A01855,L0371,BEH004,Decision Making,Behavioural,pre,67,75,0.8
+A01851,L0371,STAT003,National Accounts,Statistical,pre,51,75,1.0
+A01852,L0371,STAT005,Labour Statistics,Statistical,pre,65,75,0.9
+A01853,L0371,STAT006,Data Quality,Statistical,pre,77,80,1.0
+A01854,L0371,TECH002,R,Technical,pre,75,65,0.7
+A01860,L0372,BEH001,Communication,Behavioural,pre,27,75,0.8
+A01856,L0372,STAT001,Survey Design,Statistical,pre,44,85,1.0
+A01857,L0372,STAT002,Sampling,Statistical,pre,63,85,1.0
+A01858,L0372,STAT005,Labour Statistics,Statistical,pre,43,75,0.9
+A01859,L0372,STAT006,Data Quality,Statistical,pre,77,80,1.0
+A01865,L0373,STAT006,Data Quality,Statistical,pre,53,75,0.9
+A01861,L0373,TECH001,Python,Technical,pre,63,80,1.0
+A01862,L0373,TECH003,SQL,Technical,pre,44,85,1.0
+A01863,L0373,TECH004,Data Visualization,Technical,pre,69,75,0.9
+A01864,L0373,TECH005,Machine Learning,Technical,pre,57,70,0.8
+A01870,L0374,DIG001,Cybersecurity,Digital Governance,pre,73,75,0.8
+A01866,L0374,TECH001,Python,Technical,pre,80,85,1.0
+A01867,L0374,TECH003,SQL,Technical,pre,67,85,1.0
+A01868,L0374,TECH004,Data Visualization,Technical,pre,77,80,0.9
+A01869,L0374,TECH006,APIs,Technical,pre,66,80,0.9
+A01875,L0375,STAT006,Data Quality,Statistical,pre,84,75,0.9
+A01871,L0375,TECH001,Python,Technical,pre,68,80,1.0
+A01872,L0375,TECH003,SQL,Technical,pre,35,85,1.0
+A01873,L0375,TECH004,Data Visualization,Technical,pre,54,75,0.9
+A01874,L0375,TECH005,Machine Learning,Technical,pre,80,70,0.8
+A01880,L0376,BEH001,Communication,Behavioural,pre,71,75,0.8
+A01876,L0376,STAT001,Survey Design,Statistical,pre,74,85,1.0
+A01877,L0376,STAT002,Sampling,Statistical,pre,70,85,1.0
+A01878,L0376,STAT005,Labour Statistics,Statistical,pre,57,75,0.9
+A01879,L0376,STAT006,Data Quality,Statistical,pre,76,80,1.0
+A01885,L0377,BEH001,Communication,Behavioural,pre,50,75,0.8
+A01881,L0377,STAT001,Survey Design,Statistical,pre,49,85,1.0
+A01882,L0377,STAT002,Sampling,Statistical,pre,73,85,1.0
+A01883,L0377,STAT005,Labour Statistics,Statistical,pre,72,75,0.9
+A01884,L0377,STAT006,Data Quality,Statistical,pre,44,80,1.0
+A01886,L0378,STAT001,Survey Design,Statistical,pre,69,80,1.0
+A01887,L0378,STAT002,Sampling,Statistical,pre,73,80,1.0
+A01888,L0378,STAT003,National Accounts,Statistical,pre,46,70,0.9
+A01889,L0378,STAT004,Price Statistics,Statistical,pre,44,70,0.9
+A01890,L0378,STAT006,Data Quality,Statistical,pre,55,80,1.0
+A01895,L0379,BEH001,Communication,Behavioural,pre,36,75,0.8
+A01891,L0379,STAT001,Survey Design,Statistical,pre,68,85,1.0
+A01892,L0379,STAT002,Sampling,Statistical,pre,69,85,1.0
+A01893,L0379,STAT005,Labour Statistics,Statistical,pre,52,75,0.9
+A01894,L0379,STAT006,Data Quality,Statistical,pre,37,80,1.0
+A01900,L0380,STAT006,Data Quality,Statistical,pre,51,75,0.9
+A01896,L0380,TECH001,Python,Technical,pre,74,80,1.0
+A01897,L0380,TECH003,SQL,Technical,pre,51,85,1.0
+A01898,L0380,TECH004,Data Visualization,Technical,pre,63,75,0.9
+A01899,L0380,TECH005,Machine Learning,Technical,pre,49,70,0.8
+A01905,L0381,BEH001,Communication,Behavioural,pre,40,75,0.8
+A01901,L0381,STAT001,Survey Design,Statistical,pre,72,85,1.0
+A01902,L0381,STAT002,Sampling,Statistical,pre,95,85,1.0
+A01903,L0381,STAT005,Labour Statistics,Statistical,pre,66,75,0.9
+A01904,L0381,STAT006,Data Quality,Statistical,pre,63,80,1.0
+A01910,L0382,BEH001,Communication,Behavioural,pre,68,75,0.8
+A01906,L0382,STAT001,Survey Design,Statistical,pre,78,85,1.0
+A01907,L0382,STAT002,Sampling,Statistical,pre,87,85,1.0
+A01908,L0382,STAT005,Labour Statistics,Statistical,pre,70,75,0.9
+A01909,L0382,STAT006,Data Quality,Statistical,pre,83,80,1.0
+A01911,L0383,STAT001,Survey Design,Statistical,pre,47,80,1.0
+A01912,L0383,STAT002,Sampling,Statistical,pre,66,80,1.0
+A01913,L0383,STAT003,National Accounts,Statistical,pre,65,70,0.9
+A01914,L0383,STAT004,Price Statistics,Statistical,pre,68,70,0.9
+A01915,L0383,STAT006,Data Quality,Statistical,pre,60,80,1.0
+A01920,L0384,BEH001,Communication,Behavioural,pre,60,75,0.8
+A01916,L0384,STAT001,Survey Design,Statistical,pre,60,85,1.0
+A01917,L0384,STAT002,Sampling,Statistical,pre,66,85,1.0
+A01918,L0384,STAT005,Labour Statistics,Statistical,pre,70,75,0.9
+A01919,L0384,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A01925,L0385,BEH004,Decision Making,Behavioural,pre,77,75,0.8
+A01921,L0385,STAT003,National Accounts,Statistical,pre,67,75,1.0
+A01922,L0385,STAT005,Labour Statistics,Statistical,pre,46,75,0.9
+A01923,L0385,STAT006,Data Quality,Statistical,pre,50,80,1.0
+A01924,L0385,TECH002,R,Technical,pre,50,65,0.7
+A01930,L0386,BEH001,Communication,Behavioural,pre,76,75,0.8
+A01926,L0386,STAT001,Survey Design,Statistical,pre,75,85,1.0
+A01927,L0386,STAT002,Sampling,Statistical,pre,77,85,1.0
+A01928,L0386,STAT005,Labour Statistics,Statistical,pre,36,75,0.9
+A01929,L0386,STAT006,Data Quality,Statistical,pre,42,80,1.0
+A01931,L0387,STAT001,Survey Design,Statistical,pre,66,80,1.0
+A01932,L0387,STAT002,Sampling,Statistical,pre,47,80,1.0
+A01933,L0387,STAT003,National Accounts,Statistical,pre,70,70,0.9
+A01934,L0387,STAT004,Price Statistics,Statistical,pre,61,70,0.9
+A01935,L0387,STAT006,Data Quality,Statistical,pre,95,80,1.0
+A01940,L0388,BEH004,Decision Making,Behavioural,pre,58,75,0.8
+A01936,L0388,STAT003,National Accounts,Statistical,pre,78,75,1.0
+A01937,L0388,STAT005,Labour Statistics,Statistical,pre,65,75,0.9
+A01938,L0388,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A01939,L0388,TECH002,R,Technical,pre,53,65,0.7
+A01945,L0389,BEH004,Decision Making,Behavioural,pre,43,75,0.8
+A01941,L0389,STAT003,National Accounts,Statistical,pre,31,75,1.0
+A01942,L0389,STAT005,Labour Statistics,Statistical,pre,66,75,0.9
+A01943,L0389,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A01944,L0389,TECH002,R,Technical,pre,20,65,0.7
+A01950,L0390,BEH001,Communication,Behavioural,pre,31,75,0.8
+A01946,L0390,STAT001,Survey Design,Statistical,pre,52,85,1.0
+A01947,L0390,STAT002,Sampling,Statistical,pre,80,85,1.0
+A01948,L0390,STAT005,Labour Statistics,Statistical,pre,54,75,0.9
+A01949,L0390,STAT006,Data Quality,Statistical,pre,82,80,1.0
+A01955,L0391,DIG001,Cybersecurity,Digital Governance,pre,43,75,0.8
+A01951,L0391,TECH001,Python,Technical,pre,45,85,1.0
+A01952,L0391,TECH003,SQL,Technical,pre,77,85,1.0
+A01953,L0391,TECH004,Data Visualization,Technical,pre,46,80,0.9
+A01954,L0391,TECH006,APIs,Technical,pre,40,80,0.9
+A01960,L0392,BEH004,Decision Making,Behavioural,pre,49,75,0.8
+A01956,L0392,STAT003,National Accounts,Statistical,pre,42,75,1.0
+A01957,L0392,STAT005,Labour Statistics,Statistical,pre,61,75,0.9
+A01958,L0392,STAT006,Data Quality,Statistical,pre,75,80,1.0
+A01959,L0392,TECH002,R,Technical,pre,20,65,0.7
+A01965,L0393,DIG001,Cybersecurity,Digital Governance,pre,43,75,0.8
+A01961,L0393,TECH001,Python,Technical,pre,62,85,1.0
+A01962,L0393,TECH003,SQL,Technical,pre,63,85,1.0
+A01963,L0393,TECH004,Data Visualization,Technical,pre,69,80,0.9
+A01964,L0393,TECH006,APIs,Technical,pre,58,80,0.9
+A01970,L0394,DIG001,Cybersecurity,Digital Governance,pre,76,75,0.8
+A01966,L0394,TECH001,Python,Technical,pre,55,85,1.0
+A01967,L0394,TECH003,SQL,Technical,pre,45,85,1.0
+A01968,L0394,TECH004,Data Visualization,Technical,pre,61,80,0.9
+A01969,L0394,TECH006,APIs,Technical,pre,67,80,0.9
+A01975,L0395,STAT006,Data Quality,Statistical,pre,64,75,0.9
+A01971,L0395,TECH001,Python,Technical,pre,57,80,1.0
+A01972,L0395,TECH003,SQL,Technical,pre,95,85,1.0
+A01973,L0395,TECH004,Data Visualization,Technical,pre,57,75,0.9
+A01974,L0395,TECH005,Machine Learning,Technical,pre,46,70,0.8
+A01980,L0396,STAT006,Data Quality,Statistical,pre,57,75,0.9
+A01976,L0396,TECH001,Python,Technical,pre,47,80,1.0
+A01977,L0396,TECH003,SQL,Technical,pre,70,85,1.0
+A01978,L0396,TECH004,Data Visualization,Technical,pre,25,75,0.9
+A01979,L0396,TECH005,Machine Learning,Technical,pre,62,70,0.8
+A01985,L0397,STAT006,Data Quality,Statistical,pre,85,75,0.9
+A01981,L0397,TECH001,Python,Technical,pre,70,80,1.0
+A01982,L0397,TECH003,SQL,Technical,pre,74,85,1.0
+A01983,L0397,TECH004,Data Visualization,Technical,pre,43,75,0.9
+A01984,L0397,TECH005,Machine Learning,Technical,pre,44,70,0.8
+A01990,L0398,BEH004,Decision Making,Behavioural,pre,82,75,0.8
+A01986,L0398,STAT003,National Accounts,Statistical,pre,60,75,1.0
+A01987,L0398,STAT005,Labour Statistics,Statistical,pre,43,75,0.9
+A01988,L0398,STAT006,Data Quality,Statistical,pre,64,80,1.0
+A01989,L0398,TECH002,R,Technical,pre,49,65,0.7
+A01991,L0399,STAT001,Survey Design,Statistical,pre,72,80,1.0
+A01992,L0399,STAT002,Sampling,Statistical,pre,61,80,1.0
+A01993,L0399,STAT003,National Accounts,Statistical,pre,38,70,0.9
+A01994,L0399,STAT004,Price Statistics,Statistical,pre,72,70,0.9
+A01995,L0399,STAT006,Data Quality,Statistical,pre,53,80,1.0
+A02000,L0400,BEH004,Decision Making,Behavioural,pre,73,75,0.8
+A01996,L0400,STAT003,National Accounts,Statistical,pre,49,75,1.0
+A01997,L0400,STAT005,Labour Statistics,Statistical,pre,44,75,0.9
+A01998,L0400,STAT006,Data Quality,Statistical,pre,54,80,1.0
+A01999,L0400,TECH002,R,Technical,pre,47,65,0.7
+A02005,L0401,BEH004,Decision Making,Behavioural,pre,88,75,0.8
+A02001,L0401,STAT003,National Accounts,Statistical,pre,68,75,1.0
+A02002,L0401,STAT005,Labour Statistics,Statistical,pre,71,75,0.9
+A02003,L0401,STAT006,Data Quality,Statistical,pre,61,80,1.0
+A02004,L0401,TECH002,R,Technical,pre,56,65,0.7
+A02010,L0402,BEH004,Decision Making,Behavioural,pre,42,75,0.8
+A02006,L0402,STAT003,National Accounts,Statistical,pre,67,75,1.0
+A02007,L0402,STAT005,Labour Statistics,Statistical,pre,77,75,0.9
+A02008,L0402,STAT006,Data Quality,Statistical,pre,36,80,1.0
+A02009,L0402,TECH002,R,Technical,pre,32,65,0.7
+A02015,L0403,BEH001,Communication,Behavioural,pre,55,75,0.8
+A02011,L0403,STAT001,Survey Design,Statistical,pre,21,85,1.0
+A02012,L0403,STAT002,Sampling,Statistical,pre,63,85,1.0
+A02013,L0403,STAT005,Labour Statistics,Statistical,pre,72,75,0.9
+A02014,L0403,STAT006,Data Quality,Statistical,pre,49,80,1.0
+A02020,L0404,BEH001,Communication,Behavioural,pre,76,75,0.8
+A02016,L0404,STAT001,Survey Design,Statistical,pre,56,85,1.0
+A02017,L0404,STAT002,Sampling,Statistical,pre,61,85,1.0
+A02018,L0404,STAT005,Labour Statistics,Statistical,pre,63,75,0.9
+A02019,L0404,STAT006,Data Quality,Statistical,pre,46,80,1.0
+A02025,L0405,DIG001,Cybersecurity,Digital Governance,pre,73,75,0.8
+A02021,L0405,TECH001,Python,Technical,pre,42,85,1.0
+A02022,L0405,TECH003,SQL,Technical,pre,76,85,1.0
+A02023,L0405,TECH004,Data Visualization,Technical,pre,59,80,0.9
+A02024,L0405,TECH006,APIs,Technical,pre,89,80,0.9
+A02030,L0406,DIG001,Cybersecurity,Digital Governance,pre,59,75,0.8
+A02026,L0406,TECH001,Python,Technical,pre,41,85,1.0
+A02027,L0406,TECH003,SQL,Technical,pre,36,85,1.0
+A02028,L0406,TECH004,Data Visualization,Technical,pre,52,80,0.9
+A02029,L0406,TECH006,APIs,Technical,pre,59,80,0.9
+A02031,L0407,STAT001,Survey Design,Statistical,pre,67,80,1.0
+A02032,L0407,STAT002,Sampling,Statistical,pre,76,80,1.0
+A02033,L0407,STAT003,National Accounts,Statistical,pre,36,70,0.9
+A02034,L0407,STAT004,Price Statistics,Statistical,pre,29,70,0.9
+A02035,L0407,STAT006,Data Quality,Statistical,pre,70,80,1.0
+A02036,L0408,STAT001,Survey Design,Statistical,pre,62,80,1.0
+A02037,L0408,STAT002,Sampling,Statistical,pre,65,80,1.0
+A02038,L0408,STAT003,National Accounts,Statistical,pre,47,70,0.9
+A02039,L0408,STAT004,Price Statistics,Statistical,pre,54,70,0.9
+A02040,L0408,STAT006,Data Quality,Statistical,pre,89,80,1.0
+A02045,L0409,BEH001,Communication,Behavioural,pre,49,75,0.8
+A02041,L0409,STAT001,Survey Design,Statistical,pre,38,85,1.0
+A02042,L0409,STAT002,Sampling,Statistical,pre,44,85,1.0
+A02043,L0409,STAT005,Labour Statistics,Statistical,pre,62,75,0.9
+A02044,L0409,STAT006,Data Quality,Statistical,pre,81,80,1.0
+A02050,L0410,BEH001,Communication,Behavioural,pre,84,75,0.8
+A02046,L0410,STAT001,Survey Design,Statistical,pre,43,85,1.0
+A02047,L0410,STAT002,Sampling,Statistical,pre,32,85,1.0
+A02048,L0410,STAT005,Labour Statistics,Statistical,pre,56,75,0.9
+A02049,L0410,STAT006,Data Quality,Statistical,pre,38,80,1.0
+A02051,L0411,STAT001,Survey Design,Statistical,pre,95,80,1.0
+A02052,L0411,STAT002,Sampling,Statistical,pre,70,80,1.0
+A02053,L0411,STAT003,National Accounts,Statistical,pre,64,70,0.9
+A02054,L0411,STAT004,Price Statistics,Statistical,pre,55,70,0.9
+A02055,L0411,STAT006,Data Quality,Statistical,pre,84,80,1.0
+A02060,L0412,STAT006,Data Quality,Statistical,pre,85,75,0.9
+A02056,L0412,TECH001,Python,Technical,pre,58,80,1.0
+A02057,L0412,TECH003,SQL,Technical,pre,64,85,1.0
+A02058,L0412,TECH004,Data Visualization,Technical,pre,74,75,0.9
+A02059,L0412,TECH005,Machine Learning,Technical,pre,58,70,0.8
+A02065,L0413,BEH004,Decision Making,Behavioural,pre,52,75,0.8
+A02061,L0413,STAT003,National Accounts,Statistical,pre,35,75,1.0
+A02062,L0413,STAT005,Labour Statistics,Statistical,pre,51,75,0.9
+A02063,L0413,STAT006,Data Quality,Statistical,pre,51,80,1.0
+A02064,L0413,TECH002,R,Technical,pre,62,65,0.7
+A02070,L0414,DIG001,Cybersecurity,Digital Governance,pre,86,75,0.8
+A02066,L0414,TECH001,Python,Technical,pre,80,85,1.0
+A02067,L0414,TECH003,SQL,Technical,pre,54,85,1.0
+A02068,L0414,TECH004,Data Visualization,Technical,pre,65,80,0.9
+A02069,L0414,TECH006,APIs,Technical,pre,95,80,0.9
+A02075,L0415,DIG001,Cybersecurity,Digital Governance,pre,36,75,0.8
+A02071,L0415,TECH001,Python,Technical,pre,34,85,1.0
+A02072,L0415,TECH003,SQL,Technical,pre,68,85,1.0
+A02073,L0415,TECH004,Data Visualization,Technical,pre,70,80,0.9
+A02074,L0415,TECH006,APIs,Technical,pre,50,80,0.9
+A02076,L0416,STAT001,Survey Design,Statistical,pre,75,80,1.0
+A02077,L0416,STAT002,Sampling,Statistical,pre,67,80,1.0
+A02078,L0416,STAT003,National Accounts,Statistical,pre,64,70,0.9
+A02079,L0416,STAT004,Price Statistics,Statistical,pre,53,70,0.9
+A02080,L0416,STAT006,Data Quality,Statistical,pre,95,80,1.0
+A02085,L0417,BEH001,Communication,Behavioural,pre,40,75,0.8
+A02081,L0417,STAT001,Survey Design,Statistical,pre,57,85,1.0
+A02082,L0417,STAT002,Sampling,Statistical,pre,63,85,1.0
+A02083,L0417,STAT005,Labour Statistics,Statistical,pre,68,75,0.9
+A02084,L0417,STAT006,Data Quality,Statistical,pre,76,80,1.0
+A02090,L0418,BEH004,Decision Making,Behavioural,pre,49,75,0.8
+A02086,L0418,STAT003,National Accounts,Statistical,pre,79,75,1.0
+A02087,L0418,STAT005,Labour Statistics,Statistical,pre,38,75,0.9
+A02088,L0418,STAT006,Data Quality,Statistical,pre,65,80,1.0
+A02089,L0418,TECH002,R,Technical,pre,45,65,0.7
+A02095,L0419,BEH001,Communication,Behavioural,pre,71,75,0.8
+A02091,L0419,STAT001,Survey Design,Statistical,pre,85,85,1.0
+A02092,L0419,STAT002,Sampling,Statistical,pre,33,85,1.0
+A02093,L0419,STAT005,Labour Statistics,Statistical,pre,47,75,0.9
+A02094,L0419,STAT006,Data Quality,Statistical,pre,49,80,1.0
+A02100,L0420,BEH001,Communication,Behavioural,pre,59,75,0.8
+A02096,L0420,STAT001,Survey Design,Statistical,pre,90,85,1.0
+A02097,L0420,STAT002,Sampling,Statistical,pre,78,85,1.0
+A02098,L0420,STAT005,Labour Statistics,Statistical,pre,77,75,0.9
+A02099,L0420,STAT006,Data Quality,Statistical,pre,28,80,1.0
+A02105,L0421,BEH004,Decision Making,Behavioural,pre,83,75,0.8
+A02101,L0421,STAT003,National Accounts,Statistical,pre,41,75,1.0
+A02102,L0421,STAT005,Labour Statistics,Statistical,pre,56,75,0.9
+A02103,L0421,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A02104,L0421,TECH002,R,Technical,pre,53,65,0.7
+A02106,L0422,STAT001,Survey Design,Statistical,pre,27,80,1.0
+A02107,L0422,STAT002,Sampling,Statistical,pre,44,80,1.0
+A02108,L0422,STAT003,National Accounts,Statistical,pre,24,70,0.9
+A02109,L0422,STAT004,Price Statistics,Statistical,pre,22,70,0.9
+A02110,L0422,STAT006,Data Quality,Statistical,pre,72,80,1.0
+A02111,L0423,STAT001,Survey Design,Statistical,pre,60,80,1.0
+A02112,L0423,STAT002,Sampling,Statistical,pre,81,80,1.0
+A02113,L0423,STAT003,National Accounts,Statistical,pre,65,70,0.9
+A02114,L0423,STAT004,Price Statistics,Statistical,pre,48,70,0.9
+A02115,L0423,STAT006,Data Quality,Statistical,pre,43,80,1.0
+A02120,L0424,BEH004,Decision Making,Behavioural,pre,64,75,0.8
+A02116,L0424,STAT003,National Accounts,Statistical,pre,77,75,1.0
+A02117,L0424,STAT005,Labour Statistics,Statistical,pre,52,75,0.9
+A02118,L0424,STAT006,Data Quality,Statistical,pre,49,80,1.0
+A02119,L0424,TECH002,R,Technical,pre,35,65,0.7
+A02121,L0425,STAT001,Survey Design,Statistical,pre,76,80,1.0
+A02122,L0425,STAT002,Sampling,Statistical,pre,58,80,1.0
+A02123,L0425,STAT003,National Accounts,Statistical,pre,66,70,0.9
+A02124,L0425,STAT004,Price Statistics,Statistical,pre,49,70,0.9
+A02125,L0425,STAT006,Data Quality,Statistical,pre,51,80,1.0
+A02130,L0426,BEH001,Communication,Behavioural,pre,36,75,0.8
+A02126,L0426,STAT001,Survey Design,Statistical,pre,95,85,1.0
+A02127,L0426,STAT002,Sampling,Statistical,pre,95,85,1.0
+A02128,L0426,STAT005,Labour Statistics,Statistical,pre,63,75,0.9
+A02129,L0426,STAT006,Data Quality,Statistical,pre,53,80,1.0
+A02131,L0427,STAT001,Survey Design,Statistical,pre,73,80,1.0
+A02132,L0427,STAT002,Sampling,Statistical,pre,63,80,1.0
+A02133,L0427,STAT003,National Accounts,Statistical,pre,64,70,0.9
+A02134,L0427,STAT004,Price Statistics,Statistical,pre,62,70,0.9
+A02135,L0427,STAT006,Data Quality,Statistical,pre,74,80,1.0
+A02140,L0428,BEH004,Decision Making,Behavioural,pre,61,75,0.8
+A02136,L0428,STAT003,National Accounts,Statistical,pre,70,75,1.0
+A02137,L0428,STAT005,Labour Statistics,Statistical,pre,57,75,0.9
+A02138,L0428,STAT006,Data Quality,Statistical,pre,47,80,1.0
+A02139,L0428,TECH002,R,Technical,pre,31,65,0.7
+A02145,L0429,DIG001,Cybersecurity,Digital Governance,pre,41,75,0.8
+A02141,L0429,TECH001,Python,Technical,pre,47,85,1.0
+A02142,L0429,TECH003,SQL,Technical,pre,74,85,1.0
+A02143,L0429,TECH004,Data Visualization,Technical,pre,69,80,0.9
+A02144,L0429,TECH006,APIs,Technical,pre,58,80,0.9
+A02150,L0430,BEH001,Communication,Behavioural,pre,46,75,0.8
+A02146,L0430,STAT001,Survey Design,Statistical,pre,36,85,1.0
+A02147,L0430,STAT002,Sampling,Statistical,pre,46,85,1.0
+A02148,L0430,STAT005,Labour Statistics,Statistical,pre,28,75,0.9
+A02149,L0430,STAT006,Data Quality,Statistical,pre,58,80,1.0
+A02155,L0431,BEH004,Decision Making,Behavioural,pre,61,75,0.8
+A02151,L0431,STAT003,National Accounts,Statistical,pre,39,75,1.0
+A02152,L0431,STAT005,Labour Statistics,Statistical,pre,65,75,0.9
+A02153,L0431,STAT006,Data Quality,Statistical,pre,59,80,1.0
+A02154,L0431,TECH002,R,Technical,pre,43,65,0.7
+A02160,L0432,BEH004,Decision Making,Behavioural,pre,48,75,0.8
+A02156,L0432,STAT003,National Accounts,Statistical,pre,76,75,1.0
+A02157,L0432,STAT005,Labour Statistics,Statistical,pre,36,75,0.9
+A02158,L0432,STAT006,Data Quality,Statistical,pre,76,80,1.0
+A02159,L0432,TECH002,R,Technical,pre,23,65,0.7
+A02165,L0433,DIG001,Cybersecurity,Digital Governance,pre,83,75,0.8
+A02161,L0433,TECH001,Python,Technical,pre,87,85,1.0
+A02162,L0433,TECH003,SQL,Technical,pre,82,85,1.0
+A02163,L0433,TECH004,Data Visualization,Technical,pre,77,80,0.9
+A02164,L0433,TECH006,APIs,Technical,pre,70,80,0.9
+A02170,L0434,BEH004,Decision Making,Behavioural,pre,69,75,0.8
+A02166,L0434,STAT003,National Accounts,Statistical,pre,31,75,1.0
+A02167,L0434,STAT005,Labour Statistics,Statistical,pre,49,75,0.9
+A02168,L0434,STAT006,Data Quality,Statistical,pre,60,80,1.0
+A02169,L0434,TECH002,R,Technical,pre,75,65,0.7
+A02175,L0435,BEH004,Decision Making,Behavioural,pre,43,75,0.8
+A02171,L0435,STAT003,National Accounts,Statistical,pre,74,75,1.0
+A02172,L0435,STAT005,Labour Statistics,Statistical,pre,47,75,0.9
+A02173,L0435,STAT006,Data Quality,Statistical,pre,95,80,1.0
+A02174,L0435,TECH002,R,Technical,pre,55,65,0.7
+A02180,L0436,BEH004,Decision Making,Behavioural,pre,39,75,0.8
+A02176,L0436,STAT003,National Accounts,Statistical,pre,89,75,1.0
+A02177,L0436,STAT005,Labour Statistics,Statistical,pre,33,75,0.9
+A02178,L0436,STAT006,Data Quality,Statistical,pre,46,80,1.0
+A02179,L0436,TECH002,R,Technical,pre,40,65,0.7
+A02185,L0437,STAT006,Data Quality,Statistical,pre,27,75,0.9
+A02181,L0437,TECH001,Python,Technical,pre,65,80,1.0
+A02182,L0437,TECH003,SQL,Technical,pre,66,85,1.0
+A02183,L0437,TECH004,Data Visualization,Technical,pre,53,75,0.9
+A02184,L0437,TECH005,Machine Learning,Technical,pre,75,70,0.8
+A02190,L0438,STAT006,Data Quality,Statistical,pre,86,75,0.9
+A02186,L0438,TECH001,Python,Technical,pre,77,80,1.0
+A02187,L0438,TECH003,SQL,Technical,pre,49,85,1.0
+A02188,L0438,TECH004,Data Visualization,Technical,pre,74,75,0.9
+A02189,L0438,TECH005,Machine Learning,Technical,pre,75,70,0.8
+A02195,L0439,DIG001,Cybersecurity,Digital Governance,pre,33,75,0.8
+A02191,L0439,TECH001,Python,Technical,pre,67,85,1.0
+A02192,L0439,TECH003,SQL,Technical,pre,52,85,1.0
+A02193,L0439,TECH004,Data Visualization,Technical,pre,70,80,0.9
+A02194,L0439,TECH006,APIs,Technical,pre,64,80,0.9
+A02200,L0440,BEH001,Communication,Behavioural,pre,54,75,0.8
+A02196,L0440,STAT001,Survey Design,Statistical,pre,79,85,1.0
+A02197,L0440,STAT002,Sampling,Statistical,pre,54,85,1.0
+A02198,L0440,STAT005,Labour Statistics,Statistical,pre,80,75,0.9
+A02199,L0440,STAT006,Data Quality,Statistical,pre,77,80,1.0
+A02205,L0441,STAT006,Data Quality,Statistical,pre,43,75,0.9
+A02201,L0441,TECH001,Python,Technical,pre,63,80,1.0
+A02202,L0441,TECH003,SQL,Technical,pre,64,85,1.0
+A02203,L0441,TECH004,Data Visualization,Technical,pre,50,75,0.9
+A02204,L0441,TECH005,Machine Learning,Technical,pre,95,70,0.8
+A02210,L0442,BEH004,Decision Making,Behavioural,pre,31,75,0.8
+A02206,L0442,STAT003,National Accounts,Statistical,pre,52,75,1.0
+A02207,L0442,STAT005,Labour Statistics,Statistical,pre,66,75,0.9
+A02208,L0442,STAT006,Data Quality,Statistical,pre,50,80,1.0
+A02209,L0442,TECH002,R,Technical,pre,31,65,0.7
+A02215,L0443,STAT006,Data Quality,Statistical,pre,70,75,0.9
+A02211,L0443,TECH001,Python,Technical,pre,85,80,1.0
+A02212,L0443,TECH003,SQL,Technical,pre,83,85,1.0
+A02213,L0443,TECH004,Data Visualization,Technical,pre,69,75,0.9
+A02214,L0443,TECH005,Machine Learning,Technical,pre,34,70,0.8
+A02216,L0444,STAT001,Survey Design,Statistical,pre,66,80,1.0
+A02217,L0444,STAT002,Sampling,Statistical,pre,56,80,1.0
+A02218,L0444,STAT003,National Accounts,Statistical,pre,31,70,0.9
+A02219,L0444,STAT004,Price Statistics,Statistical,pre,51,70,0.9
+A02220,L0444,STAT006,Data Quality,Statistical,pre,48,80,1.0
+A02225,L0445,BEH001,Communication,Behavioural,pre,61,75,0.8
+A02221,L0445,STAT001,Survey Design,Statistical,pre,73,85,1.0
+A02222,L0445,STAT002,Sampling,Statistical,pre,73,85,1.0
+A02223,L0445,STAT005,Labour Statistics,Statistical,pre,57,75,0.9
+A02224,L0445,STAT006,Data Quality,Statistical,pre,80,80,1.0
+A02230,L0446,DIG001,Cybersecurity,Digital Governance,pre,55,75,0.8
+A02226,L0446,TECH001,Python,Technical,pre,78,85,1.0
+A02227,L0446,TECH003,SQL,Technical,pre,77,85,1.0
+A02228,L0446,TECH004,Data Visualization,Technical,pre,81,80,0.9
+A02229,L0446,TECH006,APIs,Technical,pre,51,80,0.9
+A02235,L0447,BEH004,Decision Making,Behavioural,pre,55,75,0.8
+A02231,L0447,STAT003,National Accounts,Statistical,pre,76,75,1.0
+A02232,L0447,STAT005,Labour Statistics,Statistical,pre,64,75,0.9
+A02233,L0447,STAT006,Data Quality,Statistical,pre,84,80,1.0
+A02234,L0447,TECH002,R,Technical,pre,63,65,0.7
+A02236,L0448,STAT001,Survey Design,Statistical,pre,79,80,1.0
+A02237,L0448,STAT002,Sampling,Statistical,pre,62,80,1.0
+A02238,L0448,STAT003,National Accounts,Statistical,pre,70,70,0.9
+A02239,L0448,STAT004,Price Statistics,Statistical,pre,83,70,0.9
+A02240,L0448,STAT006,Data Quality,Statistical,pre,82,80,1.0
+A02241,L0449,STAT001,Survey Design,Statistical,pre,95,80,1.0
+A02242,L0449,STAT002,Sampling,Statistical,pre,44,80,1.0
+A02243,L0449,STAT003,National Accounts,Statistical,pre,49,70,0.9
+A02244,L0449,STAT004,Price Statistics,Statistical,pre,53,70,0.9
+A02245,L0449,STAT006,Data Quality,Statistical,pre,61,80,1.0
+A02250,L0450,BEH001,Communication,Behavioural,pre,57,75,0.8
+A02246,L0450,STAT001,Survey Design,Statistical,pre,66,85,1.0
+A02247,L0450,STAT002,Sampling,Statistical,pre,55,85,1.0
+A02248,L0450,STAT005,Labour Statistics,Statistical,pre,67,75,0.9
+A02249,L0450,STAT006,Data Quality,Statistical,pre,71,80,1.0
+A02255,L0451,STAT006,Data Quality,Statistical,pre,62,75,0.9
+A02251,L0451,TECH001,Python,Technical,pre,52,80,1.0
+A02252,L0451,TECH003,SQL,Technical,pre,80,85,1.0
+A02253,L0451,TECH004,Data Visualization,Technical,pre,72,75,0.9
+A02254,L0451,TECH005,Machine Learning,Technical,pre,62,70,0.8
+A02256,L0452,STAT001,Survey Design,Statistical,pre,81,80,1.0
+A02257,L0452,STAT002,Sampling,Statistical,pre,52,80,1.0
+A02258,L0452,STAT003,National Accounts,Statistical,pre,44,70,0.9
+A02259,L0452,STAT004,Price Statistics,Statistical,pre,60,70,0.9
+A02260,L0452,STAT006,Data Quality,Statistical,pre,68,80,1.0
+A02265,L0453,BEH004,Decision Making,Behavioural,pre,47,75,0.8
+A02261,L0453,STAT003,National Accounts,Statistical,pre,66,75,1.0
+A02262,L0453,STAT005,Labour Statistics,Statistical,pre,49,75,0.9
+A02263,L0453,STAT006,Data Quality,Statistical,pre,38,80,1.0
+A02264,L0453,TECH002,R,Technical,pre,25,65,0.7
+A02270,L0454,BEH004,Decision Making,Behavioural,pre,57,75,0.8
+A02266,L0454,STAT003,National Accounts,Statistical,pre,70,75,1.0
+A02267,L0454,STAT005,Labour Statistics,Statistical,pre,70,75,0.9
+A02268,L0454,STAT006,Data Quality,Statistical,pre,36,80,1.0
+A02269,L0454,TECH002,R,Technical,pre,56,65,0.7
+A02271,L0455,STAT001,Survey Design,Statistical,pre,51,80,1.0
+A02272,L0455,STAT002,Sampling,Statistical,pre,95,80,1.0
+A02273,L0455,STAT003,National Accounts,Statistical,pre,61,70,0.9
+A02274,L0455,STAT004,Price Statistics,Statistical,pre,69,70,0.9
+A02275,L0455,STAT006,Data Quality,Statistical,pre,95,80,1.0
+A02280,L0456,BEH001,Communication,Behavioural,pre,54,75,0.8
+A02276,L0456,STAT001,Survey Design,Statistical,pre,54,85,1.0
+A02277,L0456,STAT002,Sampling,Statistical,pre,57,85,1.0
+A02278,L0456,STAT005,Labour Statistics,Statistical,pre,76,75,0.9
+A02279,L0456,STAT006,Data Quality,Statistical,pre,39,80,1.0
+A02285,L0457,BEH001,Communication,Behavioural,pre,77,75,0.8
+A02281,L0457,STAT001,Survey Design,Statistical,pre,73,85,1.0
+A02282,L0457,STAT002,Sampling,Statistical,pre,87,85,1.0
+A02283,L0457,STAT005,Labour Statistics,Statistical,pre,68,75,0.9
+A02284,L0457,STAT006,Data Quality,Statistical,pre,53,80,1.0
+A02290,L0458,DIG001,Cybersecurity,Digital Governance,pre,34,75,0.8
+A02286,L0458,TECH001,Python,Technical,pre,74,85,1.0
+A02287,L0458,TECH003,SQL,Technical,pre,46,85,1.0
+A02288,L0458,TECH004,Data Visualization,Technical,pre,46,80,0.9
+A02289,L0458,TECH006,APIs,Technical,pre,49,80,0.9
+A02295,L0459,BEH001,Communication,Behavioural,pre,54,75,0.8
+A02291,L0459,STAT001,Survey Design,Statistical,pre,86,85,1.0
+A02292,L0459,STAT002,Sampling,Statistical,pre,66,85,1.0
+A02293,L0459,STAT005,Labour Statistics,Statistical,pre,56,75,0.9
+A02294,L0459,STAT006,Data Quality,Statistical,pre,50,80,1.0
+A02296,L0460,STAT001,Survey Design,Statistical,pre,79,80,1.0
+A02297,L0460,STAT002,Sampling,Statistical,pre,68,80,1.0
+A02298,L0460,STAT003,National Accounts,Statistical,pre,22,70,0.9
+A02299,L0460,STAT004,Price Statistics,Statistical,pre,32,70,0.9
+A02300,L0460,STAT006,Data Quality,Statistical,pre,66,80,1.0
+A02305,L0461,BEH004,Decision Making,Behavioural,pre,63,75,0.8
+A02301,L0461,STAT003,National Accounts,Statistical,pre,55,75,1.0
+A02302,L0461,STAT005,Labour Statistics,Statistical,pre,54,75,0.9
+A02303,L0461,STAT006,Data Quality,Statistical,pre,54,80,1.0
+A02304,L0461,TECH002,R,Technical,pre,32,65,0.7
+A02310,L0462,BEH001,Communication,Behavioural,pre,68,75,0.8
+A02306,L0462,STAT001,Survey Design,Statistical,pre,61,85,1.0
+A02307,L0462,STAT002,Sampling,Statistical,pre,84,85,1.0
+A02308,L0462,STAT005,Labour Statistics,Statistical,pre,56,75,0.9
+A02309,L0462,STAT006,Data Quality,Statistical,pre,48,80,1.0
+A02311,L0463,STAT001,Survey Design,Statistical,pre,75,80,1.0
+A02312,L0463,STAT002,Sampling,Statistical,pre,44,80,1.0
+A02313,L0463,STAT003,National Accounts,Statistical,pre,20,70,0.9
+A02314,L0463,STAT004,Price Statistics,Statistical,pre,38,70,0.9
+A02315,L0463,STAT006,Data Quality,Statistical,pre,35,80,1.0
+A02320,L0464,BEH004,Decision Making,Behavioural,pre,75,75,0.8
+A02316,L0464,STAT003,National Accounts,Statistical,pre,87,75,1.0
+A02317,L0464,STAT005,Labour Statistics,Statistical,pre,41,75,0.9
+A02318,L0464,STAT006,Data Quality,Statistical,pre,62,80,1.0
+A02319,L0464,TECH002,R,Technical,pre,74,65,0.7
+A02325,L0465,BEH001,Communication,Behavioural,pre,74,75,0.8
+A02321,L0465,STAT001,Survey Design,Statistical,pre,54,85,1.0
+A02322,L0465,STAT002,Sampling,Statistical,pre,50,85,1.0
+A02323,L0465,STAT005,Labour Statistics,Statistical,pre,49,75,0.9
+A02324,L0465,STAT006,Data Quality,Statistical,pre,53,80,1.0
+A02330,L0466,BEH001,Communication,Behavioural,pre,52,75,0.8
+A02326,L0466,STAT001,Survey Design,Statistical,pre,63,85,1.0
+A02327,L0466,STAT002,Sampling,Statistical,pre,45,85,1.0
+A02328,L0466,STAT005,Labour Statistics,Statistical,pre,70,75,0.9
+A02329,L0466,STAT006,Data Quality,Statistical,pre,76,80,1.0
+A02335,L0467,BEH001,Communication,Behavioural,pre,45,75,0.8
+A02331,L0467,STAT001,Survey Design,Statistical,pre,84,85,1.0
+A02332,L0467,STAT002,Sampling,Statistical,pre,73,85,1.0
+A02333,L0467,STAT005,Labour Statistics,Statistical,pre,44,75,0.9
+A02334,L0467,STAT006,Data Quality,Statistical,pre,66,80,1.0
+A02336,L0468,STAT001,Survey Design,Statistical,pre,53,80,1.0
+A02337,L0468,STAT002,Sampling,Statistical,pre,48,80,1.0
+A02338,L0468,STAT003,National Accounts,Statistical,pre,57,70,0.9
+A02339,L0468,STAT004,Price Statistics,Statistical,pre,55,70,0.9
+A02340,L0468,STAT006,Data Quality,Statistical,pre,42,80,1.0
+A02345,L0469,BEH004,Decision Making,Behavioural,pre,25,75,0.8
+A02341,L0469,STAT003,National Accounts,Statistical,pre,44,75,1.0
+A02342,L0469,STAT005,Labour Statistics,Statistical,pre,58,75,0.9
+A02343,L0469,STAT006,Data Quality,Statistical,pre,70,80,1.0
+A02344,L0469,TECH002,R,Technical,pre,49,65,0.7
+A02350,L0470,STAT006,Data Quality,Statistical,pre,72,75,0.9
+A02346,L0470,TECH001,Python,Technical,pre,86,80,1.0
+A02347,L0470,TECH003,SQL,Technical,pre,95,85,1.0
+A02348,L0470,TECH004,Data Visualization,Technical,pre,86,75,0.9
+A02349,L0470,TECH005,Machine Learning,Technical,pre,65,70,0.8
+A02351,L0471,STAT001,Survey Design,Statistical,pre,54,80,1.0
+A02352,L0471,STAT002,Sampling,Statistical,pre,67,80,1.0
+A02353,L0471,STAT003,National Accounts,Statistical,pre,37,70,0.9
+A02354,L0471,STAT004,Price Statistics,Statistical,pre,56,70,0.9
+A02355,L0471,STAT006,Data Quality,Statistical,pre,42,80,1.0
+A02360,L0472,BEH004,Decision Making,Behavioural,pre,49,75,0.8
+A02356,L0472,STAT003,National Accounts,Statistical,pre,64,75,1.0
+A02357,L0472,STAT005,Labour Statistics,Statistical,pre,50,75,0.9
+A02358,L0472,STAT006,Data Quality,Statistical,pre,72,80,1.0
+A02359,L0472,TECH002,R,Technical,pre,48,65,0.7
+A02361,L0473,STAT001,Survey Design,Statistical,pre,74,80,1.0
+A02362,L0473,STAT002,Sampling,Statistical,pre,44,80,1.0
+A02363,L0473,STAT003,National Accounts,Statistical,pre,47,70,0.9
+A02364,L0473,STAT004,Price Statistics,Statistical,pre,43,70,0.9
+A02365,L0473,STAT006,Data Quality,Statistical,pre,73,80,1.0
+A02370,L0474,STAT006,Data Quality,Statistical,pre,48,75,0.9
+A02366,L0474,TECH001,Python,Technical,pre,66,80,1.0
+A02367,L0474,TECH003,SQL,Technical,pre,76,85,1.0
+A02368,L0474,TECH004,Data Visualization,Technical,pre,70,75,0.9
+A02369,L0474,TECH005,Machine Learning,Technical,pre,22,70,0.8
+A02375,L0475,STAT006,Data Quality,Statistical,pre,51,75,0.9
+A02371,L0475,TECH001,Python,Technical,pre,61,80,1.0
+A02372,L0475,TECH003,SQL,Technical,pre,79,85,1.0
+A02373,L0475,TECH004,Data Visualization,Technical,pre,63,75,0.9
+A02374,L0475,TECH005,Machine Learning,Technical,pre,69,70,0.8
+A02380,L0476,BEH001,Communication,Behavioural,pre,54,75,0.8
+A02376,L0476,STAT001,Survey Design,Statistical,pre,74,85,1.0
+A02377,L0476,STAT002,Sampling,Statistical,pre,65,85,1.0
+A02378,L0476,STAT005,Labour Statistics,Statistical,pre,55,75,0.9
+A02379,L0476,STAT006,Data Quality,Statistical,pre,55,80,1.0
+A02385,L0477,DIG001,Cybersecurity,Digital Governance,pre,68,75,0.8
+A02381,L0477,TECH001,Python,Technical,pre,69,85,1.0
+A02382,L0477,TECH003,SQL,Technical,pre,62,85,1.0
+A02383,L0477,TECH004,Data Visualization,Technical,pre,67,80,0.9
+A02384,L0477,TECH006,APIs,Technical,pre,40,80,0.9
+A02390,L0478,DIG001,Cybersecurity,Digital Governance,pre,77,75,0.8
+A02386,L0478,TECH001,Python,Technical,pre,75,85,1.0
+A02387,L0478,TECH003,SQL,Technical,pre,79,85,1.0
+A02388,L0478,TECH004,Data Visualization,Technical,pre,60,80,0.9
+A02389,L0478,TECH006,APIs,Technical,pre,59,80,0.9
+A02395,L0479,BEH004,Decision Making,Behavioural,pre,44,75,0.8
+A02391,L0479,STAT003,National Accounts,Statistical,pre,59,75,1.0
+A02392,L0479,STAT005,Labour Statistics,Statistical,pre,91,75,0.9
+A02393,L0479,STAT006,Data Quality,Statistical,pre,45,80,1.0
+A02394,L0479,TECH002,R,Technical,pre,47,65,0.7
+A02396,L0480,STAT001,Survey Design,Statistical,pre,54,80,1.0
+A02397,L0480,STAT002,Sampling,Statistical,pre,54,80,1.0
+A02398,L0480,STAT003,National Accounts,Statistical,pre,49,70,0.9
+A02399,L0480,STAT004,Price Statistics,Statistical,pre,68,70,0.9
+A02400,L0480,STAT006,Data Quality,Statistical,pre,49,80,1.0
+A02405,L0481,BEH004,Decision Making,Behavioural,pre,69,75,0.8
+A02401,L0481,STAT003,National Accounts,Statistical,pre,71,75,1.0
+A02402,L0481,STAT005,Labour Statistics,Statistical,pre,40,75,0.9
+A02403,L0481,STAT006,Data Quality,Statistical,pre,61,80,1.0
+A02404,L0481,TECH002,R,Technical,pre,72,65,0.7
+A02406,L0482,STAT001,Survey Design,Statistical,pre,71,80,1.0
+A02407,L0482,STAT002,Sampling,Statistical,pre,76,80,1.0
+A02408,L0482,STAT003,National Accounts,Statistical,pre,66,70,0.9
+A02409,L0482,STAT004,Price Statistics,Statistical,pre,66,70,0.9
+A02410,L0482,STAT006,Data Quality,Statistical,pre,88,80,1.0
+A02411,L0483,STAT001,Survey Design,Statistical,pre,51,80,1.0
+A02412,L0483,STAT002,Sampling,Statistical,pre,65,80,1.0
+A02413,L0483,STAT003,National Accounts,Statistical,pre,66,70,0.9
+A02414,L0483,STAT004,Price Statistics,Statistical,pre,67,70,0.9
+A02415,L0483,STAT006,Data Quality,Statistical,pre,75,80,1.0
+A02420,L0484,BEH001,Communication,Behavioural,pre,51,75,0.8
+A02416,L0484,STAT001,Survey Design,Statistical,pre,80,85,1.0
+A02417,L0484,STAT002,Sampling,Statistical,pre,53,85,1.0
+A02418,L0484,STAT005,Labour Statistics,Statistical,pre,31,75,0.9
+A02419,L0484,STAT006,Data Quality,Statistical,pre,75,80,1.0
+A02425,L0485,BEH004,Decision Making,Behavioural,pre,65,75,0.8
+A02421,L0485,STAT003,National Accounts,Statistical,pre,43,75,1.0
+A02422,L0485,STAT005,Labour Statistics,Statistical,pre,52,75,0.9
+A02423,L0485,STAT006,Data Quality,Statistical,pre,50,80,1.0
+A02424,L0485,TECH002,R,Technical,pre,57,65,0.7
+A02426,L0486,STAT001,Survey Design,Statistical,pre,71,80,1.0
+A02427,L0486,STAT002,Sampling,Statistical,pre,74,80,1.0
+A02428,L0486,STAT003,National Accounts,Statistical,pre,57,70,0.9
+A02429,L0486,STAT004,Price Statistics,Statistical,pre,72,70,0.9
+A02430,L0486,STAT006,Data Quality,Statistical,pre,31,80,1.0
+A02435,L0487,DIG001,Cybersecurity,Digital Governance,pre,70,75,0.8
+A02431,L0487,TECH001,Python,Technical,pre,54,85,1.0
+A02432,L0487,TECH003,SQL,Technical,pre,71,85,1.0
+A02433,L0487,TECH004,Data Visualization,Technical,pre,60,80,0.9
+A02434,L0487,TECH006,APIs,Technical,pre,52,80,0.9
+A02440,L0488,DIG001,Cybersecurity,Digital Governance,pre,46,75,0.8
+A02436,L0488,TECH001,Python,Technical,pre,53,85,1.0
+A02437,L0488,TECH003,SQL,Technical,pre,71,85,1.0
+A02438,L0488,TECH004,Data Visualization,Technical,pre,65,80,0.9
+A02439,L0488,TECH006,APIs,Technical,pre,64,80,0.9
+A02445,L0489,DIG001,Cybersecurity,Digital Governance,pre,61,75,0.8
+A02441,L0489,TECH001,Python,Technical,pre,69,85,1.0
+A02442,L0489,TECH003,SQL,Technical,pre,90,85,1.0
+A02443,L0489,TECH004,Data Visualization,Technical,pre,75,80,0.9
+A02444,L0489,TECH006,APIs,Technical,pre,81,80,0.9
+A02450,L0490,STAT006,Data Quality,Statistical,pre,78,75,0.9
+A02446,L0490,TECH001,Python,Technical,pre,41,80,1.0
+A02447,L0490,TECH003,SQL,Technical,pre,64,85,1.0
+A02448,L0490,TECH004,Data Visualization,Technical,pre,59,75,0.9
+A02449,L0490,TECH005,Machine Learning,Technical,pre,76,70,0.8
+A02451,L0491,STAT001,Survey Design,Statistical,pre,63,80,1.0
+A02452,L0491,STAT002,Sampling,Statistical,pre,44,80,1.0
+A02453,L0491,STAT003,National Accounts,Statistical,pre,49,70,0.9
+A02454,L0491,STAT004,Price Statistics,Statistical,pre,43,70,0.9
+A02455,L0491,STAT006,Data Quality,Statistical,pre,53,80,1.0
+A02460,L0492,DIG001,Cybersecurity,Digital Governance,pre,29,75,0.8
+A02456,L0492,TECH001,Python,Technical,pre,42,85,1.0
+A02457,L0492,TECH003,SQL,Technical,pre,68,85,1.0
+A02458,L0492,TECH004,Data Visualization,Technical,pre,55,80,0.9
+A02459,L0492,TECH006,APIs,Technical,pre,68,80,0.9
+A02465,L0493,STAT006,Data Quality,Statistical,pre,68,75,0.9
+A02461,L0493,TECH001,Python,Technical,pre,49,80,1.0
+A02462,L0493,TECH003,SQL,Technical,pre,95,85,1.0
+A02463,L0493,TECH004,Data Visualization,Technical,pre,48,75,0.9
+A02464,L0493,TECH005,Machine Learning,Technical,pre,61,70,0.8
+A02470,L0494,DIG001,Cybersecurity,Digital Governance,pre,86,75,0.8
+A02466,L0494,TECH001,Python,Technical,pre,54,85,1.0
+A02467,L0494,TECH003,SQL,Technical,pre,95,85,1.0
+A02468,L0494,TECH004,Data Visualization,Technical,pre,63,80,0.9
+A02469,L0494,TECH006,APIs,Technical,pre,66,80,0.9
+A02475,L0495,BEH004,Decision Making,Behavioural,pre,64,75,0.8
+A02471,L0495,STAT003,National Accounts,Statistical,pre,48,75,1.0
+A02472,L0495,STAT005,Labour Statistics,Statistical,pre,52,75,0.9
+A02473,L0495,STAT006,Data Quality,Statistical,pre,59,80,1.0
+A02474,L0495,TECH002,R,Technical,pre,29,65,0.7
+A02480,L0496,BEH001,Communication,Behavioural,pre,67,75,0.8
+A02476,L0496,STAT001,Survey Design,Statistical,pre,79,85,1.0
+A02477,L0496,STAT002,Sampling,Statistical,pre,75,85,1.0
+A02478,L0496,STAT005,Labour Statistics,Statistical,pre,72,75,0.9
+A02479,L0496,STAT006,Data Quality,Statistical,pre,80,80,1.0
+A02481,L0497,STAT001,Survey Design,Statistical,pre,53,80,1.0
+A02482,L0497,STAT002,Sampling,Statistical,pre,75,80,1.0
+A02483,L0497,STAT003,National Accounts,Statistical,pre,36,70,0.9
+A02484,L0497,STAT004,Price Statistics,Statistical,pre,68,70,0.9
+A02485,L0497,STAT006,Data Quality,Statistical,pre,54,80,1.0
+A02490,L0498,BEH004,Decision Making,Behavioural,pre,56,75,0.8
+A02486,L0498,STAT003,National Accounts,Statistical,pre,73,75,1.0
+A02487,L0498,STAT005,Labour Statistics,Statistical,pre,89,75,0.9
+A02488,L0498,STAT006,Data Quality,Statistical,pre,33,80,1.0
+A02489,L0498,TECH002,R,Technical,pre,49,65,0.7
+A02495,L0499,BEH001,Communication,Behavioural,pre,62,75,0.8
+A02491,L0499,STAT001,Survey Design,Statistical,pre,92,85,1.0
+A02492,L0499,STAT002,Sampling,Statistical,pre,60,85,1.0
+A02493,L0499,STAT005,Labour Statistics,Statistical,pre,95,75,0.9
+A02494,L0499,STAT006,Data Quality,Statistical,pre,38,80,1.0
+A02500,L0500,DIG001,Cybersecurity,Digital Governance,pre,31,75,0.8
+A02496,L0500,TECH001,Python,Technical,pre,62,85,1.0
+A02497,L0500,TECH003,SQL,Technical,pre,76,85,1.0
+A02498,L0500,TECH004,Data Visualization,Technical,pre,55,80,0.9
+A02499,L0500,TECH006,APIs,Technical,pre,56,80,0.9

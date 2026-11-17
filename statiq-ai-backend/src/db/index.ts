@@ -1,11 +1,11 @@
 import "dotenv/config";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 import * as schema from "./schema";
 
 declare global {
   // eslint-disable-next-line no-var
-  var __statiq_pg_client: postgres.Sql | undefined;
+  var __statiq_mysql_pool: mysql.Pool | undefined;
 }
 
 export function hasDatabaseUrl() {
@@ -18,19 +18,20 @@ export function getDb() {
     throw new Error("DATABASE_URL is not set");
   }
 
-  const client =
-    global.__statiq_pg_client ??
-    postgres(connectionString, {
-      max: process.env.NODE_ENV === "production" ? 5 : 1,
-      idle_timeout: 20,
-      connect_timeout: 10,
+  const pool =
+    global.__statiq_mysql_pool ??
+    mysql.createPool({
+      uri: connectionString,
+      waitForConnections: true,
+      connectionLimit: process.env.NODE_ENV === "production" ? 5 : 2,
+      queueLimit: 0,
     });
 
   if (process.env.NODE_ENV !== "production") {
-    global.__statiq_pg_client = client;
+    global.__statiq_mysql_pool = pool;
   }
 
-  return drizzle(client, { schema });
+  return drizzle({ client: pool, schema, mode: "default" });
 }
 
 /** Prefer getDb() — kept for existing imports */

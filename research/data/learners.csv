@@ -1,0 +1,501 @@
+learner_id,role,department,experience_years
+L0001,Statistical Officer,National Accounts Division,8
+L0002,Data Analyst,Economic Statistics Division,4
+L0003,Statistical Officer,Survey Design Division,18
+L0004,Survey Officer,National Accounts Division,0
+L0005,Statistical Officer,Economic Statistics Division,7
+L0006,Technical Analyst,National Accounts Division,17
+L0007,Data Analyst,Field Operations Division,7
+L0008,Survey Officer,Social Statistics Division,0
+L0009,Data Analyst,Field Operations Division,10
+L0010,Research Officer,Data Analytics Division,6
+L0011,Research Officer,Survey Design Division,2
+L0012,Survey Officer,Survey Design Division,11
+L0013,Research Officer,Social Statistics Division,1
+L0014,Survey Officer,Survey Design Division,12
+L0015,Statistical Officer,Social Statistics Division,20
+L0016,Technical Analyst,IT and Digital Systems Division,18
+L0017,Data Analyst,Survey Design Division,1
+L0018,Data Analyst,Social Statistics Division,2
+L0019,Data Analyst,Survey Design Division,12
+L0020,Research Officer,Research and Training Division,20
+L0021,Research Officer,Data Analytics Division,11
+L0022,Research Officer,Economic Statistics Division,8
+L0023,Statistical Officer,Data Analytics Division,17
+L0024,Data Analyst,Data Analytics Division,14
+L0025,Survey Officer,Social Statistics Division,20
+L0026,Technical Analyst,Economic Statistics Division,10
+L0027,Statistical Officer,Economic Statistics Division,1
+L0028,Research Officer,Field Operations Division,8
+L0029,Statistical Officer,Economic Statistics Division,18
+L0030,Research Officer,Economic Statistics Division,20
+L0031,Survey Officer,Field Operations Division,20
+L0032,Survey Officer,Data Analytics Division,8
+L0033,Data Analyst,Economic Statistics Division,17
+L0034,Technical Analyst,Social Statistics Division,18
+L0035,Survey Officer,Field Operations Division,11
+L0036,Data Analyst,Data Analytics Division,16
+L0037,Survey Officer,Survey Design Division,1
+L0038,Statistical Officer,Data Analytics Division,20
+L0039,Data Analyst,Field Operations Division,19
+L0040,Statistical Officer,Field Operations Division,12
+L0041,Technical Analyst,Research and Training Division,16
+L0042,Research Officer,National Accounts Division,3
+L0043,Technical Analyst,Social Statistics Division,20
+L0044,Research Officer,Survey Design Division,9
+L0045,Survey Officer,Data Analytics Division,14
+L0046,Statistical Officer,Social Statistics Division,16
+L0047,Data Analyst,Survey Design Division,20
+L0048,Research Officer,Economic Statistics Division,4
+L0049,Research Officer,Data Analytics Division,17
+L0050,Technical Analyst,National Accounts Division,19
+L0051,Research Officer,Research and Training Division,0
+L0052,Statistical Officer,IT and Digital Systems Division,9
+L0053,Data Analyst,National Accounts Division,7
+L0054,Technical Analyst,Survey Design Division,2
+L0055,Survey Officer,Survey Design Division,17
+L0056,Data Analyst,Data Analytics Division,15
+L0057,Technical Analyst,Data Analytics Division,8
+L0058,Technical Analyst,Field Operations Division,6
+L0059,Technical Analyst,Economic Statistics Division,9
+L0060,Survey Officer,IT and Digital Systems Division,14
+L0061,Technical Analyst,Research and Training Division,3
+L0062,Data Analyst,Economic Statistics Division,2
+L0063,Research Officer,National Accounts Division,18
+L0064,Technical Analyst,Economic Statistics Division,18
+L0065,Data Analyst,National Accounts Division,2
+L0066,Statistical Officer,Economic Statistics Division,2
+L0067,Statistical Officer,IT and Digital Systems Division,2
+L0068,Technical Analyst,Economic Statistics Division,8
+L0069,Survey Officer,Economic Statistics Division,17
+L0070,Data Analyst,Research and Training Division,7
+L0071,Survey Officer,Field Operations Division,6
+L0072,Statistical Officer,Survey Design Division,13
+L0073,Research Officer,Field Operations Division,13
+L0074,Survey Officer,National Accounts Division,20
+L0075,Statistical Officer,National Accounts Division,12
+L0076,Research Officer,Survey Design Division,7
+L0077,Data Analyst,Economic Statistics Division,17
+L0078,Survey Officer,Data Analytics Division,13
+L0079,Data Analyst,Social Statistics Division,14
+L0080,Data Analyst,Survey Design Division,14
+L0081,Technical Analyst,Survey Design Division,1
+L0082,Technical Analyst,National Accounts Division,2
+L0083,Data Analyst,Data Analytics Division,13
+L0084,Survey Officer,Research and Training Division,6
+L0085,Survey Officer,National Accounts Division,5
+L0086,Survey Officer,National Accounts Division,12
+L0087,Research Officer,Research and Training Division,9
+L0088,Survey Officer,Research and Training Division,4
+L0089,Data Analyst,Social Statistics Division,6
+L0090,Statistical Officer,National Accounts Division,10
+L0091,Statistical Officer,National Accounts Division,18
+L0092,Survey Officer,Data Analytics Division,1
+L0093,Technical Analyst,Survey Design Division,5
+L0094,Statistical Officer,Survey Design Division,7
+L0095,Survey Officer,Survey Design Division,18
+L0096,Data Analyst,National Accounts Division,19
+L0097,Statistical Officer,Field Operations Division,18
+L0098,Technical Analyst,IT and Digital Systems Division,8
+L0099,Data Analyst,IT and Digital Systems Division,7
+L0100,Research Officer,Field Operations Division,4
+L0101,Research Officer,Research and Training Division,10
+L0102,Statistical Officer,National Accounts Division,14
+L0103,Technical Analyst,Survey Design Division,2
+L0104,Technical Analyst,Economic Statistics Division,16
+L0105,Research Officer,Data Analytics Division,11
+L0106,Statistical Officer,Economic Statistics Division,11
+L0107,Research Officer,Data Analytics Division,14
+L0108,Technical Analyst,Social Statistics Division,19
+L0109,Technical Analyst,National Accounts Division,17
+L0110,Research Officer,Survey Design Division,4
+L0111,Research Officer,Survey Design Division,3
+L0112,Technical Analyst,Data Analytics Division,8
+L0113,Research Officer,Economic Statistics Division,10
+L0114,Data Analyst,Social Statistics Division,16
+L0115,Survey Officer,Social Statistics Division,1
+L0116,Statistical Officer,Field Operations Division,8
+L0117,Statistical Officer,National Accounts Division,10
+L0118,Data Analyst,Social Statistics Division,5
+L0119,Survey Officer,Field Operations Division,17
+L0120,Statistical Officer,Survey Design Division,2
+L0121,Data Analyst,National Accounts Division,11
+L0122,Technical Analyst,Data Analytics Division,13
+L0123,Data Analyst,National Accounts Division,9
+L0124,Research Officer,National Accounts Division,11
+L0125,Data Analyst,Economic Statistics Division,3
+L0126,Research Officer,Field Operations Division,19
+L0127,Data Analyst,Economic Statistics Division,5
+L0128,Data Analyst,Field Operations Division,0
+L0129,Data Analyst,IT and Digital Systems Division,13
+L0130,Data Analyst,Social Statistics Division,5
+L0131,Statistical Officer,Field Operations Division,1
+L0132,Survey Officer,Economic Statistics Division,6
+L0133,Survey Officer,IT and Digital Systems Division,9
+L0134,Data Analyst,Economic Statistics Division,0
+L0135,Data Analyst,Field Operations Division,10
+L0136,Research Officer,Survey Design Division,8
+L0137,Research Officer,Field Operations Division,17
+L0138,Research Officer,National Accounts Division,3
+L0139,Research Officer,Data Analytics Division,18
+L0140,Research Officer,National Accounts Division,3
+L0141,Technical Analyst,Field Operations Division,11
+L0142,Research Officer,Field Operations Division,19
+L0143,Technical Analyst,Survey Design Division,12
+L0144,Technical Analyst,Economic Statistics Division,8
+L0145,Statistical Officer,Field Operations Division,0
+L0146,Technical Analyst,Economic Statistics Division,11
+L0147,Survey Officer,Survey Design Division,10
+L0148,Technical Analyst,IT and Digital Systems Division,3
+L0149,Research Officer,Social Statistics Division,13
+L0150,Research Officer,Field Operations Division,9
+L0151,Technical Analyst,Data Analytics Division,6
+L0152,Survey Officer,Field Operations Division,5
+L0153,Technical Analyst,Social Statistics Division,12
+L0154,Technical Analyst,National Accounts Division,9
+L0155,Research Officer,Economic Statistics Division,13
+L0156,Technical Analyst,IT and Digital Systems Division,14
+L0157,Survey Officer,Research and Training Division,6
+L0158,Technical Analyst,Research and Training Division,5
+L0159,Statistical Officer,Social Statistics Division,16
+L0160,Technical Analyst,IT and Digital Systems Division,2
+L0161,Data Analyst,Social Statistics Division,7
+L0162,Data Analyst,Data Analytics Division,0
+L0163,Statistical Officer,Economic Statistics Division,15
+L0164,Technical Analyst,Survey Design Division,14
+L0165,Survey Officer,Economic Statistics Division,12
+L0166,Survey Officer,Field Operations Division,7
+L0167,Data Analyst,National Accounts Division,3
+L0168,Survey Officer,Economic Statistics Division,5
+L0169,Technical Analyst,Research and Training Division,1
+L0170,Technical Analyst,Economic Statistics Division,3
+L0171,Survey Officer,Data Analytics Division,14
+L0172,Technical Analyst,IT and Digital Systems Division,14
+L0173,Technical Analyst,Field Operations Division,17
+L0174,Survey Officer,Data Analytics Division,15
+L0175,Survey Officer,Social Statistics Division,7
+L0176,Research Officer,Research and Training Division,20
+L0177,Data Analyst,Social Statistics Division,14
+L0178,Statistical Officer,Social Statistics Division,7
+L0179,Research Officer,IT and Digital Systems Division,10
+L0180,Technical Analyst,Survey Design Division,4
+L0181,Data Analyst,Economic Statistics Division,12
+L0182,Data Analyst,Economic Statistics Division,2
+L0183,Survey Officer,Field Operations Division,10
+L0184,Technical Analyst,Research and Training Division,13
+L0185,Statistical Officer,Economic Statistics Division,13
+L0186,Survey Officer,National Accounts Division,18
+L0187,Survey Officer,Research and Training Division,0
+L0188,Research Officer,Social Statistics Division,12
+L0189,Survey Officer,Economic Statistics Division,15
+L0190,Data Analyst,Social Statistics Division,13
+L0191,Survey Officer,National Accounts Division,12
+L0192,Research Officer,Field Operations Division,5
+L0193,Survey Officer,Data Analytics Division,19
+L0194,Technical Analyst,National Accounts Division,12
+L0195,Technical Analyst,National Accounts Division,2
+L0196,Survey Officer,Data Analytics Division,14
+L0197,Data Analyst,National Accounts Division,8
+L0198,Survey Officer,IT and Digital Systems Division,6
+L0199,Survey Officer,IT and Digital Systems Division,10
+L0200,Survey Officer,Social Statistics Division,13
+L0201,Research Officer,Survey Design Division,15
+L0202,Statistical Officer,National Accounts Division,11
+L0203,Data Analyst,Survey Design Division,20
+L0204,Statistical Officer,National Accounts Division,7
+L0205,Data Analyst,National Accounts Division,19
+L0206,Data Analyst,Economic Statistics Division,4
+L0207,Survey Officer,Survey Design Division,18
+L0208,Data Analyst,Research and Training Division,8
+L0209,Research Officer,Data Analytics Division,19
+L0210,Technical Analyst,Survey Design Division,5
+L0211,Research Officer,Survey Design Division,18
+L0212,Statistical Officer,Social Statistics Division,18
+L0213,Survey Officer,Field Operations Division,6
+L0214,Statistical Officer,Economic Statistics Division,3
+L0215,Research Officer,Survey Design Division,18
+L0216,Statistical Officer,IT and Digital Systems Division,17
+L0217,Survey Officer,IT and Digital Systems Division,2
+L0218,Technical Analyst,IT and Digital Systems Division,0
+L0219,Survey Officer,Research and Training Division,3
+L0220,Survey Officer,IT and Digital Systems Division,20
+L0221,Survey Officer,Data Analytics Division,13
+L0222,Data Analyst,Social Statistics Division,19
+L0223,Technical Analyst,Research and Training Division,14
+L0224,Survey Officer,Social Statistics Division,10
+L0225,Data Analyst,Survey Design Division,8
+L0226,Survey Officer,Economic Statistics Division,14
+L0227,Technical Analyst,Field Operations Division,10
+L0228,Statistical Officer,Research and Training Division,10
+L0229,Data Analyst,Research and Training Division,6
+L0230,Research Officer,Social Statistics Division,10
+L0231,Research Officer,Social Statistics Division,17
+L0232,Statistical Officer,Economic Statistics Division,2
+L0233,Data Analyst,Field Operations Division,15
+L0234,Technical Analyst,Economic Statistics Division,15
+L0235,Survey Officer,Research and Training Division,0
+L0236,Statistical Officer,Social Statistics Division,7
+L0237,Survey Officer,Economic Statistics Division,9
+L0238,Technical Analyst,IT and Digital Systems Division,15
+L0239,Technical Analyst,IT and Digital Systems Division,13
+L0240,Technical Analyst,IT and Digital Systems Division,11
+L0241,Survey Officer,Social Statistics Division,9
+L0242,Research Officer,Economic Statistics Division,3
+L0243,Data Analyst,IT and Digital Systems Division,3
+L0244,Technical Analyst,Data Analytics Division,6
+L0245,Data Analyst,Research and Training Division,8
+L0246,Technical Analyst,Social Statistics Division,3
+L0247,Data Analyst,Social Statistics Division,7
+L0248,Research Officer,Data Analytics Division,9
+L0249,Statistical Officer,Data Analytics Division,8
+L0250,Statistical Officer,National Accounts Division,17
+L0251,Research Officer,Data Analytics Division,20
+L0252,Survey Officer,Survey Design Division,0
+L0253,Technical Analyst,Social Statistics Division,15
+L0254,Survey Officer,Research and Training Division,10
+L0255,Data Analyst,National Accounts Division,8
+L0256,Survey Officer,Survey Design Division,2
+L0257,Survey Officer,Research and Training Division,2
+L0258,Technical Analyst,National Accounts Division,4
+L0259,Data Analyst,Social Statistics Division,2
+L0260,Data Analyst,Survey Design Division,17
+L0261,Survey Officer,Economic Statistics Division,16
+L0262,Survey Officer,Research and Training Division,14
+L0263,Research Officer,Field Operations Division,9
+L0264,Technical Analyst,National Accounts Division,19
+L0265,Statistical Officer,Economic Statistics Division,20
+L0266,Data Analyst,Social Statistics Division,2
+L0267,Data Analyst,Economic Statistics Division,5
+L0268,Technical Analyst,Survey Design Division,5
+L0269,Statistical Officer,Field Operations Division,14
+L0270,Technical Analyst,Research and Training Division,9
+L0271,Statistical Officer,Economic Statistics Division,9
+L0272,Research Officer,Research and Training Division,2
+L0273,Data Analyst,Social Statistics Division,20
+L0274,Technical Analyst,Economic Statistics Division,13
+L0275,Statistical Officer,Economic Statistics Division,20
+L0276,Data Analyst,Social Statistics Division,4
+L0277,Statistical Officer,National Accounts Division,5
+L0278,Research Officer,Social Statistics Division,14
+L0279,Statistical Officer,Research and Training Division,9
+L0280,Survey Officer,Social Statistics Division,16
+L0281,Technical Analyst,Research and Training Division,14
+L0282,Statistical Officer,National Accounts Division,13
+L0283,Research Officer,Social Statistics Division,0
+L0284,Statistical Officer,Economic Statistics Division,18
+L0285,Technical Analyst,National Accounts Division,8
+L0286,Technical Analyst,National Accounts Division,5
+L0287,Survey Officer,Research and Training Division,8
+L0288,Data Analyst,Field Operations Division,20
+L0289,Survey Officer,Survey Design Division,15
+L0290,Research Officer,Field Operations Division,10
+L0291,Research Officer,Survey Design Division,5
+L0292,Research Officer,Field Operations Division,15
+L0293,Research Officer,Field Operations Division,17
+L0294,Statistical Officer,Research and Training Division,2
+L0295,Research Officer,Social Statistics Division,10
+L0296,Statistical Officer,Field Operations Division,16
+L0297,Statistical Officer,Research and Training Division,13
+L0298,Statistical Officer,Economic Statistics Division,16
+L0299,Research Officer,Research and Training Division,20
+L0300,Survey Officer,National Accounts Division,6
+L0301,Research Officer,Data Analytics Division,9
+L0302,Survey Officer,Research and Training Division,3
+L0303,Statistical Officer,Economic Statistics Division,5
+L0304,Research Officer,National Accounts Division,17
+L0305,Survey Officer,Survey Design Division,7
+L0306,Statistical Officer,Research and Training Division,3
+L0307,Data Analyst,Research and Training Division,9
+L0308,Technical Analyst,Social Statistics Division,13
+L0309,Survey Officer,Research and Training Division,7
+L0310,Survey Officer,Data Analytics Division,12
+L0311,Data Analyst,Data Analytics Division,2
+L0312,Research Officer,Field Operations Division,10
+L0313,Technical Analyst,Social Statistics Division,0
+L0314,Research Officer,Social Statistics Division,18
+L0315,Technical Analyst,Research and Training Division,4
+L0316,Survey Officer,Research and Training Division,11
+L0317,Research Officer,Field Operations Division,14
+L0318,Research Officer,Economic Statistics Division,7
+L0319,Technical Analyst,Field Operations Division,7
+L0320,Survey Officer,National Accounts Division,10
+L0321,Survey Officer,Field Operations Division,12
+L0322,Data Analyst,Research and Training Division,1
+L0323,Data Analyst,IT and Digital Systems Division,3
+L0324,Survey Officer,Survey Design Division,16
+L0325,Survey Officer,National Accounts Division,4
+L0326,Survey Officer,Data Analytics Division,2
+L0327,Survey Officer,Social Statistics Division,10
+L0328,Technical Analyst,Field Operations Division,20
+L0329,Statistical Officer,IT and Digital Systems Division,17
+L0330,Survey Officer,IT and Digital Systems Division,20
+L0331,Survey Officer,National Accounts Division,19
+L0332,Statistical Officer,Economic Statistics Division,20
+L0333,Research Officer,Economic Statistics Division,2
+L0334,Survey Officer,Survey Design Division,20
+L0335,Statistical Officer,Research and Training Division,5
+L0336,Research Officer,National Accounts Division,1
+L0337,Research Officer,National Accounts Division,9
+L0338,Research Officer,IT and Digital Systems Division,13
+L0339,Data Analyst,Economic Statistics Division,16
+L0340,Survey Officer,Data Analytics Division,5
+L0341,Data Analyst,Survey Design Division,19
+L0342,Survey Officer,Economic Statistics Division,15
+L0343,Technical Analyst,Data Analytics Division,7
+L0344,Survey Officer,Social Statistics Division,14
+L0345,Research Officer,National Accounts Division,14
+L0346,Research Officer,Data Analytics Division,2
+L0347,Survey Officer,IT and Digital Systems Division,18
+L0348,Research Officer,Field Operations Division,8
+L0349,Survey Officer,Social Statistics Division,6
+L0350,Survey Officer,Research and Training Division,3
+L0351,Data Analyst,Field Operations Division,18
+L0352,Research Officer,Social Statistics Division,9
+L0353,Statistical Officer,Field Operations Division,8
+L0354,Statistical Officer,National Accounts Division,19
+L0355,Survey Officer,Social Statistics Division,7
+L0356,Technical Analyst,IT and Digital Systems Division,7
+L0357,Data Analyst,Social Statistics Division,4
+L0358,Statistical Officer,National Accounts Division,9
+L0359,Survey Officer,National Accounts Division,18
+L0360,Research Officer,Data Analytics Division,2
+L0361,Research Officer,IT and Digital Systems Division,13
+L0362,Data Analyst,Economic Statistics Division,4
+L0363,Technical Analyst,IT and Digital Systems Division,16
+L0364,Technical Analyst,Social Statistics Division,5
+L0365,Research Officer,Research and Training Division,9
+L0366,Research Officer,Survey Design Division,14
+L0367,Statistical Officer,Data Analytics Division,7
+L0368,Survey Officer,IT and Digital Systems Division,2
+L0369,Survey Officer,National Accounts Division,8
+L0370,Technical Analyst,Survey Design Division,14
+L0371,Research Officer,Social Statistics Division,18
+L0372,Survey Officer,IT and Digital Systems Division,3
+L0373,Data Analyst,Research and Training Division,0
+L0374,Technical Analyst,IT and Digital Systems Division,19
+L0375,Data Analyst,Survey Design Division,20
+L0376,Survey Officer,Social Statistics Division,20
+L0377,Survey Officer,Survey Design Division,4
+L0378,Statistical Officer,National Accounts Division,9
+L0379,Survey Officer,Survey Design Division,3
+L0380,Data Analyst,Data Analytics Division,12
+L0381,Survey Officer,IT and Digital Systems Division,17
+L0382,Survey Officer,Data Analytics Division,13
+L0383,Statistical Officer,Research and Training Division,19
+L0384,Survey Officer,Social Statistics Division,1
+L0385,Research Officer,Economic Statistics Division,14
+L0386,Survey Officer,Economic Statistics Division,11
+L0387,Statistical Officer,IT and Digital Systems Division,17
+L0388,Research Officer,National Accounts Division,12
+L0389,Research Officer,Economic Statistics Division,3
+L0390,Survey Officer,Survey Design Division,6
+L0391,Technical Analyst,National Accounts Division,1
+L0392,Research Officer,Economic Statistics Division,4
+L0393,Technical Analyst,Economic Statistics Division,2
+L0394,Technical Analyst,Economic Statistics Division,18
+L0395,Data Analyst,Economic Statistics Division,10
+L0396,Data Analyst,National Accounts Division,8
+L0397,Data Analyst,Data Analytics Division,17
+L0398,Research Officer,Data Analytics Division,3
+L0399,Statistical Officer,Data Analytics Division,0
+L0400,Research Officer,Economic Statistics Division,18
+L0401,Research Officer,National Accounts Division,5
+L0402,Research Officer,National Accounts Division,4
+L0403,Survey Officer,Survey Design Division,2
+L0404,Survey Officer,Research and Training Division,11
+L0405,Technical Analyst,Survey Design Division,14
+L0406,Technical Analyst,Economic Statistics Division,19
+L0407,Statistical Officer,Social Statistics Division,14
+L0408,Statistical Officer,National Accounts Division,15
+L0409,Survey Officer,Field Operations Division,3
+L0410,Survey Officer,Research and Training Division,2
+L0411,Statistical Officer,IT and Digital Systems Division,19
+L0412,Data Analyst,Survey Design Division,4
+L0413,Research Officer,IT and Digital Systems Division,12
+L0414,Technical Analyst,Social Statistics Division,14
+L0415,Technical Analyst,Field Operations Division,3
+L0416,Statistical Officer,Economic Statistics Division,13
+L0417,Survey Officer,Economic Statistics Division,13
+L0418,Research Officer,Research and Training Division,12
+L0419,Survey Officer,Survey Design Division,10
+L0420,Survey Officer,IT and Digital Systems Division,8
+L0421,Research Officer,Data Analytics Division,15
+L0422,Statistical Officer,Survey Design Division,2
+L0423,Statistical Officer,Field Operations Division,3
+L0424,Research Officer,Data Analytics Division,17
+L0425,Statistical Officer,IT and Digital Systems Division,3
+L0426,Survey Officer,IT and Digital Systems Division,13
+L0427,Statistical Officer,Social Statistics Division,19
+L0428,Research Officer,IT and Digital Systems Division,3
+L0429,Technical Analyst,Economic Statistics Division,4
+L0430,Survey Officer,Economic Statistics Division,3
+L0431,Research Officer,IT and Digital Systems Division,3
+L0432,Research Officer,Economic Statistics Division,13
+L0433,Technical Analyst,National Accounts Division,19
+L0434,Research Officer,National Accounts Division,5
+L0435,Research Officer,Social Statistics Division,10
+L0436,Research Officer,National Accounts Division,5
+L0437,Data Analyst,Field Operations Division,2
+L0438,Data Analyst,National Accounts Division,2
+L0439,Technical Analyst,Economic Statistics Division,12
+L0440,Survey Officer,Research and Training Division,10
+L0441,Data Analyst,IT and Digital Systems Division,9
+L0442,Research Officer,Survey Design Division,1
+L0443,Data Analyst,Data Analytics Division,19
+L0444,Statistical Officer,Survey Design Division,8
+L0445,Survey Officer,Field Operations Division,15
+L0446,Technical Analyst,Research and Training Division,13
+L0447,Research Officer,Economic Statistics Division,16
+L0448,Statistical Officer,IT and Digital Systems Division,13
+L0449,Statistical Officer,Social Statistics Division,18
+L0450,Survey Officer,Social Statistics Division,1
+L0451,Data Analyst,Field Operations Division,19
+L0452,Statistical Officer,National Accounts Division,6
+L0453,Research Officer,Economic Statistics Division,4
+L0454,Research Officer,Social Statistics Division,10
+L0455,Statistical Officer,National Accounts Division,15
+L0456,Survey Officer,Data Analytics Division,4
+L0457,Survey Officer,Economic Statistics Division,16
+L0458,Technical Analyst,IT and Digital Systems Division,2
+L0459,Survey Officer,National Accounts Division,13
+L0460,Statistical Officer,Research and Training Division,2
+L0461,Research Officer,Field Operations Division,18
+L0462,Survey Officer,Field Operations Division,9
+L0463,Statistical Officer,Field Operations Division,0
+L0464,Research Officer,Data Analytics Division,19
+L0465,Survey Officer,IT and Digital Systems Division,2
+L0466,Survey Officer,Survey Design Division,7
+L0467,Survey Officer,Field Operations Division,16
+L0468,Statistical Officer,Field Operations Division,9
+L0469,Research Officer,Economic Statistics Division,10
+L0470,Data Analyst,Survey Design Division,16
+L0471,Statistical Officer,Economic Statistics Division,11
+L0472,Research Officer,Data Analytics Division,7
+L0473,Statistical Officer,Data Analytics Division,8
+L0474,Data Analyst,Data Analytics Division,19
+L0475,Data Analyst,Survey Design Division,5
+L0476,Survey Officer,Research and Training Division,18
+L0477,Technical Analyst,Research and Training Division,18
+L0478,Technical Analyst,IT and Digital Systems Division,20
+L0479,Research Officer,Data Analytics Division,14
+L0480,Statistical Officer,Research and Training Division,14
+L0481,Research Officer,Social Statistics Division,18
+L0482,Statistical Officer,IT and Digital Systems Division,16
+L0483,Statistical Officer,Social Statistics Division,14
+L0484,Survey Officer,National Accounts Division,1
+L0485,Research Officer,Social Statistics Division,2
+L0486,Statistical Officer,Field Operations Division,14
+L0487,Technical Analyst,National Accounts Division,14
+L0488,Technical Analyst,Economic Statistics Division,10
+L0489,Technical Analyst,Research and Training Division,16
+L0490,Data Analyst,National Accounts Division,14
+L0491,Statistical Officer,IT and Digital Systems Division,2
+L0492,Technical Analyst,Data Analytics Division,1
+L0493,Data Analyst,Research and Training Division,14
+L0494,Technical Analyst,Data Analytics Division,11
+L0495,Research Officer,Social Statistics Division,12
+L0496,Survey Officer,IT and Digital Systems Division,19
+L0497,Statistical Officer,IT and Digital Systems Division,2
+L0498,Research Officer,Survey Design Division,17
+L0499,Survey Officer,Social Statistics Division,8
+L0500,Technical Analyst,Data Analytics Division,10

@@ -87,7 +87,7 @@ export async function POST(request: Request) {
                 userAgent,
                 success: true,
               });
-              await db.update(users).set({ lastLoginAt: new Date().toISOString() }).where(eq(users.id, user.id));
+              await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id));
             } catch {}
 
             let employeeId = user.id;
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
                 id: user.id,
                 email: user.email,
                 name: user.username || user.email.split("@")[0],
-                role: user.role,
+                role: user.role as Role,
                 employeeId,
               }),
               "postgres",

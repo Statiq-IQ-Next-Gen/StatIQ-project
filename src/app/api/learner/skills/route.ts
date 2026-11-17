@@ -18,12 +18,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
 
-    const [skill] = await db.insert(learnerSkills)
+    const id = crypto.randomUUID();
+    await db.insert(learnerSkills)
       .values({
+        id,
         ...data,
         learnerProfileId: existingProfile[0].id,
-      })
-      .returning();
+      });
+
+    const [skill] = await db.select().from(learnerSkills).where(eq(learnerSkills.id, id));
 
     return NextResponse.json({ skill });
   } catch (error) {

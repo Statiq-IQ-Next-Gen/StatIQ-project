@@ -1,0 +1,26 @@
+role,competency_id,required_score,role_weight
+Statistical Officer,STAT001,80,1.0
+Statistical Officer,STAT002,80,1.0
+Statistical Officer,STAT003,70,0.9
+Statistical Officer,STAT004,70,0.9
+Statistical Officer,STAT006,80,1.0
+Data Analyst,TECH001,80,1.0
+Data Analyst,TECH003,85,1.0
+Data Analyst,TECH004,75,0.9
+Data Analyst,TECH005,70,0.8
+Data Analyst,STAT006,75,0.9
+Research Officer,STAT003,75,1.0
+Research Officer,STAT005,75,0.9
+Research Officer,STAT006,80,1.0
+Research Officer,TECH002,65,0.7
+Research Officer,BEH004,75,0.8
+Survey Officer,STAT001,85,1.0
+Survey Officer,STAT002,85,1.0
+Survey Officer,STAT005,75,0.9
+Survey Officer,STAT006,80,1.0
+Survey Officer,BEH001,75,0.8
+Technical Analyst,TECH001,85,1.0
+Technical Analyst,TECH003,85,1.0
+Technical Analyst,TECH004,80,0.9
+Technical Analyst,TECH006,80,0.9
+Technical Analyst,DIG001,75,0.8

@@ -1,0 +1,40 @@
+area,check,status,value,interpretation
+File Completeness,Gap Results,PASS,D:\Projects\StatIQ-AI-project\research\data\gap_results.csv,Required research output exists.
+File Completeness,Proposed Recommendations,PASS,D:\Projects\StatIQ-AI-project\research\data\recommendation_results.csv,Required research output exists.
+File Completeness,Generic Recommendations,PASS,D:\Projects\StatIQ-AI-project\research\data\generic_recommendation_results.csv,Required research output exists.
+File Completeness,Content-Based Recommendations,PASS,D:\Projects\StatIQ-AI-project\research\data\content_based_recommendation_results.csv,Required research output exists.
+File Completeness,Recommendation Evaluation,PASS,D:\Projects\StatIQ-AI-project\research\data\recommendation_evaluation.csv,Required research output exists.
+File Completeness,Recommendation Summary,PASS,D:\Projects\StatIQ-AI-project\research\data\recommendation_evaluation_summary.csv,Required research output exists.
+File Completeness,Generated MCQs,PASS,D:\Projects\StatIQ-AI-project\research\data\generated_questions.csv,Required research output exists.
+File Completeness,MCQ Evaluation,PASS,D:\Projects\StatIQ-AI-project\research\data\mcq_evaluation.csv,Required research output exists.
+File Completeness,MCQ Summary,PASS,D:\Projects\StatIQ-AI-project\research\data\mcq_evaluation_summary.csv,Required research output exists.
+File Completeness,Learning Gain,PASS,D:\Projects\StatIQ-AI-project\research\data\learning_gain_results.csv,Required research output exists.
+File Completeness,Learning Gain Summary,PASS,D:\Projects\StatIQ-AI-project\research\data\learning_gain_summary.csv,Required research output exists.
+Gap Detection,Gap records available,PASS,2500,Gap records are available.
+Gap Detection,Unique learners,PASS,500,Learner identifiers are present.
+Gap Detection,Missing values in critical fields,PASS,0,No missing values detected.
+Recommendation,Generic learner coverage,PASS,500,Generic contains recommendations for learners.
+Recommendation,Generic course diversity,PASS,5,Multiple courses are represented.
+Recommendation,Generic duplicate learner-course pairs,PASS,0,No duplicate learner-course pairs.
+Recommendation,Content-Based learner coverage,PASS,500,Content-Based contains recommendations for learners.
+Recommendation,Content-Based course diversity,PASS,33,Multiple courses are represented.
+Recommendation,Content-Based duplicate learner-course pairs,PASS,0,No duplicate learner-course pairs.
+Recommendation,Proposed StatIQ learner coverage,PASS,500,Proposed StatIQ contains recommendations for learners.
+Recommendation,Proposed StatIQ course diversity,PASS,45,Multiple courses are represented.
+Recommendation,Proposed StatIQ duplicate learner-course pairs,PASS,0,No duplicate learner-course pairs.
+Recommendation Evaluation,Ground-truth relevance definition,WARNING,Competency overlap,"Relevance is defined using learner competency gaps. Content-Based and Proposed methods also use these same gaps, so Precision/Recall/NDCG can favor methods that directly use the evaluation signal."
+Recommendation Evaluation,Perfect Precision frequency,WARNING,0.8073,A large proportion of evaluation records have perfect Precision. Inspect the relevance definition before making comparative claims.
+Recommendation,Generic vs Content-Based course overlap,INFO,0.1515,Shows how different the selected course sets are between methods.
+Recommendation,Generic vs Proposed StatIQ course overlap,INFO,0.1111,Shows how different the selected course sets are between methods.
+Recommendation,Content-Based vs Proposed StatIQ course overlap,INFO,0.7333,Shows how different the selected course sets are between methods.
+MCQ Evaluation,Number of generated questions,PASS,76,Question set is large enough for a broader prototype evaluation.
+MCQ Evaluation,Duplicate questions,PASS,0,No exact duplicate questions.
+MCQ Evaluation,Evaluation methodology,WARNING,Rule-based,The current quality evaluator checks structural properties. It does not establish semantic correctness or educational quality through expert human judgment.
+MCQ Evaluation,Very high automated quality score,WARNING,1.0,Very high automated scores should not be interpreted as proof of semantic correctness. Human evaluation is recommended.
+Learning Gain,Learning-gain records,PASS,150,Learning-gain records are available.
+Learning Gain,Post-test data provenance,WARNING,Synthetic,Post-test scores were generated synthetically for methodology validation. They must not be presented as measured real-world learning outcomes.
+Learning Gain,Positive improvement rate,INFO,1.0,This is descriptive only because the post-test scores are synthetic.
+Learning Gain,Score range validation,PASS,0,All scores are between 0 and 100.
+Reproducibility,Random seed documented,PASS,42,The research scripts use a fixed random seed where synthetic generation is involved.
+Reproducibility,External API dependency for core experiments,PASS,None,The core research experiments can be executed without requiring an external AI API.
+Reproducibility,Synthetic data labeling,PASS,Required,Synthetic datasets and synthetic learning-gain results should be explicitly labeled in the report.
