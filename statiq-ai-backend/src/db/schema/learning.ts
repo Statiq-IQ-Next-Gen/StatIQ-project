@@ -34,21 +34,21 @@ export const courses = mysqlTable("courses", {
   retrievedAt: timestamp("retrieved_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-}, (t) => [
-  index("courses_provider_idx").on(t.provider),
-  unique("courses_provider_external_unique").on(t.provider, t.externalId),
-]);
+}, (t) => ({
+  config0: index("courses_provider_idx").on(t.provider),
+  config1: unique("courses_provider_external_unique").on(t.provider, t.externalId),
+}));
 
 export const courseCompetencies = mysqlTable("course_competencies", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
   courseId: varchar("course_id", { length: 36 }).notNull(),
   competencyId: varchar("competency_id", { length: 36 }).notNull(),
   coverageWeight: decimal("coverage_weight", { precision: 4, scale: 3 }).notNull().default("1.000"),
-}, (t) => [
-  unique("course_competency_unique").on(t.courseId, t.competencyId),
-  index("course_competencies_course_idx").on(t.courseId),
-  index("course_competencies_competency_idx").on(t.competencyId),
-]);
+}, (t) => ({
+  config0: unique("course_competency_unique").on(t.courseId, t.competencyId),
+  config1: index("course_competencies_course_idx").on(t.courseId),
+  config2: index("course_competencies_competency_idx").on(t.competencyId),
+}));
 
 export const trainingProgrammes = mysqlTable("training_programmes", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -75,19 +75,19 @@ export const trainingProgrammes = mysqlTable("training_programmes", {
   retrievedAt: timestamp("retrieved_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-}, (t) => [
-  index("training_programmes_source_idx").on(t.source),
-  unique("training_programmes_source_external_unique").on(t.source, t.externalId),
-]);
+}, (t) => ({
+  config0: index("training_programmes_source_idx").on(t.source),
+  config1: unique("training_programmes_source_external_unique").on(t.source, t.externalId),
+}));
 
 export const programmeCompetencies = mysqlTable("programme_competencies", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
   programmeId: varchar("programme_id", { length: 36 }).notNull(),
   competencyId: varchar("competency_id", { length: 36 }).notNull(),
   coverageWeight: decimal("coverage_weight", { precision: 4, scale: 3 }).notNull().default("1.000"),
-}, (t) => [
-  unique("programme_competency_unique").on(t.programmeId, t.competencyId),
-]);
+}, (t) => ({
+  config0: unique("programme_competency_unique").on(t.programmeId, t.competencyId),
+}));
 
 export const enrollments = mysqlTable("enrollments", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -97,10 +97,10 @@ export const enrollments = mysqlTable("enrollments", {
   enrolledAt: timestamp("enrolled_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
   source: varchar("source", { length: 100 }),
-}, (t) => [
-  unique("enrollment_unique").on(t.employeeId, t.courseId),
-  index("enrollments_employee_idx").on(t.employeeId),
-]);
+}, (t) => ({
+  config0: unique("enrollment_unique").on(t.employeeId, t.courseId),
+  config1: index("enrollments_employee_idx").on(t.employeeId),
+}));
 
 export const learningProgress = mysqlTable("learning_progress", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -109,9 +109,9 @@ export const learningProgress = mysqlTable("learning_progress", {
   learningHours: decimal("learning_hours", { precision: 6, scale: 2 }).default("0"),
   lastAccessedAt: timestamp("last_accessed_at"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-}, (t) => [
-  unique("learning_progress_enrollment_unique").on(t.enrollmentId),
-]);
+}, (t) => ({
+  config0: unique("learning_progress_enrollment_unique").on(t.enrollmentId),
+}));
 
 export const recommendations = mysqlTable("recommendations", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -125,33 +125,57 @@ export const recommendations = mysqlTable("recommendations", {
   algorithmVersion: varchar("algorithm_version", { length: 20 }).notNull().default("v1"),
   generatedAt: timestamp("generated_at").defaultNow().notNull(),
   isDismissed: boolean("is_dismissed").notNull().default(false),
-}, (t) => [
-  index("recommendations_employee_idx").on(t.employeeId),
-  index("recommendations_score_idx").on(t.score),
-]);
+}, (t) => ({
+  config0: index("recommendations_employee_idx").on(t.employeeId),
+  config1: index("recommendations_score_idx").on(t.score),
+}));
 
 export const trainingInterventions = mysqlTable("training_interventions", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
+  title: varchar("title", { length: 255 }),
+  description: text("description"),
+  objective: text("objective"),
+  expectedOutcome: text("expected_outcome"),
+  category: varchar("category", { length: 50 }).default("SKILL_GAP_REMEDIATION"),
+  priority: varchar("priority", { length: 20 }).notNull().default("MEDIUM"),
   trainerId: varchar("trainer_id", { length: 36 }).notNull(),
+  trainerName: varchar("trainer_name", { length: 100 }),
   employeeId: varchar("employee_id", { length: 36 }).notNull(),
   competencyId: varchar("competency_id", { length: 36 }).notNull(),
   courseId: varchar("course_id", { length: 36 }),
   assessmentId: varchar("assessment_id", { length: 36 }),
+  assignmentId: varchar("assignment_id", { length: 36 }),
+  cohortId: varchar("cohort_id", { length: 36 }),
+  departmentId: varchar("department_id", { length: 36 }),
   status: varchar("status", { length: 30 }).default("ASSIGNED").notNull(),
+  startDate: timestamp("start_date"),
   deadline: timestamp("deadline"),
+  targetCompletionDate: timestamp("target_completion_date"),
   instructions: text("instructions"),
   initialScore: int("initial_score"),
+  requiredScore: int("required_score"),
+  initialGap: int("initial_gap"),
   targetScore: int("target_score"),
   finalScore: int("final_score"),
+  remainingGap: int("remaining_gap"),
+  competencyGain: int("competency_gain"),
+  gapReductionPercent: int("gap_reduction_percent"),
+  verificationOutcome: varchar("verification_outcome", { length: 50 }),
+  verificationNotes: text("verification_notes"),
+  verifiedAt: timestamp("verified_at"),
+  verifiedBy: varchar("verified_by", { length: 36 }),
   assignedAt: timestamp("assigned_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
+  closedAt: timestamp("closed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-}, (t) => [
-  index("interventions_emp_idx").on(t.employeeId),
-  index("interventions_trainer_idx").on(t.trainerId),
-  index("interventions_status_idx").on(t.status),
-]);
+}, (t) => ({
+  config0: index("interventions_emp_idx").on(t.employeeId),
+  config1: index("interventions_trainer_idx").on(t.trainerId),
+  config2: index("interventions_status_idx").on(t.status),
+  config3: index("interventions_comp_idx").on(t.competencyId),
+  config4: index("interventions_priority_idx").on(t.priority),
+}));
 
 export const trainingSchedules = mysqlTable("training_schedules", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -169,11 +193,11 @@ export const trainingSchedules = mysqlTable("training_schedules", {
   maxParticipants: int("max_participants").default(30),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-}, (t) => [
-  index("schedules_trainer_idx").on(t.trainerId),
-  index("schedules_start_idx").on(t.startDate),
-  index("schedules_type_idx").on(t.eventType),
-]);
+}, (t) => ({
+  config0: index("schedules_trainer_idx").on(t.trainerId),
+  config1: index("schedules_start_idx").on(t.startDate),
+  config2: index("schedules_type_idx").on(t.eventType),
+}));
 
 // ─── Relations ────────────────────────────────────────────────────────────────
 

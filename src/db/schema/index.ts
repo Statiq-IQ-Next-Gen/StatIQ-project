@@ -689,7 +689,7 @@ export const unitdataFiles = mysqlTable("unitdata_files", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
   datasetId: varchar("dataset_id", { length: 36 }).notNull(),
   fileName: varchar("file_name", { length: 500 }).notNull(),
-  format: varchar("format", { length: 20 }),
+  format: varchar("format", { length: 50 }),
   sizeBytes: int("size_bytes"),
   downloadUrl: text("download_url"),
   checksum: varchar("checksum", { length: 64 }),

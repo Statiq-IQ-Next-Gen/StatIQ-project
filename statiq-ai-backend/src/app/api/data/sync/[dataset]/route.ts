@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { getSession } from "@/lib/auth/session";
 import { fetchWpiRecords } from "@/lib/integrations/mospi/mospiService";
 import { db } from "@/db";
@@ -22,12 +23,14 @@ export async function POST(req: NextRequest, context: { params: Promise<{ datase
   const startTime = Date.now();
   
   // 1. Log the sync attempt
-  const [syncRun] = await db.insert(integrationSyncLogs).values({
+  const syncRunId = randomUUID();
+  await db.insert(integrationSyncLogs).values({
+    id: syncRunId,
     source: "MoSPI API Platform",
     resource: "WPI",
     status: "RUNNING",
     startedAt: new Date(),
-  }).returning();
+  });
 
   try {
     // 2. Fetch records directly from MoSPI API using our service
@@ -39,7 +42,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ datase
         status: "FAILED",
         errorMessage: res.error || `HTTP ${res.statusCode}`,
         finishedAt: new Date(),
-      }).where(sql`${integrationSyncLogs.id} = ${syncRun.id}`);
+      }).where(sql`${integrationSyncLogs.id} = ${syncRunId}`);
 
       return NextResponse.json({
         success: false,
@@ -78,7 +81,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ datase
         const chunk = recordsToInsert.slice(i, i + CHUNK_SIZE);
         await db.insert(mospiWpiRecords)
           .values(chunk)
-          .onConflictDoNothing();
+          .onDuplicateKeyUpdate({ set: { id: sql`id` } });
         insertedCount += chunk.length;
       }
     }
@@ -90,7 +93,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ datase
       recordsFetched: rawRecords.length,
       recordsUpserted: insertedCount,
       finishedAt: new Date(),
-    }).where(sql`${integrationSyncLogs.id} = ${syncRun.id}`);
+    }).where(sql`${integrationSyncLogs.id} = ${syncRunId}`);
 
     return NextResponse.json({
       success: true,
@@ -106,7 +109,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ datase
       status: "FAILED",
       errorMessage: error.message,
       finishedAt: new Date(),
-    }).where(sql`${integrationSyncLogs.id} = ${syncRun.id}`);
+    }).where(sql`${integrationSyncLogs.id} = ${syncRunId}`);
 
     return NextResponse.json({
       success: false,

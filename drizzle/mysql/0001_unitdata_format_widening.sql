@@ -1,0 +1,1 @@
+ALTER TABLE `unitdata_files` MODIFY COLUMN `format` varchar(50);

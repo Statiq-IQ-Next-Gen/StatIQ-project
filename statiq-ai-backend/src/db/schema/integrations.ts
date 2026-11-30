@@ -23,9 +23,9 @@ export const dataSourceRegistry = mysqlTable(
     notes: text("notes"),
     isActive: boolean("is_active").notNull().default(true),
   },
-  (t) => [
-    unique("data_source_registry_source_unique").on(t.source),
-  ]
+  (t) => ({
+  config0: unique("data_source_registry_source_unique").on(t.source),
+})
 );
 
 export const integrationSyncLogs = mysqlTable(
@@ -41,10 +41,10 @@ export const integrationSyncLogs = mysqlTable(
     startedAt: timestamp("started_at").defaultNow().notNull(),
     finishedAt: timestamp("finished_at"),
   },
-  (t) => [
-    index("sync_logs_source_idx").on(t.source),
-    index("sync_logs_status_idx").on(t.status),
-  ]
+  (t) => ({
+  config0: index("sync_logs_source_idx").on(t.source),
+  config1: index("sync_logs_status_idx").on(t.status),
+})
 );
 
 export const mospiWpiRecords = mysqlTable(
@@ -62,9 +62,9 @@ export const mospiWpiRecords = mysqlTable(
     source: varchar("source", { length: 100 }).notNull().default("MoSPI WPI API"),
     fetchedAt: timestamp("fetched_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("wpi_period_idx").on(t.year, t.month),
-    unique("wpi_unique_record").on(
+  (t) => ({
+    periodIdx: index("wpi_period_idx").on(t.year, t.month),
+    uniqueRecord: unique("wpi_unique_record").on(
       t.year,
       t.month,
       t.majorGroup,
@@ -72,7 +72,7 @@ export const mospiWpiRecords = mysqlTable(
       t.subgroup,
       t.item
     ),
-  ]
+  })
 );
 
 export const esankhyikiDatasets = mysqlTable(
@@ -90,10 +90,10 @@ export const esankhyikiDatasets = mysqlTable(
     apiAvailable: boolean("api_available").notNull().default(false),
     lastSyncedAt: timestamp("last_synced_at"),
   },
-  (t) => [
-    index("esankhyiki_datasets_category_idx").on(t.category),
-    unique("esankhyiki_datasets_external_id_unique").on(t.externalId),
-  ]
+  (t) => ({
+  config0: index("esankhyiki_datasets_category_idx").on(t.category),
+  config1: unique("esankhyiki_datasets_external_id_unique").on(t.externalId),
+})
 );
 
 export const esankhyikiIndicators = mysqlTable(
@@ -110,9 +110,9 @@ export const esankhyikiIndicators = mysqlTable(
     source: varchar("source", { length: 100 }).default("eSankhyiki"),
     fetchedAt: timestamp("fetched_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("esankhyiki_indicators_dataset_idx").on(t.datasetId),
-  ]
+  (t) => ({
+  config0: index("esankhyiki_indicators_dataset_idx").on(t.datasetId),
+})
 );
 
 export const unitdataDatasets = mysqlTable(
@@ -133,9 +133,9 @@ export const unitdataDatasets = mysqlTable(
     metadata: json("metadata"),
     lastSyncedAt: timestamp("last_synced_at"),
   },
-  (t) => [
-    unique("unitdata_datasets_external_id_unique").on(t.externalId),
-  ]
+  (t) => ({
+  config0: unique("unitdata_datasets_external_id_unique").on(t.externalId),
+})
 );
 
 export const unitdataFiles = mysqlTable(
@@ -153,10 +153,10 @@ export const unitdataFiles = mysqlTable(
     metadata: json("metadata"),
     lastSyncedAt: timestamp("last_synced_at"),
   },
-  (t) => [
-    index("unitdata_files_dataset_idx").on(t.datasetId),
-    unique("unitdata_files_dataset_name_unique").on(t.datasetId, t.fileName),
-  ]
+  (t) => ({
+  config0: index("unitdata_files_dataset_idx").on(t.datasetId),
+  config1: unique("unitdata_files_dataset_name_unique").on(t.datasetId, t.fileName),
+})
 );
 
 export const unitdataSearchLogs = mysqlTable(
@@ -170,9 +170,9 @@ export const unitdataSearchLogs = mysqlTable(
     mode: varchar("mode", { length: 40 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("unitdata_search_logs_created_idx").on(t.createdAt),
-  ]
+  (t) => ({
+  config0: index("unitdata_search_logs_created_idx").on(t.createdAt),
+})
 );
 
 export const unitdataAccessLogs = mysqlTable(
@@ -188,9 +188,9 @@ export const unitdataAccessLogs = mysqlTable(
     category: varchar("category", { length: 40 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("unitdata_access_logs_dataset_idx").on(t.datasetId),
-  ]
+  (t) => ({
+  config0: index("unitdata_access_logs_dataset_idx").on(t.datasetId),
+})
 );
 
 export const unitdataDownloadLogs = mysqlTable(
@@ -205,9 +205,9 @@ export const unitdataDownloadLogs = mysqlTable(
     category: varchar("category", { length: 40 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("unitdata_download_logs_created_idx").on(t.createdAt),
-  ]
+  (t) => ({
+  config0: index("unitdata_download_logs_created_idx").on(t.createdAt),
+})
 );
 
 export const unitdataActivityLogs = mysqlTable(
@@ -223,9 +223,9 @@ export const unitdataActivityLogs = mysqlTable(
     details: json("details"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("unitdata_activity_user_idx").on(t.userId),
-  ]
+  (t) => ({
+  config0: index("unitdata_activity_user_idx").on(t.userId),
+})
 );
 
 export const unitdataAssignments = mysqlTable(
@@ -239,9 +239,9 @@ export const unitdataAssignments = mysqlTable(
     tasks: json("tasks"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("unitdata_assignments_dataset_idx").on(t.sourceDatasetId),
-  ]
+  (t) => ({
+  config0: index("unitdata_assignments_dataset_idx").on(t.sourceDatasetId),
+})
 );
 
 export const dataGovInResources = mysqlTable(
@@ -256,10 +256,10 @@ export const dataGovInResources = mysqlTable(
     fields: json("fields"),
     lastSyncedAt: timestamp("last_synced_at"),
   },
-  (t) => [
-    index("datagovin_resources_sector_idx").on(t.sector),
-    unique("datagovin_resources_resource_id_unique").on(t.resourceId),
-  ]
+  (t) => ({
+  config0: index("datagovin_resources_sector_idx").on(t.sector),
+  config1: unique("datagovin_resources_resource_id_unique").on(t.resourceId),
+})
 );
 
 export const dataGovInRecords = mysqlTable(
@@ -270,9 +270,9 @@ export const dataGovInRecords = mysqlTable(
     payload: json("payload").notNull(),
     fetchedAt: timestamp("fetched_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("datagovin_records_resource_idx").on(t.resourceId),
-  ]
+  (t) => ({
+  config0: index("datagovin_records_resource_idx").on(t.resourceId),
+})
 );
 
 export const mospiDatasets = mysqlTable(
@@ -286,9 +286,9 @@ export const mospiDatasets = mysqlTable(
     lastSyncedAt: timestamp("last_synced_at"),
     status: varchar("status", { length: 50 }).default("ACTIVE"),
   },
-  (t) => [
-    unique("mospi_datasets_code_unique").on(t.code),
-  ]
+  (t) => ({
+  config0: unique("mospi_datasets_code_unique").on(t.code),
+})
 );
 
 export const mospiDatasetSyncs = mysqlTable(
@@ -302,9 +302,9 @@ export const mospiDatasetSyncs = mysqlTable(
     recordsFetched: int("records_fetched").default(0),
     errorMessage: text("error_message"),
   },
-  (t) => [
-    index("mospi_syncs_dataset_idx").on(t.datasetId),
-  ]
+  (t) => ({
+  config0: index("mospi_syncs_dataset_idx").on(t.datasetId),
+})
 );
 
 export const mospiStatisticalRecords = mysqlTable(
@@ -323,8 +323,8 @@ export const mospiStatisticalRecords = mysqlTable(
     source: varchar("source", { length: 255 }).default("MoSPI e-Sankhyiki"),
     fetchedAt: timestamp("fetched_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("mospi_records_dataset_idx").on(t.datasetId),
-    index("mospi_records_indicator_idx").on(t.indicatorCode),
-  ]
+  (t) => ({
+  config0: index("mospi_records_dataset_idx").on(t.datasetId),
+  config1: index("mospi_records_indicator_idx").on(t.indicatorCode),
+})
 );

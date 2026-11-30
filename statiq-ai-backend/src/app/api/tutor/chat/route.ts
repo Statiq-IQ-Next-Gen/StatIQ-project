@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { getSession } from "@/lib/auth/session";
 import { db } from "@/db";
 import { tutorConversations, tutorMessages } from "@/db/schema/tutor";
@@ -143,14 +144,17 @@ ${ragContextStr || "No specific official statistics documents found for this que
     const answer = completion.content || "I'm sorry, I couldn't generate a response.";
 
     // 7. Save Assistant Message
-    const [savedAssistantMsg] = await db.insert(tutorMessages).values({
+    const savedAssistantMsg = {
+      id: randomUUID(),
       conversationId,
       role: "assistant",
       content: answer,
-      sourceMetadata: sourcesList.length > 0 ? sourcesList : null,
-    }).returning({ id: tutorMessages.id, role: tutorMessages.role, content: tutorMessages.content, sources: tutorMessages.sourceMetadata, createdAt: tutorMessages.createdAt });
+      metadata: sourcesList.length > 0 ? sourcesList : null,
+      createdAt: new Date(),
+    };
+    await db.insert(tutorMessages).values(savedAssistantMsg);
 
-    return NextResponse.json({ message: savedAssistantMsg });
+    return NextResponse.json({ message: { ...savedAssistantMsg, sources: savedAssistantMsg.metadata } });
   } catch (error) {
     console.error("[tutor-chat] Groq Error:", error);
     return NextResponse.json({ error: "The AI Tutor is temporarily unavailable. Please try again." }, { status: 502 });

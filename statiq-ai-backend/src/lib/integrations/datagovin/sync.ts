@@ -1,4 +1,5 @@
 import { db } from "@/db";
+import { randomUUID } from "node:crypto";
 import { dataGovInResources, dataGovInRecords, integrationSyncLogs } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { fetchAllRecords, fetchResource } from "./client";
@@ -25,10 +26,10 @@ export async function syncDataGovInResource(
   resourceId: string,
   opts: { maxRecords?: number } = {}
 ): Promise<SyncResult> {
-  const [log] = await db
+  const logId = randomUUID();
+  await db
     .insert(integrationSyncLogs)
-    .values({ source: "data.gov.in", resource: resourceId, status: "RUNNING" })
-    .returning();
+    .values({ id: logId, source: "data.gov.in", resource: resourceId, status: "RUNNING" });
 
   try {
     const meta = await fetchResource(resourceId, { limit: 1 });
@@ -44,8 +45,7 @@ export async function syncDataGovInResource(
         fields: meta.field?.map((f) => f.name) ?? [],
         lastSyncedAt: new Date(),
       })
-      .onConflictDoUpdate({
-        target: dataGovInResources.resourceId,
+      .onDuplicateKeyUpdate({
         set: {
           title: meta.title,
           recordCount: meta.total,
@@ -79,7 +79,7 @@ export async function syncDataGovInResource(
         recordsUpserted: records.length,
         finishedAt: new Date(),
       })
-      .where(eq(integrationSyncLogs.id, log.id));
+      .where(eq(integrationSyncLogs.id, logId));
 
     return { resourceId, fetched: records.length, upserted: records.length, status: "SUCCESS" };
   } catch (err) {
@@ -87,7 +87,7 @@ export async function syncDataGovInResource(
     await db
       .update(integrationSyncLogs)
       .set({ status: "FAILED", errorMessage: message, finishedAt: new Date() })
-      .where(eq(integrationSyncLogs.id, log.id));
+      .where(eq(integrationSyncLogs.id, logId));
 
     return { resourceId, fetched: 0, upserted: 0, status: "FAILED", error: message };
   }

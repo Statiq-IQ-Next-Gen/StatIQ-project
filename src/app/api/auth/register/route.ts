@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import { getDb, hasPostgres } from "@/db/client";
+import { getDb, hasDb } from "@/db/client";
 import { users, userProfiles, employees, organizations } from "@/db/schema";
 import { db as memory } from "@/db/store";
 import { eq } from "drizzle-orm";
@@ -17,6 +17,9 @@ function mapRole(role: string): Role {
 }
 
 export async function POST(request: Request) {
+  if (process.env.NODE_ENV === "production" && !hasDb()) {
+    return fail("SERVICE_UNAVAILABLE", "Registration database is not configured.", 503);
+  }
   try {
     const body = await request.json().catch(() => ({}));
     const { name, email, role, password } = body as {
@@ -35,9 +38,9 @@ export async function POST(request: Request) {
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
-    const userRole = mapRole(String(role));
+    const userRole = process.env.NODE_ENV === "production" ? "LEARNER" : mapRole(String(role));
 
-    if (hasPostgres()) {
+    if (hasDb()) {
       try {
         const db = getDb();
         const existingUsers = await db.select().from(users).where(eq(users.email, normalizedEmail)).limit(1);
@@ -102,11 +105,18 @@ export async function POST(request: Request) {
           success: true,
           ok: true,
           redirect,
-          data: { redirect, source: "postgres" },
+          data: { redirect, source: "mysql" },
         });
       } catch (error) {
-        console.warn("Postgres registration unavailable; using local demo store.", error);
+        if (process.env.NODE_ENV === "production") {
+          console.error("MySQL registration unavailable.");
+          return fail("SERVICE_UNAVAILABLE", "Registration is temporarily unavailable.", 503);
+        }
       }
+    }
+
+    if (process.env.NODE_ENV === "production") {
+      return fail("SERVICE_UNAVAILABLE", "Registration database is not configured.", 503);
     }
 
     if (memory.findUserByEmail(normalizedEmail)) {

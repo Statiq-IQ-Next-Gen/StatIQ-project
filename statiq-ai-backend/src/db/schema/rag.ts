@@ -31,10 +31,10 @@ export const documents = mysqlTable(
     processingError: text("processing_error"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("documents_org_idx").on(t.organizationId),
-    index("documents_status_idx").on(t.status),
-  ]
+  (t) => ({
+  config0: index("documents_org_idx").on(t.organizationId),
+  config1: index("documents_status_idx").on(t.status),
+})
 );
 
 export const documentChunks = mysqlTable(
@@ -49,9 +49,9 @@ export const documentChunks = mysqlTable(
     tokenCount: int("token_count"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("document_chunks_document_idx").on(t.documentId),
-  ]
+  (t) => ({
+  config0: index("document_chunks_document_idx").on(t.documentId),
+})
 );
 
 export const documentEmbeddings = mysqlTable(
@@ -63,10 +63,10 @@ export const documentEmbeddings = mysqlTable(
     embeddingModel: varchar("embedding_model", { length: 100 }).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("document_embeddings_chunk_idx").on(t.chunkId),
-    unique("document_embeddings_chunk_id_unique").on(t.chunkId),
-  ]
+  (t) => ({
+  config0: index("document_embeddings_chunk_idx").on(t.chunkId),
+  config1: unique("document_embeddings_chunk_id_unique").on(t.chunkId),
+})
 );
 
 export const aiInteractions = mysqlTable(
@@ -84,10 +84,10 @@ export const aiInteractions = mysqlTable(
     flaggedForInjection: int("flagged_for_injection").notNull().default(0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("ai_interactions_employee_idx").on(t.employeeId),
-    index("ai_interactions_type_idx").on(t.interactionType),
-  ]
+  (t) => ({
+  config0: index("ai_interactions_employee_idx").on(t.employeeId),
+  config1: index("ai_interactions_type_idx").on(t.interactionType),
+})
 );
 
 export const documentsRelations = relations(documents, ({ many }) => ({

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDb, hasPostgres } from "@/db/client";
+import { getDb, hasDb } from "@/db/client";
 import { users, loginAttempts, employees } from "@/db/schema";
 import { db as memory } from "@/db/store";
 import { eq } from "drizzle-orm";
@@ -7,12 +7,6 @@ import { checkPassword } from "@/lib/auth/password";
 import { createSession, redirectForRole, toSessionUser } from "@/lib/auth/session";
 import { fail } from "@/lib/api/http";
 import type { Role, SessionUser } from "@/types/domain";
-
-const DEMO_EMAILS = new Set([
-  "learner@statiq.demo",
-  "trainer@statiq.demo",
-  "admin@statiq.demo",
-]);
 
 const buckets = new Map<string, number[]>();
 
@@ -36,6 +30,9 @@ async function issueSession(sessionUser: SessionUser, source: string) {
 }
 
 export async function POST(request: Request) {
+  if (process.env.NODE_ENV === "production" && !hasDb()) {
+    return fail("SERVICE_UNAVAILABLE", "Authentication database is not configured.", 503);
+  }
   const ip = request.headers.get("x-forwarded-for") || "unknown";
   const userAgent = request.headers.get("user-agent") || "unknown";
 
@@ -52,7 +49,7 @@ export async function POST(request: Request) {
       return fail("MISSING_FIELDS", "Email and password are required.", 400);
     }
 
-    if (hasPostgres()) {
+    if (hasDb()) {
       try {
         const db = getDb();
         const existingUsers = await db.select().from(users).where(eq(users.email, email)).limit(1);
@@ -61,19 +58,17 @@ export async function POST(request: Request) {
         if (user) {
           const isValidPassword = await checkPassword(password, user.passwordHash);
           if (!isValidPassword) {
-            if (!(DEMO_EMAILS.has(email) && password === "demo123")) {
-              try {
-                await db.insert(loginAttempts).values({
-                  userId: user.id,
-                  email,
-                  ipAddress: ip,
-                  userAgent,
-                  success: false,
-                  failureReason: "Invalid password",
-                });
-              } catch {}
-              return fail("INVALID_CREDENTIALS", "Invalid email or password.", 401);
-            }
+            try {
+              await db.insert(loginAttempts).values({
+                userId: user.id,
+                email,
+                ipAddress: ip,
+                userAgent,
+                success: false,
+                failureReason: "Invalid password",
+              });
+            } catch {}
+            return fail("INVALID_CREDENTIALS", "Invalid email or password.", 401);
           } else {
             if (!user.isActive || user.status !== "ACTIVE") {
               return fail("ACCOUNT_INACTIVE", "Account is not active.", 403);
@@ -108,12 +103,18 @@ export async function POST(request: Request) {
                 role: user.role as Role,
                 employeeId,
               }),
-              "postgres",
+              "mysql",
             );
           }
         }
+        if (process.env.NODE_ENV === "production") {
+          return fail("INVALID_CREDENTIALS", "Invalid email or password.", 401);
+        }
       } catch (error) {
-        console.warn("Postgres login unavailable; trying demo accounts.", error);
+        if (process.env.NODE_ENV === "production") {
+          console.error("MySQL login unavailable.");
+          return fail("SERVICE_UNAVAILABLE", "Authentication is temporarily unavailable.", 503);
+        }
       }
     }
 

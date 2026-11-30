@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { integrationSyncLogs } from "@/db/schema";
@@ -14,10 +15,10 @@ export async function POST(req: NextRequest) {
   if (!auth.ok) return auth.response;
 
   const db = getDb();
-  const [log] = await db
+  const logId = randomUUID();
+  await db
     .insert(integrationSyncLogs)
-    .values({ source: "MoSPI UnitData", resource: "catalog", status: "RUNNING" })
-    .returning();
+    .values({ id: logId, source: "MoSPI UnitData", resource: "catalog", status: "RUNNING" });
 
   const result = await unitDataClient.syncCatalog();
   if (!result.ok) {
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
         errorMessage: result.error,
         finishedAt: new Date(),
       })
-      .where(eq(integrationSyncLogs.id, log.id));
+      .where(eq(integrationSyncLogs.id, logId));
     return unitDataHttp(result);
   }
 
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
       recordsUpserted: upserted,
       finishedAt: new Date(),
     })
-    .where(eq(integrationSyncLogs.id, log.id));
+    .where(eq(integrationSyncLogs.id, logId));
 
   const stats = await unitdataStats();
   return NextResponse.json({

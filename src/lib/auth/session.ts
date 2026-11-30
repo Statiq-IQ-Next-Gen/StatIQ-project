@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { getDb, hasPostgres } from "@/db/client";
+import { getDb, hasDb } from "@/db/client";
 import { users, sessions } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { SESSION_COOKIE, signSession, verifySessionToken } from "@/lib/auth/token";
@@ -9,22 +9,22 @@ export async function createSession(user: SessionUser) {
   const token = await signSession(user);
   const expiresAt = new Date(Date.now() + 60 * 60 * 24 * 7 * 1000); // 7 days
 
-  if (hasPostgres()) {
+  if (process.env.NODE_ENV === "production" && !hasDb()) {
+    throw new Error("DATABASE_URL is required to create a production session.");
+  }
+  if (hasDb()) {
     try {
       const db = getDb();
-      await Promise.race([
-        db.insert(sessions).values({
-          id: crypto.randomUUID(),
-          userId: user.id,
-          token,
-          expiresAt,
-          ipAddress: "unknown",
-          userAgent: "unknown",
-        }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("DB timeout")), 300)),
-      ]);
+      await db.insert(sessions).values({
+        id: crypto.randomUUID(),
+        userId: user.id,
+        token,
+        expiresAt,
+        ipAddress: "unknown",
+        userAgent: "unknown",
+      });
     } catch (error) {
-      // Non-blocking fallback
+      if (process.env.NODE_ENV === "production") throw error;
     }
   }
 
@@ -42,7 +42,7 @@ export async function clearSession() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
 
-  if (token && hasPostgres()) {
+  if (token && hasDb()) {
     try {
       const db = getDb();
       await Promise.race([
@@ -65,7 +65,29 @@ export async function getSession(): Promise<SessionUser | null> {
   const sessionUser = await verifySessionToken(token);
   if (!sessionUser) return null;
 
-  // Fast-path: Token verified cryptographically, return immediately
+  if (process.env.NODE_ENV === "production") {
+    try {
+      const db = getDb();
+      const [activeSession] = await db
+        .select({ userId: sessions.userId, expiresAt: sessions.expiresAt })
+        .from(sessions)
+        .where(eq(sessions.token, token))
+        .limit(1);
+      if (!activeSession || activeSession.userId !== sessionUser.id || activeSession.expiresAt <= new Date()) return null;
+
+      const [account] = await db
+        .select({ role: users.role, status: users.status, email: users.email })
+        .from(users)
+        .where(eq(users.id, sessionUser.id))
+        .limit(1);
+      const validRoles: Role[] = ["LEARNER", "TRAINER", "CONTENT_MANAGER", "ORG_ADMIN", "SUPER_ADMIN"];
+      if (!account || account.status !== "ACTIVE" || !validRoles.includes(account.role as Role)) return null;
+      return { ...sessionUser, email: account.email, role: account.role as Role };
+    } catch {
+      return null;
+    }
+  }
+
   return sessionUser;
 }
 

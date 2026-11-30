@@ -5,6 +5,9 @@ import { users, userProfiles, roles, userRoles, organizations } from "../src/db/
 import { randomUUID } from "crypto";
 
 async function main() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Demo/auth seed data is disabled in production.");
+  }
   if (!hasDb()) {
     console.error("DATABASE_URL is not set. MySQL connection is required for seeding.");
     process.exit(1);

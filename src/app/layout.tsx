@@ -1,25 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Sora } from "next/font/google";
 import "./globals.css";
 import "katex/dist/katex.min.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-});
-
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-sora",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains",
-});
 
 export const metadata: Metadata = {
   title: "StatIQ AI — Competency Intelligence for Official Statistics",
@@ -86,7 +67,7 @@ export default async function RootLayout({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
       <body
-        className={`${inter.variable} ${sora.variable} ${jetbrainsMono.variable} font-sans antialiased bg-background text-on-background min-h-screen overflow-x-hidden selection:bg-primary-container selection:text-black`}
+        className="font-sans antialiased bg-background text-on-background min-h-screen overflow-x-hidden selection:bg-primary-container selection:text-black"
         suppressHydrationWarning
       >
         <ServiceWorkerRegister />

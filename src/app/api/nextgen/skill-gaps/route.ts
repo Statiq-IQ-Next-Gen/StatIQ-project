@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/db/store';
 import { getSession } from '@/lib/auth/session';
 
-const NEXTGEN_ENGINE_URL = process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL || 'http://127.0.0.1:8001';
+const NEXTGEN_ENGINE_URL = process.env.NEXTGEN_ENGINE_URL || process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL || 'http://127.0.0.1:8001';
 
 const APPLICATION_TO_RESEARCH: Record<string, string> = {
   'c-survey': 'STAT001',
@@ -75,8 +75,15 @@ export async function GET(request: Request) {
 
       const engineResponse = await fetch(`${NEXTGEN_ENGINE_URL}/api/v1/live-recommendations`, {
         method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          ...(process.env.NEXTGEN_ENGINE_TOKEN
+            ? { Authorization: `Bearer ${process.env.NEXTGEN_ENGINE_TOKEN}` }
+            : {}),
+        },
         cache: 'no-store',
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           learner_id: employee.id,
           role: employee.targetRoleId,

@@ -1,15 +1,27 @@
 from pathlib import Path
 import json
+import logging
 import urllib.request
 import urllib.error
 import os
+import hmac
 from typing import Any
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from live_recommendations import generate_live_recommendations
+
+logger = logging.getLogger("statiq.nextgen")
+ENGINE_API_TOKEN = os.environ.get("ENGINE_API_TOKEN", "")
+try:
+    LLM_TIMEOUT_SECONDS = float(os.environ.get("LLM_TIMEOUT_SECONDS", "30"))
+except ValueError as error:
+    raise RuntimeError("LLM_TIMEOUT_SECONDS must be a positive number") from error
+if LLM_TIMEOUT_SECONDS <= 0:
+    raise RuntimeError("LLM_TIMEOUT_SECONDS must be a positive number")
 
 
 # ============================================================
@@ -53,16 +65,23 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=[origin.strip() for origin in os.environ.get(
+        "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+    ).split(",") if origin.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def require_internal_token(request: Request, call_next):
+    """Protect internal engine routes when a shared service token is configured."""
+    if ENGINE_API_TOKEN and request.url.path not in {"/", "/health"}:
+        provided_token = request.headers.get("authorization", "").removeprefix("Bearer ")
+        if not hmac.compare_digest(provided_token, ENGINE_API_TOKEN):
+            return JSONResponse(status_code=401, content={"detail": "Unauthorized"})
+    return await call_next(request)
 
 
 # ============================================================
@@ -173,7 +192,7 @@ def health():
         "status": "healthy" if all_available else "degraded",
         "service": "statiq-nextgen-engine",
         "research_data_available": all_available,
-        "files": files,
+        "datasets": {name: item["exists"] for name, item in files.items()},
     }
 
 
@@ -934,14 +953,13 @@ async def tutor_chat(request: Request):
     )
 
     try:
-        with urllib.request.urlopen(req) as response:
+        with urllib.request.urlopen(req, timeout=LLM_TIMEOUT_SECONDS) as response:
             result = json.loads(response.read().decode("utf-8"))
             return result
-    except urllib.error.URLError as e:
+    except (urllib.error.URLError, TimeoutError) as e:
         # llama-server is not running or failed
-        print(f"Error connecting to llama-server at {llm_base_url}: {e}")
-        port = llm_base_url.split(":")[-1]
+        logger.warning("Configured AI provider request failed: %s", e)
         raise HTTPException(
             status_code=503,
-            detail=f"Local AI Tutor is offline or unavailable. Please ensure llama-server is running on port {port}."
+            detail="Configured AI provider is offline or unavailable."
         )

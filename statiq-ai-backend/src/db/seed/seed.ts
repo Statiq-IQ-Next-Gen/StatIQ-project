@@ -75,6 +75,9 @@ const MOCK_COURSES = [
 ];
 
 async function main() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Synthetic demo seed data is disabled in production.");
+  }
   console.log("Seeding StatIQ AI — synthetic demo data in MySQL...");
 
   let orgs = await db.select().from(organizations).where(eq(organizations.code, "MOSPI")).limit(1);

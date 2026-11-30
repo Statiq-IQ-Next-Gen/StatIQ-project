@@ -13,3 +13,9 @@ coverage
 # Local AI Models
 models/
 *.gguf
+*.dll
+*.exe
+*.zip
+*.tsbuildinfo
+/nextgen-engine/chroma/
+/nextgen-engine/chroma-data/

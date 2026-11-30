@@ -1,4 +1,5 @@
 import { db } from "@/db";
+import { randomUUID } from "node:crypto";
 import { mospiDatasets, mospiDatasetSyncs, mospiStatisticalRecords } from "@/db/schema/integrations";
 import { eq, sql } from "drizzle-orm";
 import { mcpListDatasets, mcpGetData } from "./client";
@@ -29,8 +30,7 @@ export async function syncEsankhyikiCatalogue() {
         lastSyncedAt: new Date(),
         status: "ACTIVE",
       })
-      .onConflictDoUpdate({
-        target: mospiDatasets.code,
+      .onDuplicateKeyUpdate({
         set: {
           name: info.name || code,
           description: info.description || info.use_for,
@@ -60,14 +60,15 @@ export async function syncDatasetRecords(datasetCode: string, filters: Record<st
   }
 
   // Create a sync log entry
-  const [syncLog] = await db
+  const syncLogId = randomUUID();
+  await db
     .insert(mospiDatasetSyncs)
     .values({
+      id: syncLogId,
       datasetId: dataset.id,
       startedAt: new Date(),
       status: "RUNNING",
-    })
-    .returning();
+    });
 
   try {
     const result = await mcpGetData(datasetCode, filters);
@@ -86,7 +87,7 @@ export async function syncDatasetRecords(datasetCode: string, filters: Record<st
         status: "SUCCESS",
         completedAt: new Date(),
         recordsFetched: 0,
-      }).where(eq(mospiDatasetSyncs.id, syncLog.id));
+      }).where(eq(mospiDatasetSyncs.id, syncLogId));
       return { success: true, count: 0 };
     }
 
@@ -131,7 +132,7 @@ export async function syncDatasetRecords(datasetCode: string, filters: Record<st
       status: "SUCCESS",
       completedAt: new Date(),
       recordsFetched: records.length,
-    }).where(eq(mospiDatasetSyncs.id, syncLog.id));
+    }).where(eq(mospiDatasetSyncs.id, syncLogId));
 
     // Update lastSyncedAt on dataset
     await db.update(mospiDatasets).set({
@@ -146,7 +147,7 @@ export async function syncDatasetRecords(datasetCode: string, filters: Record<st
       status: "FAILED",
       completedAt: new Date(),
       errorMessage: error.message || String(error),
-    }).where(eq(mospiDatasetSyncs.id, syncLog.id));
+    }).where(eq(mospiDatasetSyncs.id, syncLogId));
     throw error;
   }
 }

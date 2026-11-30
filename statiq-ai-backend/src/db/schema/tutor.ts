@@ -18,9 +18,9 @@ export const tutorConversations = mysqlTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("tutor_conversations_user_idx").on(t.userId),
-  ]
+  (t) => ({
+  config0: index("tutor_conversations_user_idx").on(t.userId),
+})
 );
 
 export const tutorMessages = mysqlTable(
@@ -30,12 +30,12 @@ export const tutorMessages = mysqlTable(
     conversationId: varchar("conversation_id", { length: 36 }).notNull(),
     role: varchar("role", { length: 20 }).notNull(),
     content: text("content").notNull(),
-    sourceMetadata: json("source_metadata"),
+    metadata: json("metadata"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [
-    index("tutor_messages_conversation_idx").on(t.conversationId),
-  ]
+  (t) => ({
+  config0: index("tutor_messages_conversation_idx").on(t.conversationId),
+})
 );
 
 export const tutorConversationsRelations = relations(tutorConversations, ({ many }) => ({

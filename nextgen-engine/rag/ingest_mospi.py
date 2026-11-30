@@ -1,6 +1,6 @@
 import os
 import json
-import uuid
+import hashlib
 import datetime
 from pathlib import Path
 from pypdf import PdfReader
@@ -14,9 +14,9 @@ RAW_DIR = KNOWLEDGE_BASE_DIR / "raw"
 PROCESSED_DIR = KNOWLEDGE_BASE_DIR / "processed"
 MANIFEST_FILE = KNOWLEDGE_BASE_DIR / "manifest.json"
 
-CHROMA_HOST = "localhost"
-CHROMA_PORT = 8003
-COLLECTION_NAME = "statiq_mospi_knowledge"
+CHROMA_HOST = os.environ.get("CHROMA_HOST", "127.0.0.1")
+CHROMA_PORT = int(os.environ.get("CHROMA_PORT", "8003"))
+COLLECTION_NAME = os.environ.get("CHROMA_COLLECTION", "StatlQAi123")
 
 def load_manifest():
     if MANIFEST_FILE.exists():
@@ -46,7 +46,7 @@ def ingest_document(file_path: Path, client: chromadb.HttpClient):
         with open(file_path, "r", encoding="utf-8") as f:
             pages = [{"page_num": 1, "text": f.read().strip()}]
             
-    doc_id = str(uuid.uuid4())
+    doc_id = hashlib.sha256(file_path.read_bytes()).hexdigest()
     total_chunks = 0
     
     splitter = RecursiveCharacterTextSplitter(
@@ -80,7 +80,7 @@ def ingest_document(file_path: Path, client: chromadb.HttpClient):
         ]
         
         # Add to Chroma
-        collection.add(
+        collection.upsert(
             documents=chunks,
             metadatas=metadatas,
             ids=ids
@@ -89,6 +89,7 @@ def ingest_document(file_path: Path, client: chromadb.HttpClient):
 
     # Record in manifest
     manifest = load_manifest()
+    manifest["ingested_documents"] = [item for item in manifest["ingested_documents"] if item.get("document_id") != doc_id]
     manifest["ingested_documents"].append({
         "document_id": doc_id,
         "title": file_path.stem.replace("_", " ").title(),

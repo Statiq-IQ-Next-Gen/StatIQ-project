@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { getSession } from "@/lib/auth/session";
 import { db } from "@/db";
 import { tutorConversations } from "@/db/schema/tutor";
@@ -6,7 +7,8 @@ import { eq, desc } from "drizzle-orm";
 
 export async function GET(req: NextRequest) {
   const session = await getSession(req);
-  const userId = session?.userId || "emp-ananya";
+  if (!session?.userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const userId = session.userId;
 
   try {
     const conversations = await db
@@ -21,41 +23,32 @@ export async function GET(req: NextRequest) {
       .limit(50);
 
     return NextResponse.json({ conversations });
-  } catch (error) {
-    return NextResponse.json({
-      conversations: [
-        { id: "conv-cpi-wpi", title: "CPI vs WPI Calculation", updatedAt: new Date().toISOString() },
-        { id: "conv-plfs", title: "PLFS Multiplier Weights", updatedAt: new Date(Date.now() - 86400000).toISOString() },
-      ]
-    });
+  } catch {
+    return NextResponse.json({ error: "Failed to load conversations." }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   const session = await getSession(req);
-  const userId = session?.userId || "emp-ananya";
+  if (!session?.userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const userId = session.userId;
 
   try {
-    const [conversation] = await db
+    const conversationId = randomUUID();
+    const createdAt = new Date();
+    await db
       .insert(tutorConversations)
       .values({
+        id: conversationId,
         userId,
         title: "New Conversation",
-      })
-      .returning({
-        id: tutorConversations.id,
-        title: tutorConversations.title,
-        updatedAt: tutorConversations.updatedAt,
+        createdAt,
+        updatedAt: createdAt,
       });
+    const conversation = { id: conversationId, title: "New Conversation", updatedAt: createdAt };
 
     return NextResponse.json({ conversation });
-  } catch (error) {
-    return NextResponse.json({
-      conversation: {
-        id: `conv-${Date.now()}`,
-        title: "New Conversation",
-        updatedAt: new Date().toISOString(),
-      }
-    });
+  } catch {
+    return NextResponse.json({ error: "Failed to create conversation." }, { status: 500 });
   }
 }

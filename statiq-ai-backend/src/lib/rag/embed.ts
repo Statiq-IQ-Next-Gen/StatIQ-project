@@ -1,4 +1,5 @@
 import { db } from "@/db";
+import { randomUUID } from "node:crypto";
 import { documentChunks, documentEmbeddings, documents } from "@/db/schema";
 import { sql, eq } from "drizzle-orm";
 import { chunkText } from "./chunk";
@@ -42,20 +43,21 @@ export async function indexDocument(documentId: string, extractedText: string) {
     const chunks = chunkText(extractedText);
 
     for (const chunk of chunks) {
-      const [row] = await db
+      const chunkId = randomUUID();
+      await db
         .insert(documentChunks)
         .values({
+          id: chunkId,
           documentId,
           chunkIndex: chunk.chunkIndex,
           content: chunk.content,
           tokenCount: chunk.tokenEstimate,
-        })
-        .returning();
+        });
 
       const embedding = await embedText(chunk.content);
 
       await db.insert(documentEmbeddings).values({
-        chunkId: row.id,
+        chunkId,
         embedding,
         embeddingModel: EMBEDDING_MODEL,
       });

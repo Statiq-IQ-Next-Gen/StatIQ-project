@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Sora:wght@400;600;700&display=swap");
 @import "tailwindcss";
 
 @theme inline {
@@ -73,6 +74,9 @@
 }
 
 :root {
+  --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sora: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-jetbrains: "JetBrains Mono", ui-monospace, monospace;
   /* Premium Professional Light Theme Tokens */
   --theme-surface-container: #f9fafb;
   --theme-on-primary: #ffffff;

@@ -1,6 +1,8 @@
 import { db } from "@/db";
 import { mospiWpiRecords, integrationSyncLogs } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
 
 const BASE_URL = process.env.MOSPI_API_BASE_URL ?? "https://api.mospi.gov.in";
 const TOKEN = process.env.MOSPI_API_TOKEN;
@@ -61,10 +63,10 @@ export async function fetchWpiRecords(filters: WPIFilters): Promise<RawWpiRecord
 
 /** Syncs WPI records into the `mospi_wpi_records` cache table with provenance. */
 export async function syncWpiRecords(filters: WPIFilters) {
-  const [log] = await db
+  const logId = randomUUID();
+  await db
     .insert(integrationSyncLogs)
-    .values({ source: "MoSPI WPI API", resource: "wpi", status: "RUNNING" })
-    .returning();
+    .values({ id: logId, source: "MoSPI WPI API", resource: "wpi", status: "RUNNING" });
 
   try {
     const records = await fetchWpiRecords(filters);
@@ -82,15 +84,7 @@ export async function syncWpiRecords(filters: WPIFilters) {
           value: r.value != null ? String(r.value) : null,
           unit: r.unit ?? null,
         })
-        .onConflictDoUpdate({
-          target: [
-            mospiWpiRecords.year,
-            mospiWpiRecords.month,
-            mospiWpiRecords.majorGroup,
-            mospiWpiRecords.groupName,
-            mospiWpiRecords.subgroup,
-            mospiWpiRecords.item,
-          ],
+        .onDuplicateKeyUpdate({
           set: { value: r.value != null ? String(r.value) : null, fetchedAt: new Date() },
         });
     }
@@ -103,14 +97,14 @@ export async function syncWpiRecords(filters: WPIFilters) {
         recordsUpserted: records.length,
         finishedAt: new Date(),
       })
-      .where(eq(integrationSyncLogs.id, log.id));
+      .where(eq(integrationSyncLogs.id, logId));
 
     return { fetched: records.length };
   } catch (err) {
     await db
       .update(integrationSyncLogs)
       .set({ status: "FAILED", errorMessage: (err as Error).message, finishedAt: new Date() })
-      .where(eq(integrationSyncLogs.id, log.id));
+      .where(eq(integrationSyncLogs.id, logId));
     throw err;
   }
 }

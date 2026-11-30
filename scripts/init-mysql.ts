@@ -1,7 +1,8 @@
 import mysql from "mysql2/promise";
 
 async function init() {
-  const dbUrl = process.env.DATABASE_URL || "mysql://root:123ewq@127.0.0.1:3306/statiq_ai";
+  const dbUrl = process.env.DATABASE_URL;
+  if (!dbUrl) throw new Error("DATABASE_URL must be provided explicitly.");
   
   // Parse connection URL
   const parsed = new URL(dbUrl);
@@ -11,7 +12,9 @@ async function init() {
   const password = parsed.password ? decodeURIComponent(parsed.password) : "";
   const database = (parsed.pathname || "/statiq_ai").replace(/^\//, "") || "statiq_ai";
 
-  console.log(`Connecting to MySQL server at ${host}:${port} as ${user}...`);
+  if (!['localhost', '127.0.0.1', '::1'].includes(host)) {
+    throw new Error("db:init only creates a database on loopback. Use the reviewed migration workflow for remote servers.");
+  }
 
   try {
     const connection = await mysql.createConnection({
@@ -21,7 +24,7 @@ async function init() {
       password,
     });
 
-    console.log(`Creating database \`${database}\` if it does not exist...`);
+    console.log(`Creating local database \`${database}\` if it does not exist...`);
     await connection.query(
       `CREATE DATABASE IF NOT EXISTS \`${database}\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
     );

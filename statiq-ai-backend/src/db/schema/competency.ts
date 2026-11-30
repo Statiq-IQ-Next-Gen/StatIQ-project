@@ -29,20 +29,20 @@ export const competencies = mysqlTable("competencies", {
   measurementMethod: varchar("measurement_method", { length: 255 }),
   defaultTargetLevel: int("default_target_level").notNull().default(70),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-}, (t) => [
-  unique("competencies_name_unique").on(t.name),
-  index("competencies_category_idx").on(t.categoryId),
-  index("competencies_domain_idx").on(t.domain),
-]);
+}, (t) => ({
+  config0: unique("competencies_name_unique").on(t.name),
+  config1: index("competencies_category_idx").on(t.categoryId),
+  config2: index("competencies_domain_idx").on(t.domain),
+}));
 
 export const activityCompetencies = mysqlTable("activity_competencies", {
   activityId: varchar("activity_id", { length: 36 }).notNull(),
   competencyId: varchar("competency_id", { length: 36 }).notNull(),
   requiredLevel: int("required_level").notNull(),
-}, (t) => [
-  unique("activity_competency_pk").on(t.activityId, t.competencyId),
-  index("activity_competencies_activity_idx").on(t.activityId),
-]);
+}, (t) => ({
+  config0: unique("activity_competency_pk").on(t.activityId, t.competencyId),
+  config1: index("activity_competencies_activity_idx").on(t.activityId),
+}));
 
 export const roleCompetencies = mysqlTable("role_competencies", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -51,10 +51,10 @@ export const roleCompetencies = mysqlTable("role_competencies", {
   requiredLevel: int("required_level").notNull(),
   weight: decimal("weight", { precision: 4, scale: 3 }).notNull().default("1.000"),
   isCritical: int("is_critical").notNull().default(0),
-}, (t) => [
-  unique("role_competency_unique").on(t.jobRoleId, t.competencyId),
-  index("role_competencies_role_idx").on(t.jobRoleId),
-]);
+}, (t) => ({
+  config0: unique("role_competency_unique").on(t.jobRoleId, t.competencyId),
+  config1: index("role_competencies_role_idx").on(t.jobRoleId),
+}));
 
 export const employeeCompetencies = mysqlTable("employee_competencies", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -67,11 +67,11 @@ export const employeeCompetencies = mysqlTable("employee_competencies", {
   lastAssessedAt: timestamp("last_assessed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-}, (t) => [
-  unique("employee_competency_unique").on(t.employeeId, t.competencyId),
-  index("employee_competencies_employee_idx").on(t.employeeId),
-  index("employee_competencies_competency_idx").on(t.competencyId),
-]);
+}, (t) => ({
+  config0: unique("employee_competency_unique").on(t.employeeId, t.competencyId),
+  config1: index("employee_competencies_employee_idx").on(t.employeeId),
+  config2: index("employee_competencies_competency_idx").on(t.competencyId),
+}));
 
 export const competencyScoreHistory = mysqlTable("competency_score_history", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -83,9 +83,9 @@ export const competencyScoreHistory = mysqlTable("competency_score_history", {
   assessmentWeight: decimal("assessment_weight", { precision: 4, scale: 3 }),
   algorithmVersion: varchar("algorithm_version", { length: 20 }).notNull().default("v1"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-}, (t) => [
-  index("score_history_ec_idx").on(t.employeeCompetencyId),
-]);
+}, (t) => ({
+  config0: index("score_history_ec_idx").on(t.employeeCompetencyId),
+}));
 
 // ─── Relations ────────────────────────────────────────────────────────────────
 

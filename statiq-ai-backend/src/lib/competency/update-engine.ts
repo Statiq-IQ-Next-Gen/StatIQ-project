@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { employeeCompetencies, competencyScoreHistory } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
 
 const ALGORITHM_VERSION = "v1";
 
@@ -53,17 +54,18 @@ export async function updateCompetencyScore(input: UpdateCompetencyInput) {
         .where(eq(employeeCompetencies.id, existing.id));
       employeeCompetencyId = existing.id;
     } else {
-      const [created] = await tx
+      const createdId = randomUUID();
+      await tx
         .insert(employeeCompetencies)
         .values({
+          id: createdId,
           employeeId,
           competencyId,
           currentScore: newScore,
           trend,
           lastAssessedAt: new Date(),
-        })
-        .returning();
-      employeeCompetencyId = created.id;
+        });
+      employeeCompetencyId = createdId;
     }
 
     await tx.insert(competencyScoreHistory).values({

@@ -14,7 +14,25 @@ export interface SessionUser {
   role: "SUPER_ADMIN" | "ORG_ADMIN" | "TRAINER" | "LEARNER" | "CONTENT_MANAGER";
 }
 
-const AUTH_SECRET = process.env.AUTH_SECRET ?? "dev-statiq-auth-secret-change-me";
+type SessionRole = SessionUser["role"];
+
+function isSessionRole(value: string): value is SessionRole {
+  return ["SUPER_ADMIN", "ORG_ADMIN", "TRAINER", "LEARNER", "CONTENT_MANAGER"].includes(value);
+}
+
+function authSecret() {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("AUTH_SECRET must be configured in production");
+    }
+    return "dev-statiq-auth-secret-change-me";
+  }
+  if (process.env.NODE_ENV === "production" && secret.length < 32) {
+    throw new Error("AUTH_SECRET must contain at least 32 characters in production");
+  }
+  return secret;
+}
 
 export async function getSession(req: NextRequest): Promise<SessionUser | null> {
   const token =
@@ -24,31 +42,35 @@ export async function getSession(req: NextRequest): Promise<SessionUser | null> 
   if (!token) return null;
 
   try {
-    const payload = jwt.verify(token, AUTH_SECRET) as Record<string, unknown>;
-    
-    // Optional check against database if session table is populated
-    try {
-      const db = getDb();
-      const [activeSession] = await db.select().from(sessions).where(eq(sessions.token, token)).limit(1);
-      if (activeSession && new Date() > activeSession.expiresAt) {
-        return null;
-      }
-    } catch {
-      // ignore DB connection or schema issues
-    }
-
+    const payload = jwt.verify(token, authSecret()) as Record<string, unknown>;
     const id = String(payload.userId ?? payload.id ?? payload.sub ?? "");
-    const roleRaw = String(payload.role || "LEARNER").toUpperCase();
     if (!id) return null;
+
+    // A valid signature alone is insufficient: require a persisted, unexpired
+    // session and an active account so logout/revocation and role changes apply.
+    const db = getDb();
+    const [activeSession] = await db
+      .select({ userId: sessions.userId, expiresAt: sessions.expiresAt })
+      .from(sessions)
+      .where(eq(sessions.token, token))
+      .limit(1);
+    if (!activeSession || activeSession.userId !== id || activeSession.expiresAt <= new Date()) return null;
+
+    const [account] = await db
+      .select({ role: users.role, isActive: users.isActive, email: users.email, organizationId: users.organizationId })
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+    if (!account?.isActive || !isSessionRole(account.role)) return null;
 
     return {
       userId: id,
       id,
-      email: payload.email ? String(payload.email) : undefined,
+      email: account.email,
       name: payload.name ? String(payload.name) : undefined,
       employeeId: payload.employeeId ? String(payload.employeeId) : (id.startsWith("emp-") ? id : undefined),
-      organizationId: payload.organizationId ? String(payload.organizationId) : undefined,
-      role: (roleRaw === "LEARNER" || roleRaw === "TRAINER" || roleRaw === "ORG_ADMIN" || roleRaw === "SUPER_ADMIN" ? roleRaw : "LEARNER") as SessionUser["role"],
+      organizationId: account.organizationId ?? undefined,
+      role: account.role,
     };
   } catch {
     return null;
@@ -100,7 +122,7 @@ export function signSession(
       employeeId: user.employeeId,
       organizationId: user.organizationId,
     },
-    AUTH_SECRET,
+    authSecret(),
     { expiresIn },
   );
 }

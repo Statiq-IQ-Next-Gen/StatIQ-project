@@ -24,9 +24,9 @@ export const assessments = mysqlTable("assessments", {
   passingScore: int("passing_score").default(60),
   createdByEmployeeId: varchar("created_by_employee_id", { length: 36 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-}, (t) => [
-  index("assessments_competency_idx").on(t.competencyId),
-]);
+}, (t) => ({
+  config0: index("assessments_competency_idx").on(t.competencyId),
+}));
 
 export const questions = mysqlTable("questions", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -44,19 +44,19 @@ export const questions = mysqlTable("questions", {
   reviewStatus: varchar("review_status", { length: 20 }).notNull().default("PENDING_REVIEW"),
   reviewedByEmployeeId: varchar("reviewed_by_employee_id", { length: 36 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-}, (t) => [
-  index("questions_competency_idx").on(t.competencyId),
-  index("questions_review_idx").on(t.reviewStatus),
-]);
+}, (t) => ({
+  config0: index("questions_competency_idx").on(t.competencyId),
+  config1: index("questions_review_idx").on(t.reviewStatus),
+}));
 
 export const assessmentQuestions = mysqlTable("assessment_questions", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
   assessmentId: varchar("assessment_id", { length: 36 }).notNull(),
   questionId: varchar("question_id", { length: 36 }).notNull(),
   orderIndex: int("order_index").notNull().default(0),
-}, (t) => [
-  index("assessment_questions_assessment_idx").on(t.assessmentId),
-]);
+}, (t) => ({
+  config0: index("assessment_questions_assessment_idx").on(t.assessmentId),
+}));
 
 export const assessmentAttempts = mysqlTable("assessment_attempts", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -71,10 +71,10 @@ export const assessmentAttempts = mysqlTable("assessment_attempts", {
   submissionReason: varchar("submission_reason", { length: 50 }).default("NORMAL"),
   currentAnswers: json("current_answers"),
   questionSequence: json("question_sequence"),
-}, (t) => [
-  index("attempts_employee_idx").on(t.employeeId),
-  index("attempts_assessment_idx").on(t.assessmentId),
-]);
+}, (t) => ({
+  config0: index("attempts_employee_idx").on(t.employeeId),
+  config1: index("attempts_assessment_idx").on(t.assessmentId),
+}));
 
 export const assessmentIntegrityEvents = mysqlTable("assessment_integrity_events", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -85,11 +85,11 @@ export const assessmentIntegrityEvents = mysqlTable("assessment_integrity_events
   violationCount: int("violation_count").default(0).notNull(),
   metadata: json("metadata"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-}, (t) => [
-  index("integrity_events_attempt_idx").on(t.attemptId),
-  index("integrity_events_employee_idx").on(t.employeeId),
-  index("integrity_events_assessment_idx").on(t.assessmentId),
-]);
+}, (t) => ({
+  config0: index("integrity_events_attempt_idx").on(t.attemptId),
+  config1: index("integrity_events_employee_idx").on(t.employeeId),
+  config2: index("integrity_events_assessment_idx").on(t.assessmentId),
+}));
 
 export const assessmentAnswers = mysqlTable("assessment_answers", {
   id: varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -99,9 +99,9 @@ export const assessmentAnswers = mysqlTable("assessment_answers", {
   isCorrect: boolean("is_correct"),
   answeredAt: timestamp("answered_at").defaultNow().notNull(),
   timeTakenSeconds: int("time_taken_seconds"),
-}, (t) => [
-  index("answers_attempt_idx").on(t.attemptId),
-]);
+}, (t) => ({
+  config0: index("answers_attempt_idx").on(t.attemptId),
+}));
 
 // ─── Relations ────────────────────────────────────────────────────────────────
 

@@ -3,6 +3,7 @@ import { db } from "@/db/store";
 import { getSession } from "@/lib/auth/session";
 
 const NEXTGEN_ENGINE_URL =
+  process.env.NEXTGEN_ENGINE_URL ||
   process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL ||
   "http://127.0.0.1:8001";
 
@@ -28,6 +29,13 @@ const APPLICATION_TO_RESEARCH: Record<string, string> = {
   "c-comm": "BEH001",
   "c-lead": "BEH002",
   "c-coord": "BEH003",
+};
+const engineHeaders = {
+  Accept: "application/json",
+  "Content-Type": "application/json",
+  ...(process.env.NEXTGEN_ENGINE_TOKEN
+    ? { Authorization: `Bearer ${process.env.NEXTGEN_ENGINE_TOKEN}` }
+    : {}),
 };
 
 export async function GET(request: Request) {
@@ -183,11 +191,9 @@ export async function GET(request: Request) {
       `${NEXTGEN_ENGINE_URL}/api/v1/live-recommendations`,
       {
         method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
+        headers: engineHeaders,
         cache: "no-store",
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           learner_id: employee.id,
           role: employee.targetRoleId,

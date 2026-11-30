@@ -40,7 +40,7 @@ async function generateWithLocalEngine(
   messages: Array<{ role: string; content: string }>,
   systemInstruction: string
 ): Promise<{ answer: string; model: string }> {
-  const NEXTGEN_URL = process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL || "http://127.0.0.1:8001";
+  const NEXTGEN_URL = process.env.NEXTGEN_ENGINE_URL || process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL || "http://127.0.0.1:8001";
   
   const apiMessages = [
     { role: "system", content: systemInstruction },
@@ -51,13 +51,19 @@ async function generateWithLocalEngine(
   try {
     res = await fetch(`${NEXTGEN_URL}/api/v1/tutor/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(process.env.NEXTGEN_ENGINE_TOKEN
+          ? { Authorization: `Bearer ${process.env.NEXTGEN_ENGINE_TOKEN}` }
+          : {}),
+      },
       body: JSON.stringify({
         messages: apiMessages,
         temperature: 0.25,
         max_tokens: 1024
       }),
-      cache: "no-store"
+      cache: "no-store",
+      signal: AbortSignal.timeout(30000)
     });
   } catch (err: any) {
     throw new Error(`Failed to connect to local NextGen engine. Is it running? ${err.message}`);

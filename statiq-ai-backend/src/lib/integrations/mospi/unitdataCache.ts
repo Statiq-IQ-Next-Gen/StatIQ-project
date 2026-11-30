@@ -43,8 +43,7 @@ export async function cacheDatasets(rows: Record<string, unknown>[]) {
         metadata: row,
         lastSyncedAt: new Date(),
       })
-      .onConflictDoUpdate({
-        target: unitdataDatasets.externalId,
+      .onDuplicateKeyUpdate({
         set: {
           name: title.slice(0, 500),
           title: title.slice(0, 500),
@@ -85,8 +84,7 @@ export async function cacheFiles(datasetExternalId: string, files: Record<string
         metadata: file,
         lastSyncedAt: new Date(),
       })
-      .onConflictDoUpdate({
-        target: [unitdataFiles.datasetId, unitdataFiles.fileName],
+      .onDuplicateKeyUpdate({
         set: {
           format: pick(file, ["dctype", "format", "type"]),
           sizeBytes: file.size != null ? Number(file.size) || null : null,

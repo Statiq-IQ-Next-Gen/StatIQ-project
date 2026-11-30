@@ -18,18 +18,13 @@ export function getDb() {
     throw new Error("DATABASE_URL is not set");
   }
 
-  const pool =
-    global.__statiq_mysql_pool ??
-    mysql.createPool({
+  const pool = (global.__statiq_mysql_pool ??= mysql.createPool({
       uri: connectionString,
       waitForConnections: true,
       connectionLimit: process.env.NODE_ENV === "production" ? 5 : 2,
       queueLimit: 0,
-    });
-
-  if (process.env.NODE_ENV !== "production") {
-    global.__statiq_mysql_pool = pool;
-  }
+      connectTimeout: 10_000,
+    }));
 
   return drizzle({ client: pool, schema, mode: "default" });
 }

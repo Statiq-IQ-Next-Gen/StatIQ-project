@@ -3,7 +3,6 @@ import { GoogleGenAI } from "@google/genai";
 const GEMINI_API_KEY =
   process.env.GEMINI_API_KEY ||
   process.env.GOOGLE_GENAI_API_KEY ||
-  process.env.NEXT_PUBLIC_GEMINI_API_KEY ||
   "";
 
 let genAIInstance: GoogleGenAI | null = null;

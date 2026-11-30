@@ -1,4 +1,5 @@
 const NEXTGEN_ENGINE_URL =
+  process.env.NEXTGEN_ENGINE_URL ||
   process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL ||
   "http://127.0.0.1:8001";
 
@@ -76,8 +77,12 @@ async function nextgenFetch<T>(
       method: "GET",
       headers: {
         Accept: "application/json",
+        ...(process.env.NEXTGEN_ENGINE_TOKEN
+          ? { Authorization: `Bearer ${process.env.NEXTGEN_ENGINE_TOKEN}` }
+          : {}),
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(10000),
     }
   );
 

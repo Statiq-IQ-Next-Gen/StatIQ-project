@@ -1,62 +1,38 @@
 import "dotenv/config";
-import { db } from "../db/index.js";
-import { users } from "../db/schema/index.js";
-import { eq, sql } from "drizzle-orm";
+import mysql from "mysql2/promise";
+import type { RowDataPacket } from "mysql2";
 
 async function verify() {
-  console.log("Verifying Database Connection...");
-  
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error("DATABASE_URL is not set");
+  const connection = await mysql.createConnection(connectionString);
+
   try {
     const start = Date.now();
-    const result = await db.execute(sql`SELECT current_database() as db, current_user as usr, version() as ver;`);
+    const [metadataRows] = await connection.query<RowDataPacket[]>(
+      "SELECT 1 AS connectionOk, DATABASE() AS databaseName, VERSION() AS serverVersion",
+    );
+    const metadata = metadataRows[0];
     const latencyMs = Date.now() - start;
-    
-    console.log("Database connection: SUCCESS");
-    console.log("Host: localhost");
-    console.log("Port: 5432");
-    console.log("Database:", result[0].db);
-    console.log("User:", result[0].usr);
-    console.log("Version:", result[0].ver);
-    console.log(`Latency: ${latencyMs}ms`);
 
-    console.log("\nVerifying Tables...");
-    const tables = await db.execute(sql`SELECT table_name FROM information_schema.tables WHERE table_schema='public';`);
-    console.log(`Found ${tables.length} tables.`);
-
-    console.log("\nVerifying Auth / Demo Users...");
-    const demoUsers = await db.select().from(users);
-    console.log(`Found ${demoUsers.length} users.`);
-    for (const u of demoUsers) {
-      console.log(`- ${u.email} (${u.role})`);
+    if (Number(metadata?.connectionOk) !== 1 || !metadata?.databaseName) {
+      throw new Error("SELECT 1 failed or the connection did not select a database");
     }
 
-    console.log("\nVerifying CRUD...");
-    // Create
-    const [newUser] = await db.insert(users).values({
-      email: "test_crud@statiq.demo",
-      passwordHash: "test_hash",
-      role: "LEARNER",
-    }).returning();
-    console.log(`Created test user: ${newUser.id}`);
+    const [tableRows] = await connection.query<RowDataPacket[]>(
+      "SELECT COUNT(*) AS tableCount FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'",
+    );
 
-    // Read
-    const readUser = await db.select().from(users).where(eq(users.id, newUser.id));
-    console.log(`Read test user: ${readUser[0].email}`);
-
-    // Update
-    await db.update(users).set({ role: "TRAINER" }).where(eq(users.id, newUser.id));
-    const updatedUser = await db.select().from(users).where(eq(users.id, newUser.id));
-    console.log(`Updated test user role: ${updatedUser[0].role}`);
-
-    // Delete
-    await db.delete(users).where(eq(users.id, newUser.id));
-    console.log("Deleted test user.");
-
-    console.log("\nAll verifications passed successfully!");
-    process.exit(0);
+    console.log("MySQL connection: PASS");
+    console.log(`Selected database: ${metadata.databaseName}`);
+    console.log(`Server version: ${metadata.serverVersion}`);
+    console.log(`SELECT 1 latency: ${latencyMs}ms`);
+    console.log(`Base table count: ${Number(tableRows[0]?.tableCount ?? 0)}`);
   } catch (error) {
-    console.error("Verification failed:", error);
-    process.exit(1);
+    console.error("Read-only database verification failed:", error instanceof Error ? error.message : "Unknown error");
+    process.exitCode = 1;
+  } finally {
+    await connection.end();
   }
 }
 

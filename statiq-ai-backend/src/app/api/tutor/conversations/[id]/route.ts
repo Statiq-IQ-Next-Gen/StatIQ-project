@@ -33,7 +33,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         id: tutorMessages.id,
         role: tutorMessages.role,
         content: tutorMessages.content,
-        sources: tutorMessages.sourceMetadata,
+        sources: tutorMessages.metadata,
         createdAt: tutorMessages.createdAt,
       })
       .from(tutorMessages)
@@ -55,19 +55,21 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   const id = (await params).id;
 
   try {
-    const result = await db
-      .delete(tutorConversations)
-      .where(
-        and(
-          eq(tutorConversations.id, id),
-          eq(tutorConversations.userId, session.userId)
-        )
-      )
-      .returning({ id: tutorConversations.id });
+    const whereOwnedConversation = and(
+      eq(tutorConversations.id, id),
+      eq(tutorConversations.userId, session.userId)
+    );
+    const [conversation] = await db
+      .select({ id: tutorConversations.id })
+      .from(tutorConversations)
+      .where(whereOwnedConversation)
+      .limit(1);
 
-    if (result.length === 0) {
+    if (!conversation) {
       return NextResponse.json({ error: "Not found or not authorized" }, { status: 404 });
     }
+
+    await db.delete(tutorConversations).where(whereOwnedConversation);
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -5,6 +5,12 @@ import { getDb, hasDatabaseUrl } from "@/db";
 import { employees, users, sessions } from "@/db/schema";
 import { signSession } from "@/lib/auth/session";
 
+type SessionRole = Parameters<typeof signSession>[0]["role"];
+
+function isSessionRole(value: string): value is SessionRole {
+  return ["LEARNER", "SUPER_ADMIN", "ORG_ADMIN", "TRAINER", "CONTENT_MANAGER"].includes(value);
+}
+
 export async function POST(req: NextRequest) {
   if (!hasDatabaseUrl()) {
     return NextResponse.json(
@@ -25,6 +31,9 @@ export async function POST(req: NextRequest) {
   if (!user || !user.isActive) {
     return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
   }
+  if (!isSessionRole(user.role)) {
+    return NextResponse.json({ error: "Account role is not configured." }, { status: 403 });
+  }
 
   const ok = await bcrypt.compare(password, user.passwordHash);
   if (!ok) {
@@ -37,7 +46,7 @@ export async function POST(req: NextRequest) {
     .where(eq(employees.userId, user.id))
     .limit(1);
 
-  const sessionUser = {
+  const sessionUser: Parameters<typeof signSession>[0] = {
     id: user.id,
     email: user.email,
     name: employee?.fullName ?? user.email,
@@ -73,7 +82,7 @@ export async function POST(req: NextRequest) {
     token,
     redirect,
     user: sessionUser,
-    source: "postgres",
+    source: "mysql",
   });
   response.cookies.set("statiq_session", token, {
     httpOnly: true,
