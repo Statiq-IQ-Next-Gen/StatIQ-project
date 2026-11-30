@@ -1,6 +1,6 @@
 # Task 3 execution report
 
-**Status: PARTIAL — not production-ready.** Work continued on `chore/railway-monorepo-readiness`; recovery branch publication and GitHub Actions verification remain pending.
+**Status: PARTIAL — not production-ready.** Recovery branch `fix/mysql-drizzle-railway-readiness` is published; draft [PR #1](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/pull/1) is open. Initial Actions run [46398178120](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46398178120) on commit `4c831c3a5536e2493dc5423b0b1e55ebfa5ac133` failed root/database `npm ci` because the optional CUDA ONNX Runtime download returned 404. API and Python jobs passed. CI now skips only the optional CUDA EP install on CPU CI/build paths; follow-up run is pending.
 
 ## Root causes and fixes
 
@@ -35,7 +35,7 @@ Different Drizzle versions remain: root `drizzle-orm` `^0.44.5` and kit `^0.31.1
 | Backend `npm run build` | PASS, 26 routes |
 | Root `npm ci` | PASS, 515 packages installed; npm reported 23 vulnerabilities (13 moderate, 7 high, 3 critical); install scripts for some packages were blocked by the host npm policy |
 | Backend `npm ci` | PASS, 230 packages installed; npm reported 18 vulnerabilities (8 moderate, 8 high, 2 critical); install scripts for esbuild packages were blocked by the host npm policy |
-| Disposable MySQL migration rehearsal | Pending GitHub Actions run; Docker unavailable locally |
+| Disposable MySQL migration rehearsal | First run blocked at `npm ci` by optional CUDA ONNX download; workflow fix pushed for rerun. Docker unavailable locally |
 | Railway private MySQL check | NOT VERIFIED |
 
 No GitHub Actions URL or deployment SHA is available until the recovery branch is pushed and CI completes. No Railway deployment was made. Existing `statiq-api` is OFFLINE/NOT DEPLOYED; `statiq-web` is NOT DEPLOYED and has no public URL. The staged API config remains unapplied.

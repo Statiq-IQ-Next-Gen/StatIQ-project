@@ -13,6 +13,8 @@ permissions:
 jobs:
   web:
     runs-on: ubuntu-latest
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,6 +61,7 @@ jobs:
     env:
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/statiq_test
       NODE_ENV: test
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
