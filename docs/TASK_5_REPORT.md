@@ -20,9 +20,11 @@
 | Root production build | Passed; 117 routes generated; Chroma dynamic-import warning remains |
 | Backend typecheck | Passed |
 | Backend production build | Passed; 26 routes generated; Next ESLint plugin warning remains |
-| npm audit | Could not refresh during this run: `registry.npmjs.org` DNS lookup failed |
+| npm audit | Could not refresh locally: `registry.npmjs.org` DNS lookup failed |
 
 The last successful audit after the code/lockfile updates recorded zero production findings in both packages, zero total findings in the backend, and four moderate root development-only findings from drizzle-kit/esbuild. The current audit could not be refreshed because the execution environment cannot resolve npm registry DNS; do not treat the earlier numbers as a new audit result.
+
+The first Task 5 Actions run, [46443522357](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46443522357) on `bde875883c054fa2db63403a85d3872de3be38eb`, failed: CI's npm 10 could not install the root npm 12 lockfile, and backend typecheck found a `mysql2` type import resolving outside the backend package. The shared TLS helper now exports a local structural type, removing the package-root resolution issue. The root web CI and Docker build are being pinned to Node 24 and npm 12.0.2 to match the lockfile's generating toolchain. The adjusted CI run is pending.
 
 ## Railway and database evidence
 

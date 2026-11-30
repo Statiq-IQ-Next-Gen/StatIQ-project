@@ -1,14 +1,14 @@
-FROM node:22-bookworm-slim AS build
+FROM node:24-bookworm-slim AS build
 WORKDIR /app
 ENV ONNXRUNTIME_NODE_INSTALL_CUDA=skip
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm install --global npm@12.0.2 && npm ci
 COPY . .
 ARG BACKEND_URL=http://127.0.0.1:4000
 ENV BACKEND_URL=$BACKEND_URL
 RUN npm run build
 
-FROM node:22-bookworm-slim AS runtime
+FROM node:24-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/package.json ./package.json

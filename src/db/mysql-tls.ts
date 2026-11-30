@@ -1,6 +1,19 @@
 import { readFileSync } from "node:fs";
 import { X509Certificate } from "node:crypto";
-import type { ConnectionOptions } from "mysql2";
+
+export type MysqlConnectionOptions = {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  database?: string;
+  ssl?: {
+    ca: string;
+    rejectUnauthorized: true;
+    verifyIdentity: true;
+    minVersion: "TLSv1.2";
+  };
+};
 
 const CERTIFICATE_PATTERN = /-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g;
 
@@ -39,7 +52,7 @@ function loadConfiguredCa(environment: MysqlEnvironment): string | undefined {
 export function mysqlConnectionOptions(
   connectionString: string,
   environment: MysqlEnvironment = process.env,
-): ConnectionOptions {
+): MysqlConnectionOptions {
   let url: URL;
   try {
     url = new URL(connectionString);
@@ -81,7 +94,7 @@ export function mysqlConnectionOptions(
     }
   }
 
-  const options: ConnectionOptions = {
+  const options: MysqlConnectionOptions = {
     host: url.hostname,
     port: url.port ? Number(url.port) : 3306,
     user: decodeURIComponent(url.username),

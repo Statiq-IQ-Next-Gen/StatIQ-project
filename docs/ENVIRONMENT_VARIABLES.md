@@ -5,6 +5,7 @@ Set secrets in Railway service variables or a local untracked `.env`. Never comm
 | Variable | Service | Required | Purpose / production value |
 |---|---|---:|---|
 | `PORT` | Web, API, engine, MCP | Railway-provided | Listener port. Each container binds `0.0.0.0`. |
+| Node/npm runtime | Root web | Node 24+, npm 12.0.2 | Root `package.json` pins this toolchain for lockfile reproducibility; backend remains a separate Node 22 package. |
 | `DATABASE_URL` | Web and API | Yes for DB routes | MySQL URL. Railway may expose `MYSQL_URL`; map the managed MySQL service's private URL into `DATABASE_URL`. |
 | `MYSQL_SSL_CA` | Web and API | Required in production | Trusted PEM CA/chain for strict MySQL TLS; use only one of the three `MYSQL_SSL_CA*` settings. |
 | `MYSQL_SSL_CA_BASE64` | Web and API | Alternative | Base64-encoded trusted PEM bundle when multiline service variables are unsuitable. |
