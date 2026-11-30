@@ -23,7 +23,7 @@ async function main() {
   serverUrl.pathname = "/";
   const server = await mysql.createConnection(serverUrl.toString());
   try {
-    const sentinelId = `rehearsal-${randomUUID()}`;
+    const sentinelId = randomUUID();
     await appDb.execute(
       "INSERT INTO users (id, email, password_hash, role) VALUES (?, ?, ?, ?)",
       [sentinelId, `${sentinelId}@example.invalid`, "synthetic-rehearsal-only", "LEARNER"],
