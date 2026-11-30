@@ -44,6 +44,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      - name: Validate Railway API image packaging
+        working-directory: ${{ github.workspace }}
+        run: docker build --target runtime -f statiq-ai-backend/Dockerfile .
 
   database:
     runs-on: ubuntu-latest

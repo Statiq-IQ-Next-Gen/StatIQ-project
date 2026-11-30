@@ -2,6 +2,8 @@
 .github
 .agents
 .codex
+.local
+**/.local
 node_modules
 **/node_modules
 .next
@@ -28,3 +30,5 @@ nextgen-engine/*.zip
 nextgen-engine/models
 nextgen-engine/*.gguf
 scratch
+src/db/__fixtures__
+**/src/db/__fixtures__
