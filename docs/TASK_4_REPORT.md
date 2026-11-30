@@ -1,6 +1,6 @@
 # Task 4 execution report
 
-**Status: PARTIAL — production release is blocked.** This report records the verified state on 30 November 2026. The recovery branch remains `fix/mysql-drizzle-railway-readiness`; PR [#1](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/pull/1) is open, draft, and unmerged. Its head is `c27fac862e1baa8119d555633bb6f7bbddeb25ab`, base is `main`, and GitHub reports it mergeable. There are no submitted reviews or inline review threads. Latest Actions run [46401237935](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46401237935) completed successfully with all four jobs on that head.
+**Status: PARTIAL — production release is blocked.** This report records the verified state on 30 November 2026. The recovery branch remains `fix/mysql-drizzle-railway-readiness`; PR [#1](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/pull/1) is open, draft, and unmerged. Its current head is `29b4eac537145f59522242a079593a70b81c890f`, base is `main`, and GitHub reports it mergeable. There are no submitted reviews or inline review threads. Latest Actions run [46407830600](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46407830600) completed successfully with all four jobs on that head.
 
 ## Security audit and updates
 
@@ -8,7 +8,7 @@ Fresh npm audits initially reported 23 root findings (13 moderate, 7 high, 3 cri
 
 The updates patched root Next.js and Zod, and backend Next.js and MCP SDK. The root and backend lockfiles changed; package manifests were not widened and no `--force` major upgrade was used. Remaining production high findings include Drizzle ORM in both apps, the root Chroma embedding/sharp chain, and backend PostCSS/Zod. npm did not offer a non-breaking fix for those Drizzle, Chroma/sharp, or backend Zod findings. Full details and release risk are in [DEPENDENCY_SECURITY.md](DEPENDENCY_SECURITY.md).
 
-Root lint, TypeScript validation, 67 tests, and production build passed after the lockfile updates. Backend TypeScript validation passed. Backend production build did not pass locally: the normal script resolved Next.js 16.4.6 and failed in Turbopack due to a missing Next asset; invoking the locked Next.js 15.5.29 binary directly then failed loading the local SWC binary, and the host could not fetch its replacement. A clean backend install/build remains unverified. Do not treat the passing earlier CI run as validation of these newer lockfile changes; they have not been pushed and CI has not run on them.
+Root lint, TypeScript validation, 67 tests, and production build passed after the lockfile updates. Backend TypeScript validation passed. Backend production build did not pass locally because the host's partial dependency install resolved an incomplete Next binary/SWC; the host could not fetch its replacement. GitHub Actions run 46407830600 subsequently completed clean installs, root lint/typecheck/tests/build, backend typecheck/build, the Python checks, and the disposable MySQL rehearsal successfully on this exact commit. The updated lockfiles are CI-verified.
 
 ## Railway MySQL diagnostic
 
@@ -21,7 +21,7 @@ The function could not complete a database query: mysql2 reported `HANDSHAKE_SSL
 | Area | Verified status |
 |---|---|
 | PR #1 | Open, draft, unmerged; mergeable; head `c27fac862e1baa8119d555633bb6f7bbddeb25ab` |
-| Latest CI | Run 46401237935 passed all four jobs on the current PR head; lockfile changes are not included |
+| Latest CI | Run 46407830600 passed all four jobs on current PR head `29b4eac537145f59522242a079593a70b81c890f` |
 | Railway MySQL | Service `MySQL` is live with its existing 5 GB volume mounted at `/var/lib/mysql`; production query, server version, selected database, and schema remain unverified |
 | Diagnostic function | Deleted after TLS verification failure; no diagnostic service remains |
 | Backend | `statiq-api` is offline/not deployed; six existing staged changes remain unapplied |
