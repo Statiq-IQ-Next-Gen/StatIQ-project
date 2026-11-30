@@ -179,7 +179,7 @@ export function AdminDataView({
           <Stat
             label={t("data.liveCachedRecords", "Live Cached Records")}
             value={totalRecords > 0 ? totalRecords.toLocaleString() : t("data.dynamic", "Dynamic")}
-            hint={t("data.inPostgresHint", "In PostgreSQL store")}
+            hint={t("data.inMysqlHint", "In MySQL store")}
           />
           <Stat
             label={t("data.learningCourses", "Learning Courses")}

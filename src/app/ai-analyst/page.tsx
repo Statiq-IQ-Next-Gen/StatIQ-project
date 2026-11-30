@@ -30,7 +30,7 @@ export default function AiAnalystPage() {
               </h1>
               <p className="mt-3 text-lg text-on-surface-variant max-w-2xl leading-relaxed">
                 Query official Indian government datasets in natural language.
-                The model interprets authoritative records retrieved from PostgreSQL and verified MoSPI proxies — zero invented figures.
+                The model interprets authoritative records retrieved from MySQL and verified MoSPI proxies — zero invented figures.
               </p>
             </div>
 

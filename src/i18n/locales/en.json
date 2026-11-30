@@ -288,7 +288,7 @@
     "officialDatasets": "Official Datasets",
     "registeredDomainsHint": "Registered MoSPI domains",
     "liveCachedRecords": "Live Cached Records",
-    "inPostgresHint": "In PostgreSQL store",
+    "inMysqlHint": "In MySQL store",
     "dynamic": "Dynamic",
     "learningCourses": "Learning Courses",
     "mappedCompetenciesHint": "Mapped to competencies",

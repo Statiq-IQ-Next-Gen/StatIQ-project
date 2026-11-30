@@ -27,6 +27,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test -- --reporter=dot
       - run: npm run build
+      - name: Validate frontend runtime image and required assets
+        run: docker build --target runtime --build-arg BACKEND_URL=http://127.0.0.1:4000 --tag statiq-web:ci .
 
   api:
     runs-on: ubuntu-latest

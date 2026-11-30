@@ -85,7 +85,7 @@ export default async function SourcesPage() {
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
               <span className="text-on-surface-variant">
-                PostgreSQL backend: {health?.status === "healthy" || health?.status === "ok" ? `ONLINE` : `offline — ${health?.error || "undefined"}`}
+                MySQL backend: {health?.status === "healthy" || health?.status === "ok" ? `ONLINE` : `offline — ${health?.error || "undefined"}`}
               </span>
               <span
                 className={

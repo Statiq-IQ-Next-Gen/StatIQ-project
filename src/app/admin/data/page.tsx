@@ -25,7 +25,7 @@ export default async function AdminDataPage() {
 
   const sources = [
     {
-      source: "PostgreSQL Database Engine",
+      source: "MySQL Database Engine",
       role: "System of record & competency cache",
       status: dbStatus,
       isOk: dbStatus === "OK",

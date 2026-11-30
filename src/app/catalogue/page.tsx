@@ -5,6 +5,7 @@ import { ensureOfficialData } from "@/lib/sync/ensure";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { getBackendMospiHealth } from "@/lib/official-data-client";
+import { BACKEND_URL } from "@/lib/backend";
 import { MicrodataCatalogue } from "@/components/microdata-catalogue";
 import Link from "next/link";
 import { Search, Filter, ShieldCheck, Database, Layers, ArrowUpRight } from "lucide-react";
@@ -49,7 +50,7 @@ export default async function CataloguePage({
   // and renders instantly.
   const liveStatuses = new Map<string, { mode: string; liveRecordCount: number; cachedRecordCount: number; lastChecked: string; error?: string }>();
 
-  const initialMicrodata = await fetch("http://127.0.0.1:4000/api/microdata/datasets?page=1", {
+  const initialMicrodata = await fetch(`${BACKEND_URL}/api/microdata/datasets?page=1`, {
     cache: "no-store",
     headers: { Accept: "application/json" },
   })
@@ -128,7 +129,7 @@ export default async function CataloguePage({
                 Statistical Data Catalogue
               </h1>
               <p className="mt-2 text-on-surface-variant text-sm md:text-base leading-relaxed">
-                PostgreSQL synchronizes catalogue definitions. Live datasets stream via the server-side MoSPI proxy with real-time token isolation.
+                MySQL synchronizes catalogue definitions. Live datasets stream via the server-side MoSPI proxy with real-time token isolation.
               </p>
             </div>
 

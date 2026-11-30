@@ -288,7 +288,7 @@
     "officialDatasets": "आधिकारिक डेटासेट",
     "registeredDomainsHint": "पंजीकृत एमओएसपीआई डोमेन",
     "liveCachedRecords": "लाइव कैश्ड रिकॉर्ड",
-    "inPostgresHint": "पोस्टग्रेएसक्यूएल स्टोर में",
+    "inMysqlHint": "MySQL स्टोर में",
     "dynamic": "गतिशील",
     "learningCourses": "शिक्षण पाठ्यक्रम",
     "mappedCompetenciesHint": "दक्षताओं के साथ मैप किया गया",
