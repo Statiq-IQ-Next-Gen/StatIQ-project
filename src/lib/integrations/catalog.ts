@@ -4,6 +4,7 @@ import {
   type DataSourceRecord,
 } from "@/lib/integrations/registry";
 import { getIGOTProvider } from "@/lib/integrations/igot";
+import { officialIgotConfigured } from "@/lib/integrations/igot/provider";
 import { getNSSTAProvider } from "@/lib/integrations/nssta";
 import { getBackendUrl } from "@/lib/backend-url";
 
@@ -105,6 +106,42 @@ export async function getIntegrationOverview() {
                 latencyMs: 0,
                 mode: "backend_unreachable",
                 message: "StatIQ backend offline — UnitData health not probed from the browser.",
+              } as ProbeResult,
+            };
+          }
+        }
+        if (source.id.toLowerCase().includes("igot")) {
+          if (!officialIgotConfigured()) {
+            return {
+              ...source,
+              probe: {
+                ok: false,
+                latencyMs: 0,
+                mode: "not_configured",
+                message: "Official iGOT credentials are not configured; the mock provider is active.",
+              } as ProbeResult,
+            };
+          }
+          const started = Date.now();
+          try {
+            await getIGOTProvider().listBatches({ limit: 1 });
+            return {
+              ...source,
+              probe: {
+                ok: true,
+                latencyMs: Date.now() - started,
+                mode: "live",
+                message: "Authorized iGOT API responded.",
+              } as ProbeResult,
+            };
+          } catch {
+            return {
+              ...source,
+              probe: {
+                ok: false,
+                latencyMs: Date.now() - started,
+                mode: "unreachable",
+                message: "Authorized iGOT API request failed.",
               } as ProbeResult,
             };
           }
