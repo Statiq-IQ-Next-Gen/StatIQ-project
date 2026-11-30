@@ -56,4 +56,4 @@ The API previously differed from the root contract in four places: `users` lacke
 
 The canonical root schema declares **zero foreign-key constraints**. Drizzle relation declarations are query metadata and do not create database foreign keys. Local metadata also showed zero physical foreign keys. No constraints were invented because orphan checks and application ownership have not been verified. Index, type, default, collation, engine, and constraint equivalence are not proven by the current `db:validate`; it currently enforces table/column presence only.
 
-No tables were created, renamed, dropped, or altered. No Railway inventory or data-preservation claim is made.\n
+No tables were created, renamed, dropped, or altered. No Railway inventory or data-preservation claim is made.

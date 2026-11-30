@@ -6,7 +6,7 @@ The root package is the sole migration owner. `src/db/schema/index.ts` is the ca
 
 ## Fresh database
 
-`drizzle/mysql/0000_mysql_initial.sql` creates the 91 root-defined tables. `0001_unitdata_format_widening.sql` changes `unitdata_files.format` from `varchar(20)` to `varchar(50)`, matching the root and API contract and observed local physical width. The CI job provisions disposable MySQL 8.4, runs the canonical migration, checks table/column presence, inserts a synthetic test row, and repeats migration to check preservation. CI has not yet run remotely, and a fresh MySQL rehearsal is therefore pending.
+`drizzle/mysql/0000_mysql_initial.sql` creates the 91 root-defined tables. `0001_unitdata_format_widening.sql` changes `unitdata_files.format` from `varchar(20)` to `varchar(50)`, matching the root and API contract and observed local physical width. GitHub Actions run [46399272188](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46399272188) on MySQL 8.4.13 passed the fresh migration, table/column presence validation, repeat migration with a synthetic user preserved, and refusal of an unowned non-empty database without schema changes.
 
 The root schema declares zero foreign keys. Fresh installs consequently cannot claim enforced relational foreign keys until those constraints are designed and migration safety is proven.
 
@@ -24,4 +24,4 @@ The CI rehearsal also creates a synthetic, disposable unowned database and asser
 - `db:push` and `db:setup` deliberately refuse.
 - Demo seeds refuse production mode.
 
-The local `db:health` check passed (`SELECT 1`, selected database `statiq_ai`, 9 ms). `db:status` reported `NOT INITIALIZED`. `db:plan` and `db:validate` reported the same 28 missing tables. No migration was run. The Railway private connection, backup state, data counts, and schema are unverified; do not deploy a migration or enable a Railway pre-deploy migration command yet.\n
+The local `db:health` check passed (`SELECT 1`, selected database `statiq_ai`, 9 ms). `db:status` reported `NOT INITIALIZED`. `db:plan` and `db:validate` reported the same 28 missing tables. No migration was run. The Railway private connection, backup state, data counts, and schema are unverified; do not deploy a migration or enable a Railway pre-deploy migration command yet.

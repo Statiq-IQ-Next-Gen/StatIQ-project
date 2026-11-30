@@ -42,4 +42,4 @@ The existing Railway project's `statiq-api` has a staged, not-yet-live `DATABASE
 
 # Task 3 database ownership note
 
-The root migration commands require `DATABASE_URL` in the process environment and do not require a physical production `.env`. Railway should reference the private generated MySQL URL, currently staged for `statiq-api` as `${{MySQL.MYSQL_URL}}`; that patch remains unapplied and the resolved value must never be logged. The configured reference has not been tested from the Railway runtime.\n
+The root migration commands require `DATABASE_URL` in the process environment and do not require a physical production `.env`. Railway should reference the private generated MySQL URL, currently staged for `statiq-api` as `${{MySQL.MYSQL_URL}}`; that patch remains unapplied and the resolved value must never be logged. The configured reference has not been tested from the Railway runtime.

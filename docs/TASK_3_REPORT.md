@@ -1,6 +1,6 @@
 # Task 3 execution report
 
-**Status: PARTIAL — not production-ready.** Recovery branch `fix/mysql-drizzle-railway-readiness` is published; draft [PR #1](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/pull/1) is open. Initial Actions run [46398178120](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46398178120) on commit `4c831c3a5536e2493dc5423b0b1e55ebfa5ac133` failed root/database `npm ci` because the optional CUDA ONNX Runtime download returned 404. API and Python jobs passed. CI now skips only the optional CUDA EP install on CPU CI/build paths; follow-up run is pending.
+**Status: PARTIAL — not production-ready.** Recovery branch `fix/mysql-drizzle-railway-readiness` is published; draft [PR #1](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/pull/1) is open. Green Actions run [46399272188](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46399272188) passed on commit `190ba0dac2fa53f1d8a967b9f8f1f186743c40fe`. It ran root web lint/typecheck/tests/build, API typecheck/build, Python checks, and the disposable MySQL 8.4.13 migration rehearsal. Earlier attempts exposed and fixed the optional CUDA install and an overlong synthetic test ID.
 
 ## Root causes and fixes
 
@@ -8,8 +8,8 @@
 |---|---|---|---|
 | MySQL routes did not typecheck | PostgreSQL-only `.returning()` and `onConflict*` calls against MySQL Drizzle | Generate UUIDs before insert and use MySQL `onDuplicateKeyUpdate` where duplicate semantics apply; query MySQL insert results where needed | Backend typecheck and build passed locally after fixes |
 | Tutor queries referenced a PostgreSQL-era field name | Backend used `source_metadata`, root used `metadata` | Aligned API schema and conversation/chat queries to `metadata` | Backend typecheck/build passed |
-| Shared API schema drift | API `users`, `training_interventions`, and `unitdata_files` contracts did not match root | Added missing API fields/index; aligned interventions and widened root `format` to 50 to match existing DB/API; generated forward widening migration | Fresh CI migration still needs remote run; existing local validation remains fail-closed |
-| Conflicting migration histories | Root MySQL config pointed to PostgreSQL journal/SQL; API had a separate PostgreSQL journal and custom SQL | Added isolated canonical `drizzle/mysql` migration history and root runner; API commands delegate to root; legacy files preserved | Generated MySQL SQL has been inspected, but not yet executed on MySQL 8.4 |
+| Shared API schema drift | API `users`, `training_interventions`, and `unitdata_files` contracts did not match root | Added missing API fields/index; aligned interventions and widened root `format` to 50 to match existing DB/API; generated forward widening migration | Fresh CI migration and schema presence passed on MySQL 8.4.13; existing local validation remains fail-closed |
+| Conflicting migration histories | Root MySQL config pointed to PostgreSQL journal/SQL; API had a separate PostgreSQL journal and custom SQL | Added isolated canonical `drizzle/mysql` migration history and root runner; API commands delegate to root; legacy files preserved | Fresh and repeat migrations passed on isolated MySQL 8.4.13; existing unowned schema was refused without changes |
 | Authentication silently used demo state | Production login/register/session paths could fall back or trust signed token without DB session validation | Production auth fails closed on missing/unavailable DB and requires persisted session/account state; development fallback remains | Local app build/typecheck; full auth E2E not run |
 
 Different Drizzle versions remain: root `drizzle-orm` `^0.44.5` and kit `^0.31.11`; API `drizzle-orm` `^0.36.0` and kit `^0.31.4`. The failing operations were unsupported MySQL methods and mismatched schema typing; no evidence showed version skew itself caused the errors. Both build with existing versions, so no speculative mass upgrade was made. PostgreSQL/vector dependencies are retained where isolated from the primary MySQL adapter.
@@ -35,10 +35,10 @@ Different Drizzle versions remain: root `drizzle-orm` `^0.44.5` and kit `^0.31.1
 | Backend `npm run build` | PASS, 26 routes |
 | Root `npm ci` | PASS, 515 packages installed; npm reported 23 vulnerabilities (13 moderate, 7 high, 3 critical); install scripts for some packages were blocked by the host npm policy |
 | Backend `npm ci` | PASS, 230 packages installed; npm reported 18 vulnerabilities (8 moderate, 8 high, 2 critical); install scripts for esbuild packages were blocked by the host npm policy |
-| Disposable MySQL migration rehearsal | First run blocked at `npm ci` by optional CUDA ONNX download; workflow fix pushed for rerun. Docker unavailable locally |
+| Disposable MySQL migration rehearsal | PASS in Actions run 46399272188 on MySQL 8.4.13: fresh migration, repeat/data preservation, unowned DB refusal/preservation, schema presence. Docker unavailable locally |
 | Railway private MySQL check | NOT VERIFIED |
 
-No GitHub Actions URL or deployment SHA is available until the recovery branch is pushed and CI completes. No Railway deployment was made. Existing `statiq-api` is OFFLINE/NOT DEPLOYED; `statiq-web` is NOT DEPLOYED and has no public URL. The staged API config remains unapplied.
+Verified source SHA: `190ba0dac2fa53f1d8a967b9f8f1f186743c40fe`. GitHub Actions URL: [run 46399272188](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46399272188). No Railway deployment was made. Existing `statiq-api` is OFFLINE/NOT DEPLOYED; `statiq-web` is NOT DEPLOYED and has no public URL. The staged API config remains unapplied.
 
 ## Remaining blockers and next steps
 
@@ -49,4 +49,4 @@ No GitHub Actions URL or deployment SHA is available until the recovery branch i
 5. Reconcile existing physical schema with a reviewed forward migration; the current runner correctly refuses unowned non-empty databases.
 6. Only then stage/accept Railway API settings, deploy and verify backend, configure `statiq-web`, and run authenticated end-to-end smoke tests.
 
-Task 4 readiness: **NO**. Database migration rehearsals, Railway connectivity, deployments, and production module tests remain incomplete.\n
+Task 4 readiness: **NO**. Database migration rehearsals, Railway connectivity, deployments, and production module tests remain incomplete.

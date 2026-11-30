@@ -30,4 +30,4 @@ For an existing database: capture a verified backup; run read-only health/invent
 - `db:status`: NOT INITIALIZED; no `__drizzle_migrations` table.
 - `db:plan`: 28 missing expected tables, no extra tables/columns; no SQL executed.
 - `db:validate`: FAIL by design on the same 28 missing tables; no column-name differences among present tables.
-- Railway private DNS, authentication, schema, and `SELECT 1`: not verified from a Railway runtime.\n
+- Railway private DNS, authentication, schema, and `SELECT 1`: not verified from a Railway runtime.
