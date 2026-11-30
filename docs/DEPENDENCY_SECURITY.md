@@ -11,6 +11,8 @@ Audit date: 30 November 2026. Audits used `npm audit --json` and `npm audit --om
 
 The production audit counts include transitive dependencies and must not be added to the all-dependency totals. The semver-compatible remediation updated the lockfiles only and did not force major upgrades. The original values are from the Task 3 checkpoint; the post-update values are fresh npm audit results.
 
+GitHub Actions run [46447434630](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46447434630) on `1e422705cc2296d7f4d3f200d9c5102cf2fa4c58` performed clean installs: root reported four moderate findings, and backend reported zero. The root findings remain development-only. That run did not execute separate `npm audit --omit=dev` commands; the last production-only audit snapshot remains zero for both packages.
+
 ## Updates applied
 
 | Application | Dependency | Locked result | Audit effect |
