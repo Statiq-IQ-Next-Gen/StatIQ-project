@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db/store";
 import { getSession } from "@/lib/auth/session";
-
-const NEXTGEN_ENGINE_URL =
-  process.env.NEXTGEN_ENGINE_URL ||
-  process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL ||
-  "http://127.0.0.1:8001";
+import { getNextgenEngineUrl } from "@/lib/nextgen-url";
 
 const APPLICATION_TO_RESEARCH: Record<string, string> = {
   "c-survey": "STAT001",
@@ -188,7 +184,7 @@ export async function GET(request: Request) {
     // --------------------------------------------------------
 
     const engineResponse = await fetch(
-      `${NEXTGEN_ENGINE_URL}/api/v1/live-recommendations`,
+      `${getNextgenEngineUrl()}/api/v1/live-recommendations`,
       {
         method: "POST",
         headers: engineHeaders,

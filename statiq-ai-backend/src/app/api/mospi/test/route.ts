@@ -12,12 +12,25 @@ export async function GET(req: NextRequest) {
         success: false,
         source: res.source,
         statusCode: res.statusCode,
-        error: res.error,
+        error: res.statusCode === 401 || res.statusCode === 403
+          ? "MoSPI rejected the configured token. Generate a fresh token through Postman and update MOSPI_API_TOKEN in Railway."
+          : "MoSPI protected request failed.",
         diagnostics: {
           baseUrlConfigured: !!process.env.MOSPI_API_BASE_URL,
           authStatus
         }
       }, { status: res.statusCode });
+    }
+
+    if (!authStatus.authenticated) {
+      return NextResponse.json({
+        success: false,
+        source: res.source,
+        statusCode: res.statusCode,
+        error: "TOKEN_NOT_VERIFIED",
+        message: "The endpoint responded, but no configured token has been accepted by a protected request.",
+        diagnostics: { authStatus },
+      }, { status: 200 });
     }
 
     const records = res.data.records || res.data.data || res.data;
@@ -42,7 +55,7 @@ export async function GET(req: NextRequest) {
       success: false,
       source: 'MoSPI API',
       statusCode: 500,
-      error: error.message,
+      error: "MoSPI protected request failed.",
       diagnostics: {
         baseUrlConfigured: !!process.env.MOSPI_API_BASE_URL,
       }

@@ -1,4 +1,5 @@
 import type { MOSPIResult, WPIFilters } from "./types";
+import { getBackendUrl } from "@/lib/backend-url";
 
 const AWAITING = "Awaiting backend connection. No WPI numbers were invented.";
 
@@ -6,7 +7,7 @@ export async function getWPIRecords(
   filters: WPIFilters = {},
 ): Promise<MOSPIResult<Record<string, unknown>>> {
   const retrievedAt = new Date().toISOString();
-  const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || process.env.BACKEND_URL || "http://127.0.0.1:4000";
+  const BACKEND_URL = getBackendUrl();
   const officialUrl = "https://api.mospi.gov.in";
   
   const url = new URL("/api/mospi/wpi", BACKEND_URL);

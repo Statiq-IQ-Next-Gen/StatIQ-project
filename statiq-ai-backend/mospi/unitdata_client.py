@@ -11,9 +11,11 @@ The official MospiUnitdata package fails on microdata.gov.in because the host
 presents a self-signed / incomplete TLS certificate chain.  The package uses
 requests without verify=False, so every call returns None (SSL error).
 
-This adapter bypasses that by calling the NADA REST API directly via requests
-with verify=False.  The official package is imported only to confirm it loads;
-all actual network calls go through _nada_get / _nada_get_public.
+This adapter calls the NADA REST API directly through requests while retaining
+normal certificate and hostname verification. An operator may supply an
+explicit trusted PEM through UNITDATA_CA_BUNDLE when the service needs one.
+The official package is imported only to confirm it loads; all actual network
+calls go through _nada_get / _nada_get_public.
 
 NADA REST endpoints:
   GET /NADA/index.php/api/listdatasets            — public, no key required
@@ -22,6 +24,7 @@ NADA REST endpoints:
 
 Security
 --------
+- TLS certificate and hostname verification stay enabled.
 - API key is never written to stdout, stderr, or any response field.
 - _scrub() strips the key from all error strings before they leave the process.
 - Input IDs are validated against an allow-list regex before use in URLs.
@@ -37,16 +40,10 @@ import os
 import re
 import tempfile
 import time
-import warnings
 from contextlib import redirect_stdout
 from typing import Any, Optional
 
 import requests
-
-# Suppress SSL InsecureRequestWarning — microdata.gov.in has a self-signed cert
-# and we cannot fix it.  All requests to this host use verify=False deliberately.
-warnings.filterwarnings("ignore", message=".*Unverified HTTPS.*")
-warnings.filterwarnings("ignore", category=requests.packages.urllib3.exceptions.InsecureRequestWarning)  # type: ignore[attr-defined]
 
 # Confirm the official package is importable (we use its signatures as documentation)
 try:
@@ -59,7 +56,8 @@ except ImportError:
     _PACKAGE_AVAILABLE = False
 
 SOURCE = "MoSPI Microdata Portal"
-NADA_BASE = "https://microdata.gov.in/NADA/index.php/api"
+_UNITDATA_ROOT = os.environ.get("UNITDATA_API_BASE_URL", "https://microdata.gov.in").rstrip("/")
+NADA_BASE = _UNITDATA_ROOT if _UNITDATA_ROOT.endswith("/NADA/index.php/api") else f"{_UNITDATA_ROOT}/NADA/index.php/api"
 PAGE_SIZE = 15          # matches NADA's own default limit
 REQUEST_TIMEOUT = 30    # seconds per request
 SAFE_ID = re.compile(r"^[A-Za-z0-9._:\-]{1,255}$")
@@ -124,6 +122,12 @@ def _validate_id(value: str, label: str) -> str:
     return v
 
 
+def _tls_verify_option() -> bool | str:
+    """Keep normal CA and hostname validation; accept an explicit trusted PEM bundle when needed."""
+    ca_bundle = os.environ.get("UNITDATA_CA_BUNDLE", "").strip()
+    return ca_bundle if ca_bundle else True
+
+
 def _classify_http(status: Optional[int], body_text: str = "") -> UnitDataError:
     snippet = _scrub(body_text or "").lower()
     # NADA returns 200 with {"status": false, "error": "time limit"} for rate-limits
@@ -165,7 +169,7 @@ def _nada_get_public(
             f"{NADA_BASE}{path}",
             params=params,
             timeout=timeout,
-            verify=False,  # microdata.gov.in has a self-signed cert chain
+            verify=_tls_verify_option(),
         )
         # NADA returns HTTP 200 with {"status": false, "error": "time limit"} on rate-limit
         if r.status_code == 200:
@@ -198,7 +202,7 @@ def _nada_get(
             params=params,
             headers={"X-API-KEY": key},
             timeout=timeout,
-            verify=False,
+            verify=_tls_verify_option(),
         )
     except requests.Timeout as exc:
         raise UnitDataError("TIMEOUT", "MoSPI UnitData request timed out.") from exc
@@ -215,7 +219,7 @@ def _nada_stream(path: str, timeout: int = 120) -> requests.Response:
             headers={"X-API-KEY": key},
             stream=True,
             timeout=timeout,
-            verify=False,
+            verify=_tls_verify_option(),
         )
     except requests.Timeout as exc:
         raise UnitDataError("TIMEOUT", "MoSPI file download timed out.") from exc

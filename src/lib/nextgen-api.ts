@@ -1,7 +1,4 @@
-const NEXTGEN_ENGINE_URL =
-  process.env.NEXTGEN_ENGINE_URL ||
-  process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL ||
-  "http://127.0.0.1:8001";
+import { getNextgenEngineUrl } from "@/lib/nextgen-url";
 
 /* ============================================================
    TYPES
@@ -72,7 +69,7 @@ async function nextgenFetch<T>(
   endpoint: string
 ): Promise<T> {
   const response = await fetch(
-    `${NEXTGEN_ENGINE_URL}${endpoint}`,
+    `${getNextgenEngineUrl()}${endpoint}`,
     {
       method: "GET",
       headers: {

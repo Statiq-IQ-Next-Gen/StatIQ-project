@@ -5,6 +5,7 @@ import {
 } from "@/lib/integrations/registry";
 import { getIGOTProvider } from "@/lib/integrations/igot";
 import { getNSSTAProvider } from "@/lib/integrations/nssta";
+import { getBackendUrl } from "@/lib/backend-url";
 
 export const PROVENANCE =
   "Official portals are the source of truth. AI does not invent official statistics. iGOT uses a mock provider until authorized credentials exist.";
@@ -55,27 +56,27 @@ export async function getIntegrationOverview() {
       registry.map(async (source) => {
         if (source.id === "mospi-api") {
           try {
-            const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || process.env.BACKEND_URL || "http://127.0.0.1:4000";
+            const BACKEND_URL = getBackendUrl();
             const mospiRes = await fetch(`${BACKEND_URL}/api/sources/mospi`, {
               cache: "no-store",
               signal: AbortSignal.timeout(10_000),
             });
             const mospiData = await mospiRes.json();
             
-            if (mospiData?.status === "live") {
-              return { ...source, probe: { ok: true, latencyMs: mospiData.latencyMs || 0, mode: "live", message: mospiData.message || "Official MoSPI API Authenticated (HTTP 200)" } as ProbeResult };
-            } else if (mospiData?.status === "authentication_error") {
-              return { ...source, probe: { ok: false, latencyMs: mospiData.latencyMs || 0, mode: "authentication_error", message: "AUTHENTICATION ERROR: Token expired or invalid" } as any };
-            } else {
-              return { ...source, probe: { ok: false, latencyMs: mospiData.latencyMs || 0, mode: "unreachable", message: mospiData?.message || "UNREACHABLE" } as ProbeResult };
+            if (mospiData?.authenticated === true && mospiData?.status === "live") {
+              return { ...source, probe: { ok: true, latencyMs: mospiData.latencyMs || 0, mode: "live", message: mospiData.message || "MoSPI accepted the configured token." } as ProbeResult };
             }
+            if (mospiData?.reachable === true) {
+              return { ...source, probe: { ok: false, latencyMs: mospiData.latencyMs || 0, mode: "degraded", message: mospiData.message || `MoSPI token state: ${mospiData.status || "unverified"}` } as ProbeResult };
+            }
+            return { ...source, probe: { ok: false, latencyMs: mospiData.latencyMs || 0, mode: "unreachable", message: mospiData?.message || "MoSPI API unavailable" } as ProbeResult };
           } catch (e: any) {
             return { ...source, probe: { ok: false, latencyMs: 0, mode: "unreachable", message: "StatIQ Backend Offline" } as ProbeResult };
           }
         }
         if (source.id === "unitdata") {
           try {
-            const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || process.env.BACKEND_URL || "http://127.0.0.1:4000";
+            const BACKEND_URL = getBackendUrl();
             const unitRes = await fetch(`${BACKEND_URL}/api/sources/unitdata`, {
               cache: "no-store",
               signal: AbortSignal.timeout(10_000),
@@ -160,7 +161,7 @@ export async function getSourcePayload(id: string) {
 
   if (id.includes("unitdata") || id.includes("microdata")) {
     try {
-      const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:4000";
+      const BACKEND_URL = getBackendUrl();
       const res = await fetch(`${BACKEND_URL}/api/microdata/datasets?page=1`, {
         cache: "no-store",
         signal: AbortSignal.timeout(15_000),

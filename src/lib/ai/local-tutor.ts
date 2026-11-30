@@ -40,7 +40,8 @@ async function generateWithLocalEngine(
   messages: Array<{ role: string; content: string }>,
   systemInstruction: string
 ): Promise<{ answer: string; model: string }> {
-  const NEXTGEN_URL = process.env.NEXTGEN_ENGINE_URL || process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL || "http://127.0.0.1:8001";
+  const { getNextgenEngineUrl } = await import("@/lib/nextgen-url");
+  const NEXTGEN_URL = getNextgenEngineUrl();
   
   const apiMessages = [
     { role: "system", content: systemInstruction },

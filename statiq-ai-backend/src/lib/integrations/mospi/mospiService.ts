@@ -1,6 +1,6 @@
 import https from 'https';
 import crypto from 'crypto';
-import { getValidMospiToken, invalidateMospiToken } from './mospiAuthService';
+import { getValidMospiToken, recordMospiTokenResult } from './mospiAuthService';
 
 const MOSPI_BASE_URL = process.env.MOSPI_API_BASE_URL || 'https://api.mospi.gov.in';
 const REQUEST_TIMEOUT_MS = parseInt(process.env.MOSPI_REQUEST_TIMEOUT_MS || '15000', 10);
@@ -128,13 +128,17 @@ function onceRequest(url: URL, token?: string): Promise<MospiResponse> {
 export async function fetchMospiAPI(
   endpoint: string,
   queryParams: Record<string, string | number> = {},
-  retryAuth = true,
 ): Promise<MospiResponse> {
   let token: string | undefined;
   try {
     token = await getValidMospiToken();
-  } catch {
-    token = undefined;
+  } catch (error) {
+    return {
+      statusCode: 401,
+      data: null,
+      error: error instanceof Error ? error.message : "MOSPI_TOKEN_NOT_CONFIGURED",
+      source: "MoSPI API",
+    };
   }
 
   const url = new URL(`${MOSPI_BASE_URL}${endpoint}`);
@@ -149,18 +153,11 @@ export async function fetchMospiAPI(
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     last = await onceRequest(url, token);
+    recordMospiTokenResult(last.statusCode, Boolean(token));
 
-    // If 401 Unauthorized, invalidate token and retry (or try without expired token)
-    if ((last.statusCode === 401 || last.statusCode === 403) && retryAuth && attempt === 1) {
-      invalidateMospiToken();
-      try {
-        token = await getValidMospiToken();
-      } catch {
-        token = undefined;
-      }
-      last = await onceRequest(url, token);
-      if (last.statusCode === 401 || last.statusCode === 403) return last;
-    }
+    // Authentication failures are returned immediately. Manual tokens must be
+    // replaced by an administrator; never retry with account credentials.
+    if (last.statusCode === 401 || last.statusCode === 403) return last;
 
     if (last.statusCode < 400) return last;
     if (last.statusCode === 401 || last.statusCode === 403) return last;

@@ -1,10 +1,12 @@
+import { getBackendUrl } from "@/lib/backend-url";
+
 export interface UnitDataProvider {
   listDatasets(): Promise<unknown>;
 }
 
 export class AuthorizedUnitDataProvider implements UnitDataProvider {
   async listDatasets() {
-    const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:4000";
+    const BACKEND_URL = getBackendUrl();
     try {
       const res = await fetch(`${BACKEND_URL}/api/microdata/datasets?page=1`, {
         cache: "no-store",

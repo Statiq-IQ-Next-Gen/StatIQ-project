@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getAppBaseUrl } from "@/lib/app-base-url";
 import { getSession } from "@/lib/auth/session";
 import { backendJson } from "@/lib/backend";
 import { db } from "@/db/store";
@@ -17,7 +18,7 @@ export default async function GapsPage() {
   try {
     const requestHeaders = await headers();
     const cookieHeader = requestHeaders.get("cookie") || "";
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://127.0.0.1:3000";
+    const baseUrl = getAppBaseUrl();
     const res = await fetch(`${baseUrl}/api/nextgen/skill-gaps`, {
       headers: { cookie: cookieHeader },
       cache: "no-store",

@@ -1,5 +1,6 @@
 import { officialRepo, type OfficialDataset, type OfficialRecord } from "@/db/official-store";
 import { backendJson } from "@/lib/backend";
+import { getBackendUrl } from "@/lib/backend-url";
 
 export type DataSourceMode = "LIVE" | "CACHED" | "METADATA_ONLY" | "ERROR" | "LOADING";
 
@@ -28,7 +29,7 @@ export interface DatasetLiveStatus {
   error?: string;
 }
 
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:4000";
+const BACKEND_URL = getBackendUrl();
 const MOSPI_RECORDS_PER_PAGE = 20;
 const DEFAULT_PAGES_TO_FETCH = 1;
 // 60 s matches MOSPI_REQUEST_TIMEOUT_MS on the backend so the upstream timeout
@@ -315,6 +316,9 @@ export async function getBackendMospiHealth(): Promise<{
   status: string;
   latencyMs: number;
   tokenExpiresInSeconds?: number;
+  expiresAt?: string | null;
+  lastVerifiedAt?: string | null;
+  message?: string;
   error?: string;
 }> {
   try {
@@ -325,6 +329,9 @@ export async function getBackendMospiHealth(): Promise<{
       status: mospi.status ?? "unknown",
       latencyMs: mospi.latencyMs ?? 0,
       tokenExpiresInSeconds: mospi.tokenExpiresInSeconds,
+      expiresAt: mospi.expiresAt ?? null,
+      lastVerifiedAt: mospi.lastVerifiedAt ?? null,
+      message: mospi.message,
       error: mospi.error,
     };
   } catch (e: any) {

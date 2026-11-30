@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getBackendUrl } from "@/lib/backend-url";
 
 export const dynamic = "force-dynamic";
 
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:4000";
+const BACKEND_URL = getBackendUrl();
 
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q") ?? req.nextUrl.searchParams.get("query") ?? "";

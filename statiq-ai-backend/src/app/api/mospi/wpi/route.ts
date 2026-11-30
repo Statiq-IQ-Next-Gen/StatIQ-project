@@ -58,7 +58,11 @@ export async function GET(req: NextRequest) {
           success: false,
           error: errorCode(res.statusCode || 502),
           dataset: "WPI",
-          message: res.error || "MoSPI WPI request failed",
+          message: res.statusCode === 401 || res.statusCode === 403
+            ? "MoSPI rejected the configured token. Generate a fresh token through Postman and update MOSPI_API_TOKEN in Railway."
+            : res.statusCode >= 500
+              ? "MoSPI upstream is unavailable. Retry after the official service recovers."
+              : "MoSPI WPI request failed.",
           statusCode: res.statusCode,
         },
         { status },
@@ -72,7 +76,7 @@ export async function GET(req: NextRequest) {
         success: false,
         error: "MOSPI_UPSTREAM_ERROR",
         dataset: "WPI",
-        message: error.message,
+        message: "MoSPI WPI request failed.",
       },
       { status: 502 },
     );

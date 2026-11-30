@@ -1,8 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
-const MOSPI_MCP_URL = process.env.MOSPI_MCP_URL ?? "http://127.0.0.1:8000/mcp";
-
 let mcpClient: Client | null = null;
 let isConnecting = false;
 let connectPromise: Promise<void> | null = null;
@@ -18,7 +16,9 @@ export async function getMcpClient(): Promise<Client> {
   isConnecting = true;
   connectPromise = (async () => {
     try {
-      const transport = new StreamableHTTPClientTransport(new URL(MOSPI_MCP_URL));
+      const mcpUrl = process.env.MOSPI_MCP_URL?.trim();
+      if (!mcpUrl) throw new Error("MOSPI_MCP_URL is not configured");
+      const transport = new StreamableHTTPClientTransport(new URL(mcpUrl));
       const client = new Client(
         {
           name: "statiq-ai-backend",
@@ -30,8 +30,8 @@ export async function getMcpClient(): Promise<Client> {
       );
 
       // We add a listener for error events to auto-reconnect if needed, or simply log.
-      client.onerror = (error) => {
-        console.error("MCP Client Error:", error);
+      client.onerror = () => {
+        console.error("MCP client transport error");
       };
 
       await client.connect(transport);

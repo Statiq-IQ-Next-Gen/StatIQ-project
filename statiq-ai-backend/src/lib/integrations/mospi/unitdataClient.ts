@@ -60,7 +60,7 @@ export async function runUnitData<T extends Record<string, unknown>>(
   command: Record<string, unknown>,
   timeoutMs = 90_000,
 ): Promise<UnitDataResult<T>> {
-  if (!unitdataApiKeyConfigured() && command.op !== "health") {
+  if (!unitdataApiKeyConfigured()) {
     return {
       ok: false,
       source: UNITDATA_SOURCE,

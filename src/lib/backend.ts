@@ -1,4 +1,6 @@
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:4000";
+import { getBackendUrl } from "@/lib/backend-url";
+
+const BACKEND_URL = getBackendUrl();
 
 export type BackendHealth = {
   status: "healthy" | "ok" | "degraded" | "error" | (string & {});

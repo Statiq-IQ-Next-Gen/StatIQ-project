@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
+import { getAppBaseUrl } from "@/lib/app-base-url";
 import { db } from "@/db/store";
 import { getSession } from "@/lib/auth/session";
 import {
@@ -58,9 +59,7 @@ interface LiveRecommendationResponse {
 async function getLiveRecommendations(): Promise<
   LiveRecommendationResponse | null
 > {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    "http://localhost:3000";
+  const baseUrl = getAppBaseUrl();
 
   try {
     const requestHeaders = await headers();

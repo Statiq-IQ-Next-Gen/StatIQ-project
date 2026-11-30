@@ -87,7 +87,8 @@ Return ONLY a valid JSON object matching this schema:
 }`;
 
   try {
-    const NEXTGEN_URL = process.env.NEXT_PUBLIC_NEXTGEN_ENGINE_URL || "http://127.0.0.1:8001";
+    const { getNextgenEngineUrl } = await import("@/lib/nextgen-url");
+    const NEXTGEN_URL = getNextgenEngineUrl();
     const res = await fetch(`${NEXTGEN_URL}/api/v1/tutor/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

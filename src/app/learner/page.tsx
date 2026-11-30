@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/db/store";
 import { getSession } from "@/lib/auth/session";
 import { BACKEND_URL } from "@/lib/backend";
+import { getAppBaseUrl } from "@/lib/app-base-url";
 import { learnerSnapshot } from "@/lib/services/intelligence";
 import { SESSION_COOKIE } from "@/lib/auth/token";
 import { LearnerDashboardView } from "@/components/learner/learner-dashboard-view";
@@ -144,19 +145,7 @@ async function loadNextGenRecommendations(): Promise<
     const cookie =
       requestHeaders.get("cookie");
 
-    const host =
-      requestHeaders.get("host") ||
-      "localhost:3000";
-
-    const protocol =
-      requestHeaders.get("x-forwarded-proto") ||
-      (process.env.NODE_ENV === "development"
-        ? "http"
-        : "https");
-
-    const baseUrl =
-      process.env.NEXT_PUBLIC_APP_URL ||
-      `${protocol}://${host}`;
+    const baseUrl = getAppBaseUrl();
 
     const response = await fetch(
       `${baseUrl}/api/nextgen/recommendations?limit=5`,

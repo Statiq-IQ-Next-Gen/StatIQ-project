@@ -21,12 +21,14 @@ export default async function SourcesPage() {
   const databaseIsHealthy = database?.status === "healthy" || database?.status === "ok";
 
   const initialServerProbes: Record<string, ProbeResult> = {};
-  if (mospiHealth.authenticated) {
+  if (mospiHealth.status === "active_verified" || mospiHealth.status === "expiring") {
     initialServerProbes["mospi-api"] = {
       ok: true,
       mode: "live",
       latencyMs: mospiHealth.latencyMs || 0,
-      message: "Official MoSPI API Authenticated & Live (back-end verified)",
+      message: mospiHealth.status === "expiring"
+        ? "MoSPI accepted the manual token; it is expiring soon. Generate a fresh token through Postman and update Railway."
+        : "MoSPI accepted the manually configured token.",
       status: 200,
     };
   } else if (mospiHealth.status === "backend_unreachable") {
@@ -38,11 +40,21 @@ export default async function SourcesPage() {
       status: 0,
     };
   } else {
+    const tokenMessages: Record<string, string> = {
+      not_configured: "Not configured — generate a token through Postman and set MOSPI_API_TOKEN in Railway.",
+      configured_unverified: "Token configured but not yet verified by a protected MoSPI request.",
+      expired: "Token expired — generate a fresh token through Postman and update Railway.",
+      invalid_or_rejected: "MoSPI rejected the token — generate a fresh token through Postman and update Railway.",
+      invalid_configuration: "Set MOSPI_AUTH_MODE=manual. Automated login and refresh are disabled.",
+      upstream_unavailable: "MoSPI upstream unavailable; token status cannot currently be verified.",
+    };
     initialServerProbes["mospi-api"] = {
       ok: false,
-      mode: "authentication_error",
+      mode: mospiHealth.status === "not_configured" || mospiHealth.status === "configured_unverified"
+        ? "degraded"
+        : "authentication_error",
       latencyMs: mospiHealth.latencyMs || 0,
-      message: mospiHealth.error || "MoSPI authentication failed — check back-end token",
+      message: tokenMessages[mospiHealth.status] || mospiHealth.error || mospiHealth.message || "MoSPI status unavailable",
       status: 401,
     };
   }
@@ -60,7 +72,7 @@ export default async function SourcesPage() {
       ok: false,
       mode: "authentication_error",
       latencyMs: unitdata.latencyMs || 0,
-      message: unitdata.error || "MOSPI_UNITDATA_API_KEY is not configured",
+      message: "Not configured — set MOSPI_UNITDATA_API_KEY (or UNITDATA_API_KEY) after obtaining the separate UnitData credential.",
       status: 503,
     };
   } else {
@@ -91,19 +103,38 @@ export default async function SourcesPage() {
               </span>
               <span
                 className={
-                  mospiHealth.authenticated
+                  mospiHealth.status === "active_verified" || mospiHealth.status === "expiring"
                     ? "rounded-sm bg-emerald-100 px-2 py-0.5 text-xs text-emerald-900 font-bold uppercase tracking-wider"
-                    : mospiHealth.status === "backend_unreachable"
+                    : mospiHealth.status === "backend_unreachable" || mospiHealth.status === "upstream_unavailable"
                       ? "rounded-sm bg-amber-100 px-2 py-0.5 text-xs text-amber-950 font-bold uppercase tracking-wider"
                       : "rounded-sm bg-red-100 px-2 py-0.5 text-xs text-red-900 font-bold uppercase tracking-wider"
                 }
               >
-                MoSPI API: {mospiHealth.authenticated ? "Authenticated & Live" : mospiHealth.status === "backend_unreachable" ? "Back-end unreachable" : "Auth failed"}
+                MoSPI API: {mospiHealth.status === "active_verified" ? "Active and verified" :
+                  mospiHealth.status === "expiring" ? "Expiring soon" :
+                  mospiHealth.status === "not_configured" ? "Not configured" :
+                  mospiHealth.status === "configured_unverified" ? "Configured, unverified" :
+                  mospiHealth.status === "expired" ? "Expired" :
+                  mospiHealth.status === "invalid_or_rejected" ? "Invalid or rejected" :
+                  mospiHealth.status === "invalid_configuration" ? "Configuration error" :
+                  mospiHealth.status === "upstream_unavailable" ? "Upstream unavailable" : "Back-end unreachable"}
               </span>
               <span className="rounded-sm bg-surface px-2 py-0.5 text-xs font-bold uppercase tracking-wider">
                 MoSPI Microdata: {unitdata?.status ?? "unknown"}
               </span>
             </div>
+            {mospiHealth.expiresAt && (
+              <p className="mt-2 text-center text-xs text-on-surface-variant">
+                Token expires {mospiHealth.expiresAt}
+                {mospiHealth.tokenExpiresInSeconds != null ? ` (${Math.max(0, mospiHealth.tokenExpiresInSeconds)} seconds remaining)` : ""}
+                {mospiHealth.lastVerifiedAt ? ` · Last verified ${mospiHealth.lastVerifiedAt}` : ""}
+              </p>
+            )}
+            {(mospiHealth.status === "expired" || mospiHealth.status === "invalid_or_rejected") && (
+              <p className="mt-2 text-center text-xs text-on-surface-variant">
+                Generate a fresh token through Postman and replace MOSPI_API_TOKEN in Railway. The token is never shown here.
+              </p>
+            )}
           </div>
 
           <div className="glass-panel rounded-xl overflow-hidden shadow-2xl border border-white/10 p-6">
