@@ -13,6 +13,8 @@ The production audit counts include transitive dependencies and must not be adde
 
 GitHub Actions run [46447434630](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46447434630) on `1e422705cc2296d7f4d3f200d9c5102cf2fa4c58` performed clean installs: root reported four moderate findings, and backend reported zero. The root findings remain development-only. That run did not execute separate `npm audit --omit=dev` commands; the last production-only audit snapshot remains zero for both packages.
 
+The subsequent final run [46448653137](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46448653137) on `a047b0907fd8e37a6642bf538f7c49589ef609b2` confirmed the same clean-install counts after the body-reader test was committed: four moderate root findings (dev-only) and zero backend findings.
+
 ## Updates applied
 
 | Application | Dependency | Locked result | Audit effect |

@@ -44,3 +44,7 @@ No `SELECT 1`, server version, selected database, schema inventory, table count,
 6. Do not accept staged Railway API configuration, run migrations, deploy, expose services, or create a frontend until the certificate, schema, backup, build/CI, and release gates are satisfied and required separate approvals are obtained.
 
 Task 6's production AI stack is not ready: core production database connectivity, schema, backups, service deployment, and end-to-end application behavior remain unverified.
+
+## Latest PR verification
+
+The bounded JSON reader regression file was committed and included in final run [46448653137](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46448653137) on `a047b0907fd8e37a6642bf538f7c49589ef609b2`. All four jobs passed, including 82 root tests across 17 files; API clean install/typecheck/build; isolated MySQL migration rehearsal; and Python checks. The root npm install reported four moderate development-only advisories; backend reported zero.
