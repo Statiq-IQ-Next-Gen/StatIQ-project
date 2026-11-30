@@ -1,5 +1,6 @@
 export type ProbeMode =
   | "live"
+  | "not_configured"
   | "cached-catalogue"
   | "unreachable"
   | "authentication_error"
@@ -13,6 +14,24 @@ export interface ProbeResult {
   latencyMs: number;
   mode: ProbeMode;
   message: string;
+}
+
+export function protectedIntegrationForSource(sourceId: string): "mospi" | "unitdata" | null {
+  const id = sourceId.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (id.includes("unitdata") || id.includes("microdata")) return "unitdata";
+  if (id.includes("mospi") && !id.includes("esankhyiki")) return "mospi";
+  return null;
+}
+
+export function mospiProbeMode(status: unknown, authenticated: boolean): ProbeMode {
+  const tokenState = String(status ?? "").toLowerCase();
+  if (authenticated && tokenState === "live") return "live";
+  if (tokenState === "not_configured") return "not_configured";
+  if (["expired", "invalid_or_rejected", "invalid_configuration"].includes(tokenState)) {
+    return "authentication_error";
+  }
+  if (["upstream_unavailable", "mospi_unreachable"].includes(tokenState)) return "unreachable";
+  return "degraded";
 }
 
 const probeHeaders = {

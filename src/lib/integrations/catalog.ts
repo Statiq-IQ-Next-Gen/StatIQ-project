@@ -1,4 +1,4 @@
-import { PUBLIC_CATALOGUE, probeUrl, type ProbeResult } from "@/lib/integrations/probe";
+import { PUBLIC_CATALOGUE, mospiProbeMode, probeUrl, protectedIntegrationForSource, type ProbeResult } from "@/lib/integrations/probe";
 import {
   loadDataSourceRegistry,
   type DataSourceRecord,
@@ -54,7 +54,7 @@ export async function getIntegrationOverview() {
     const registry = loadDataSourceRegistry();
     const probes = await Promise.all(
       registry.map(async (source) => {
-        if (source.id === "mospi-api") {
+        if (protectedIntegrationForSource(source.id) === "mospi") {
           try {
             const BACKEND_URL = getBackendUrl();
             const mospiRes = await fetch(`${BACKEND_URL}/api/sources/mospi`, {
@@ -67,14 +67,16 @@ export async function getIntegrationOverview() {
               return { ...source, probe: { ok: true, latencyMs: mospiData.latencyMs || 0, mode: "live", message: mospiData.message || "MoSPI accepted the configured token." } as ProbeResult };
             }
             if (mospiData?.reachable === true) {
-              return { ...source, probe: { ok: false, latencyMs: mospiData.latencyMs || 0, mode: "degraded", message: mospiData.message || `MoSPI token state: ${mospiData.status || "unverified"}` } as ProbeResult };
+              const tokenState = mospiData?.authStatus?.state || mospiData?.status || "";
+              const mode = mospiProbeMode(tokenState, false);
+              return { ...source, probe: { ok: false, latencyMs: mospiData.latencyMs || 0, mode, message: mospiData.message || `MoSPI token state: ${tokenState || "unverified"}` } as ProbeResult };
             }
             return { ...source, probe: { ok: false, latencyMs: mospiData.latencyMs || 0, mode: "unreachable", message: mospiData?.message || "MoSPI API unavailable" } as ProbeResult };
           } catch (e: any) {
             return { ...source, probe: { ok: false, latencyMs: 0, mode: "unreachable", message: "StatIQ Backend Offline" } as ProbeResult };
           }
         }
-        if (source.id === "unitdata") {
+        if (protectedIntegrationForSource(source.id) === "unitdata") {
           try {
             const BACKEND_URL = getBackendUrl();
             const unitRes = await fetch(`${BACKEND_URL}/api/sources/unitdata`, {
@@ -89,8 +91,10 @@ export async function getIntegrationOverview() {
               probe: {
                 ok,
                 latencyMs: 0,
-                mode: ok ? "live" : status === "NOT_CONFIGURED" ? "authentication_error" : "unreachable",
-                message: unitData?.health?.error || unitData?.status || "MoSPI UnitData",
+                mode: ok ? "live" : status === "NOT_CONFIGURED" ? "not_configured" : "unreachable",
+                message: status === "NOT_CONFIGURED"
+                  ? "UnitData credentials are not configured. Set MOSPI_UNITDATA_API_KEY or UNITDATA_API_KEY in Railway."
+                  : unitData?.health?.error || unitData?.status || "MoSPI UnitData",
               } as ProbeResult,
             };
           } catch {

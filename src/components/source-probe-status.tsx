@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { DataSourceRecord } from "@/lib/integrations/registry";
-import type { ProbeResult } from "@/lib/integrations/probe";
+import { mospiProbeMode, protectedIntegrationForSource, type ProbeResult } from "@/lib/integrations/probe";
 import { ArrowUpRight, ExternalLink, ShieldCheck, Activity, Database, CheckCircle2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 
@@ -44,13 +44,13 @@ export function SourceRegistryTable({
                 setLive((prev) => {
                   if (!prev) return prev;
                   const newSources = [...prev.sources];
-                  const mospiIdx = newSources.findIndex((s) => s.id === "mospi-api");
+                  const mospiIdx = newSources.findIndex((s) => protectedIntegrationForSource(s.id) === "mospi");
                   if (mospiIdx >= 0) {
                     newSources[mospiIdx] = {
                       ...newSources[mospiIdx],
                       probe: {
-                        ok: mospiData.status === "live",
-                        mode: mospiData.status,
+                        ok: mospiProbeMode(mospiData.authStatus?.state || mospiData.status, mospiData.authenticated === true) === "live",
+                        mode: mospiProbeMode(mospiData.authStatus?.state || mospiData.status, mospiData.authenticated === true),
                         latencyMs: mospiData.latencyMs,
                         message: mospiData.message || mospiData.status,
                       },
@@ -68,21 +68,18 @@ export function SourceRegistryTable({
                 setLive((prev) => {
                   if (!prev) return prev;
                   const newSources = [...prev.sources];
-                  const idx = newSources.findIndex((s) => s.id === "unitdata");
+                  const idx = newSources.findIndex((s) => protectedIntegrationForSource(s.id) === "unitdata");
                   if (idx >= 0) {
                     const status = String(unit.status ?? "ERROR");
                     newSources[idx] = {
                       ...newSources[idx],
                       probe: {
                         ok: status === "LIVE",
-                        mode:
-                          status === "LIVE"
-                            ? "live"
-                            : status === "NOT_CONFIGURED"
-                              ? "authentication_error"
-                              : "unreachable",
+                        mode: status === "LIVE" ? "live" : status === "NOT_CONFIGURED" ? "not_configured" : "unreachable",
                         latencyMs: 0,
-                        message: unit.health?.error || unit.status,
+                        message: status === "NOT_CONFIGURED"
+                          ? "UnitData credentials are not configured. Set MOSPI_UNITDATA_API_KEY or UNITDATA_API_KEY in Railway."
+                          : unit.health?.error || unit.status,
                       },
                     };
                   }
