@@ -19,7 +19,7 @@ Different Drizzle versions remain: root `drizzle-orm` `^0.44.5` and kit `^0.31.1
 - 28 missing tables: all are defined in the canonical root schema and in the fresh migration; locally all 28 are physically absent. They are not missing ORM definitions. Per-table classification and API ownership are in [DATABASE_RECONCILIATION.md](DATABASE_RECONCILIATION.md).
 - Canonical owner: root `src/db/schema/index.ts`, `drizzle/mysql/`, `scripts/database/cli.ts`.
 - Local read-only health passed. Local schema status is uninitialized, `db:plan` and `db:validate` show 28 absent tables. No migration, baseline, row read, data write, or repair was performed.
-- Railway database inventory/backup state is unknown. Railway `SELECT 1` has not succeeded from an authorized Railway runtime. Do not run the migration there.
+- Railway database inventory/backup state is unknown. Railway `SELECT 1` has not succeeded from an authorized Railway runtime. The Railway plugin has no private SQL shell/query operation; its fork command requires an existing environment fork, and no fork-create tool is available. A proposed one-shot, non-HTTP Railway function was rejected by automatic approval review because it would create a live production function and bind the production database reference. Do not attempt another execution path without explicit user approval.
 - Root schema currently declares zero FKs. Existing application data was not altered. Physical Railway data preservation is unverified.
 - Docker is not installed on this host. The disposable MySQL 8.4 rehearsal is configured in GitHub Actions but is not verified until the branch is pushed and the workflow completes.
 
@@ -45,7 +45,7 @@ Verified source SHA: `190ba0dac2fa53f1d8a967b9f8f1f186743c40fe`. GitHub Actions 
 1. Complete clean installs, commit and push the reviewed recovery branch, then resolve any GitHub Actions failures and record the run URL/SHA.
 2. Add/verify a disposable MySQL 8.4 run; Docker is absent locally.
 3. Extend `db:validate` to compare types, defaults, keys, indexes, and constraints. Complete FK design only after data/orphan review.
-4. Obtain authorized Railway runtime `SELECT 1` and read-only inventory plus backup/restore evidence. Current Railway tools do not offer a private SQL shell/query action.
+4. Obtain authorized Railway runtime `SELECT 1` and read-only inventory plus backup/restore evidence. Current Railway tools do not offer a private SQL shell/query action. Automatic review rejected creating a one-shot production diagnostic function; explicit user approval is needed for that specific operation or the user can run equivalent read-only SQL from Railway's own private console.
 5. Reconcile existing physical schema with a reviewed forward migration; the current runner correctly refuses unowned non-empty databases.
 6. Only then stage/accept Railway API settings, deploy and verify backend, configure `statiq-web`, and run authenticated end-to-end smoke tests.
 

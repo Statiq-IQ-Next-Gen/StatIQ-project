@@ -30,4 +30,4 @@ For an existing database: capture a verified backup; run read-only health/invent
 - `db:status`: NOT INITIALIZED; no `__drizzle_migrations` table.
 - `db:plan`: 28 missing expected tables, no extra tables/columns; no SQL executed.
 - `db:validate`: FAIL by design on the same 28 missing tables; no column-name differences among present tables.
-- Railway private DNS, authentication, schema, and `SELECT 1`: not verified from a Railway runtime.
+- Railway private DNS, authentication, schema, and `SELECT 1`: not verified from a Railway runtime. The connected Railway plugin has no private SQL shell/query action; its fork-exec requires an existing fork and no fork-create tool is connected. Automatic review rejected a one-shot production diagnostic function that would bind the private database reference. Explicit approval is required before that specific temporary production action.
