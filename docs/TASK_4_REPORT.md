@@ -1,6 +1,6 @@
 # Task 4 execution report
 
-**Status: PARTIAL — production release is blocked.** This report records the verified state on 30 November 2026. The recovery branch remains `fix/mysql-drizzle-railway-readiness`; PR [#1](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/pull/1) is open, draft, and unmerged. Its current head is `29b4eac537145f59522242a079593a70b81c890f`, base is `main`, and GitHub reports it mergeable. There are no submitted reviews or inline review threads. Latest Actions run [46407830600](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46407830600) completed successfully with all four jobs on that head.
+**Status: PARTIAL — production release is blocked.** This report records the verified state on 30 November 2026. The recovery branch remains `fix/mysql-drizzle-railway-readiness`; PR [#1](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/pull/1) is open, draft, and unmerged. Security lockfile updates were committed as `29b4eac537145f59522242a079593a70b81c890f`; documentation was then synchronized in `178c99fcd7fbc9cb6529ff0c17bfb65769e14f4a`. The PR remains based on `main`, mergeable, and has no submitted reviews or inline review threads. Actions run [46407830600](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46407830600) completed successfully with all four jobs on the security-update commit; run [46408431968](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46408431968) also passed all four jobs on the documentation sync commit.
 
 ## Security audit and updates
 
@@ -21,7 +21,7 @@ The function could not complete a database query: mysql2 reported `HANDSHAKE_SSL
 | Area | Verified status |
 |---|---|
 | PR #1 | Open, draft, unmerged; mergeable; head `c27fac862e1baa8119d555633bb6f7bbddeb25ab` |
-| Latest CI | Run 46407830600 passed all four jobs on current PR head `29b4eac537145f59522242a079593a70b81c890f` |
+| Latest CI recorded in this report | Run 46408431968 passed all four jobs on documentation sync commit `178c99fcd7fbc9cb6529ff0c17bfb65769e14f4a` |
 | Railway MySQL | Service `MySQL` is live with its existing 5 GB volume mounted at `/var/lib/mysql`; production query, server version, selected database, and schema remain unverified |
 | Diagnostic function | Deleted after TLS verification failure; no diagnostic service remains |
 | Backend | `statiq-api` is offline/not deployed; six existing staged changes remain unapplied |
