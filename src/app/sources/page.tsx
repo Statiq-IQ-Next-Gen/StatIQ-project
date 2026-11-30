@@ -16,7 +16,9 @@ export default async function SourcesPage() {
   const overview = getRegistrySnapshot();
   const health = await getBackendHealth();
   const mospiHealth = await getBackendMospiHealth();
+  const database = health?.services?.database;
   const unitdata = health?.services?.mospi_unitdata;
+  const databaseIsHealthy = database?.status === "healthy" || database?.status === "ok";
 
   const initialServerProbes: Record<string, ProbeResult> = {};
   if (mospiHealth.authenticated) {
@@ -85,7 +87,7 @@ export default async function SourcesPage() {
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
               <span className="text-on-surface-variant">
-                MySQL backend: {health?.status === "healthy" || health?.status === "ok" ? `ONLINE` : `offline — ${health?.error || "undefined"}`}
+                MySQL backend: {databaseIsHealthy ? "ONLINE" : database?.error ? `OFFLINE — ${database.error}` : `UNKNOWN — ${database?.status ?? "health check unavailable"}`}
               </span>
               <span
                 className={
