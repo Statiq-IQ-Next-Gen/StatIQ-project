@@ -4,6 +4,8 @@
 **Target:** Local MySQL database `statiq_ai` on `127.0.0.1:3306`
 **Scope:** Read-only metadata comparison of the root Drizzle schema with `INFORMATION_SCHEMA`/`SHOW TABLES`. No row values or counts were queried.
 
+This inventory describes only the local database. Railway production was not inventoried: an explicitly authorized, private diagnostic reached a TLS certificate verification error before any SQL query completed. See [TASK_4_REPORT.md](TASK_4_REPORT.md). Do not treat the local server's version or table counts as production facts.
+
 ## Summary
 
 | Check | Result |

@@ -2,6 +2,10 @@
 
 **Checked:** 30 November 2026. Local metadata inspection is read-only.
 
+## Task 4 production note
+
+Production Railway schema remains unknown. A separately authorized private diagnostic function used the existing Railway MySQL URL reference, but the TLS handshake failed because the self-signed certificate chain was not trusted. Security review rejected disabling certificate verification; the temporary function was deleted. No production SQL query or schema inspection succeeded. Existing local inventory results below are not evidence about Railway production.
+
 ## Sources and result
 
 | Source | Finding |

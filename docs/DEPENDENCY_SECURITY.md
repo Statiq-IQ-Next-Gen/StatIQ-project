@@ -1,0 +1,40 @@
+# Dependency security status
+
+Audit date: 30 November 2026. Audits used `npm audit --json` and `npm audit --omit=dev --json` at the repository root and in `statiq-ai-backend`.
+
+## Counts
+
+| Package set | Before | After semver-compatible lockfile updates | Production before → after |
+|---|---:|---:|---:|
+| Root | 23 (13 moderate, 7 high, 3 critical) | 11 (5 moderate, 4 high, 2 critical) | 8 → 4 |
+| Backend | 18 (8 moderate, 8 high, 2 critical) | 8 (5 moderate, 3 high, 0 critical) | 14 → 4 |
+
+The production audit counts include transitive dependencies and must not be added to the all-dependency totals. The semver-compatible remediation updated the lockfiles only and did not force major upgrades. The original values are from the Task 3 checkpoint; the post-update values are fresh npm audit results.
+
+## Updates applied
+
+| Application | Dependency | Locked result | Audit effect |
+|---|---|---:|---|
+| Root | `next` | 16.4.6 | Removed root production critical Next.js advisories |
+| Root | `zod` | 4.6.7 | Cleared current Zod advisory |
+| Backend | `next` | 15.5.29 | Removed backend production critical Next.js advisories |
+| Backend | `@modelcontextprotocol/sdk` | 1.32.2 | Cleared current MCP SDK advisories |
+| Both | Compatible transitives | Lockfile-resolved | Reduced additional moderate/high advisories |
+
+## Remaining production findings
+
+| Application | Package | Severity | Finding / range | Status |
+|---|---|---|---|---|
+| Root | `drizzle-orm` 0.44.7 | High | SQL injection through improperly escaped SQL identifiers; affected `<0.45.2` | npm offers 0.45.4 only as a major-version change under zero-major semver. Root source search found no `sql.raw` or `sql.identifier` use; current exploitability is not fully established. Review upgrade compatibility before changing the ORM. |
+| Root | `@chroma-core/default-embed` 0.1.9 / `@huggingface/transformers` / `sharp` | High | Vulnerabilities inherited through the embedding/image-processing chain; npm reports no available fix | Required AI functionality was retained. Assess whether untrusted image input reaches the affected code and identify an upstream patched release. |
+| Backend | `drizzle-orm` 0.36.4 | High | Same identifier escaping advisory, affected `<0.45.2` | Major-version upgrade required; evaluate against the MySQL schema and query patterns. |
+| Backend | `postcss` (transitive through Next.js) | High | XSS and source-map file disclosure advisories | Current safe audit fix points to Next.js 16.4.6, a breaking major upgrade for the backend's Next 15 application. Identify a compatible upstream patch or evaluate the major migration. |
+| Backend | `zod` 3.25.76 | High | Memory exhaustion in oversized constrained collections; affected `<4.6.6` | npm offers Zod 4.6.7 only as a major-version change. Evaluate API schema compatibility before upgrading. |
+
+Root all-dependency audit also retains two critical Vitest-related findings, which are development-only; the proposed fix is a Vitest major upgrade. The root development tree retains moderate `drizzle-kit`/esbuild findings whose npm suggested fix is a breaking downgrade and was not applied. Backend development findings include the same `drizzle-kit`/esbuild chain. No blanket `--force` update was used.
+
+## Validation and release decision
+
+After the lockfile updates, root lint, typecheck, all 67 tests, and the production build passed. Backend typecheck passed. The backend production build could not be validated on this host because its local install resolved an incomplete/mismatched Next binary and the SWC package could not be fetched. These lockfile changes have not been pushed and are not covered by the latest passing GitHub Actions run.
+
+There are unresolved high-severity production findings in both applications. Task 4 therefore remains blocked from production release until remediation or documented evidence demonstrates that the remaining high advisories are not exploitable in the deployed paths. Do not merge or deploy this candidate yet.

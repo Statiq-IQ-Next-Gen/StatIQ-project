@@ -25,3 +25,5 @@ The CI rehearsal also creates a synthetic, disposable unowned database and asser
 - Demo seeds refuse production mode.
 
 The local `db:health` check passed (`SELECT 1`, selected database `statiq_ai`, 9 ms). `db:status` reported `NOT INITIALIZED`. `db:plan` and `db:validate` reported the same 28 missing tables. No migration was run. The Railway private connection, backup state, data counts, and schema are unverified; do not deploy a migration or enable a Railway pre-deploy migration command yet.
+
+Task 4 authorized a bounded private Railway diagnostic. Its MySQL TLS handshake failed certificate verification before any SQL completed. The diagnostic function was removed; production migration history, ownership marker, table inventory, and backup state remain unknown. Do not baseline or migrate production until the TLS path is supported, schema is inventoried, and recovery is rehearsed.
