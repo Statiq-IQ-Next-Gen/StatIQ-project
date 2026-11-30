@@ -31,3 +31,6 @@ For an existing database: capture a verified backup; run read-only health/invent
 - `db:plan`: 28 missing expected tables, no extra tables/columns; no SQL executed.
 - `db:validate`: FAIL by design on the same 28 missing tables; no column-name differences among present tables.
 - Railway private DNS was not recorded and SQL authentication/queries were not verified. With explicit authorization, a temporary private non-HTTP diagnostic was created and bound to `MySQL.MYSQL_URL`; TLS verification failed on the self-signed certificate chain before `SELECT 1` completed. Security review rejected disabling peer verification, and the function was deleted. Obtain a supported CA configuration before retrying. No production schema was read or changed.
+# Task 5 production operations gate (30 November 2026)
+
+The existing MySQL service and persistent volume remain live and unchanged. The validated CA is not sufficient for production use because the MySQL server certificate identity does not match `mysql.railway.internal`. No SQL operation, diagnostic function, migration, or connection string change was made. Do not accept the API's staged Railway patch or run database operations until hostname-compatible TLS, authenticated read-only inventory, backup evidence, and reviewed migration packaging are complete. See [MYSQL_TLS_CONFIGURATION.md](MYSQL_TLS_CONFIGURATION.md).

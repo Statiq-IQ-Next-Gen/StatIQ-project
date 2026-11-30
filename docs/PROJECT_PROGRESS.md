@@ -1,5 +1,9 @@
 # StatIQ AI project checkpoint
 
+## Task 5 checkpoint (30 November 2026)
+
+Task 5 remains PARTIAL. Root and backend strict MySQL TLS plumbing, certificate-negative regression coverage, bounded backend JSON body handling, and dependency upgrades are implemented locally. Local validation passed root lint/typecheck, 82 tests, root build, backend typecheck, and backend build. The Railway CA chain verifies, but the server certificate has no SAN for `mysql.railway.internal`; no production SQL, schema inventory, backup restore, migrations, deployment, or public URL is verified. The authenticated CLI cannot currently reach Railway due DNS, while the connected Railway read interface confirms the production MySQL volume is live and the API patch remains staged. See [TASK_5_REPORT.md](TASK_5_REPORT.md) and [MYSQL_TLS_CONFIGURATION.md](MYSQL_TLS_CONFIGURATION.md).
+
 **Checkpoint date:** 26 November 2026
 **Scope:** Repository audit and safe continuation checkpoint
 **Evidence source:** Working tree, package/configuration files, routes, services, migrations, and local baseline commands. This document does not assert production behavior where a live authorized database or runtime was unavailable.

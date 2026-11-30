@@ -4,10 +4,11 @@ import { generateRecommendations } from "@/lib/recommendation/engine";
 import { getSession } from "@/lib/auth/session";
 import { db } from "@/db";
 import { recommendations } from "@/db/schema";
+import { readJsonBody } from "@/lib/http/read-json-body";
 
 const bodySchema = z.object({
-  jobRoleId: z.string(),
-  employeeId: z.string().optional(),
+  jobRoleId: z.string().min(1).max(128),
+  employeeId: z.string().min(1).max(128).optional(),
   limit: z.number().int().positive().max(50).optional(),
 });
 
@@ -21,7 +22,11 @@ export async function POST(req: NextRequest) {
   const user = await getSession(req);
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  const parsed = bodySchema.safeParse(await req.json());
+  const body = await readJsonBody(req, 8 * 1024);
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
+  }
+  const parsed = bodySchema.safeParse(body.value);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }

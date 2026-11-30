@@ -23,6 +23,8 @@ The production audit counts include transitive dependencies and must not be adde
 
 ## Remaining production findings
 
+The table below reflects the stale Task 4 snapshot and is superseded by Task 5's latest successful audit snapshot above. The current package manifests resolve root/backend Drizzle ORM to `^0.45.4` and Zod to `^4.6.7`; root Vitest is `^4.1.12`. Do not use the old package versions below as the current dependency state.
+
 | Application | Package | Severity | Finding / range | Status |
 |---|---|---|---|---|
 | Root | `drizzle-orm` 0.44.7 | High | SQL injection through improperly escaped SQL identifiers; affected `<0.45.2` | npm offers 0.45.4 only as a major-version change under zero-major semver. Root source search found no `sql.raw` or `sql.identifier` use; current exploitability is not fully established. Review upgrade compatibility before changing the ORM. |
@@ -35,6 +37,6 @@ Root all-dependency audit also retains two critical Vitest-related findings, whi
 
 ## Validation and release decision
 
-After the lockfile updates, root lint, typecheck, all 67 tests, and the production build passed. Backend typecheck passed. The backend production build could not be validated on this host because its local install resolved an incomplete/mismatched Next binary and the SWC package could not be fetched. GitHub Actions run [46407830600](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46407830600) then passed clean installs and all four jobs, including backend production build, on commit `29b4eac537145f59522242a079593a70b81c890f`.
+Task 5 validation on 30 November 2026 passed root lint, root typecheck, 82 tests, root production build, backend typecheck, and backend production build against the locally installed dependency trees. The backend build emitted a Next ESLint plugin configuration warning; root build emitted a Chroma dynamic dependency warning. A clean `npm ci` and fresh audit were not run because registry DNS was unavailable. The previous GitHub Actions evidence remains run [46407830600](https://github.com/Statiq-IQ-Next-Gen/StatIQ-project/actions/runs/46407830600) on commit `29b4eac537145f59522242a079593a70b81c890f`; it does not cover Task 5 edits.
 
 There are unresolved high-severity production findings in both applications. Task 4 therefore remains blocked from production release until remediation or documented evidence demonstrates that the remaining high advisories are not exploitable in the deployed paths. Do not merge or deploy this candidate yet.

@@ -15,3 +15,6 @@
 4. Treat MySQL DDL as potentially partially committed. Recover an interrupted migration by restoring the verified backup and applying a corrected forward migration; do not invent migration history or drop/recreate the production database.
 
 Backup/recovery acceptance remains **not verified**. No production migration is authorized by these notes.
+# Task 5 production backup status (30 November 2026)
+
+The Railway backup-list request returned `INVALID_ARGUMENT`; this did not establish whether backups exist. No backup was created or restored, and no restore rehearsal is claimed. Before changing MySQL TLS/server configuration or applying any migration, confirm the existing volume's backup status through a supported Railway method and rehearse restore in isolated infrastructure. Do not perform a production restore as a test. See [TASK_5_REPORT.md](TASK_5_REPORT.md).

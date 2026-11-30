@@ -8,16 +8,25 @@ import { employeeCompetencies, competencies } from "@/db/schema/competency";
 import { eq, and, asc } from "drizzle-orm";
 import { createCompletion } from "@/lib/ai/groq-client";
 import { searchSimilarChunks } from "@/lib/rag/embed";
+import { z } from "zod";
+import { readJsonBody } from "@/lib/http/read-json-body";
+
+const bodySchema = z.object({
+  conversationId: z.string().min(1).max(128),
+  message: z.string().trim().min(1).max(8_000),
+});
 
 export async function POST(req: NextRequest) {
   const session = await getSession(req);
   if (!session?.userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await req.json().catch(() => ({}));
-  const { conversationId, message } = body;
-  if (!conversationId || !message?.trim()) {
+  const body = await readJsonBody(req, 16 * 1024);
+  if (!body.ok) return NextResponse.json({ error: body.error }, { status: body.status });
+  const parsed = bodySchema.safeParse(body.value);
+  if (!parsed.success) {
     return NextResponse.json({ error: "Conversation ID and message required." }, { status: 400 });
   }
+  const { conversationId, message } = parsed.data;
 
   // 1. Verify conversation ownership
   const [conv] = await db

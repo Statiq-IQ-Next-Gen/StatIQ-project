@@ -7,16 +7,13 @@ import { migrate } from "drizzle-orm/mysql2/migrator";
 import { getTableName, is } from "drizzle-orm";
 import { MySqlTable, getTableConfig } from "drizzle-orm/mysql-core";
 import * as schema from "../../src/db/schema";
+import { mysqlConnectionOptions } from "../../src/db/mysql-tls";
 
 type MetadataRow = RowDataPacket & Record<string, unknown>;
 
 function databaseUrl() {
   const value = process.env.DATABASE_URL;
   if (!value) throw new Error("DATABASE_URL must be supplied by the runtime environment.");
-  const parsed = new URL(value);
-  if (parsed.protocol !== "mysql:" && parsed.protocol !== "mysql2:") {
-    throw new Error("DATABASE_URL must use the MySQL protocol.");
-  }
   return value;
 }
 
@@ -26,7 +23,7 @@ const tables = (Object.values(schema) as unknown[]).flatMap((value) =>
 const canonical = new Map(tables.map((table) => [table.name, table]));
 
 async function withConnection<T>(fn: (connection: mysql.Connection) => Promise<T>) {
-  const connection = await mysql.createConnection(databaseUrl());
+  const connection = await mysql.createConnection(mysqlConnectionOptions(databaseUrl()));
   try {
     return await fn(connection);
   } finally {

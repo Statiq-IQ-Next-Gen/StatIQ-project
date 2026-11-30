@@ -57,3 +57,6 @@ Both scripts used here execute `SHOW TABLES` and read `INFORMATION_SCHEMA` metad
 2. Extend the inventory to compare all columns and constraints, keys, indexes, engines, and collations for every table.
 3. Review dependencies and existing identifiers before planning a forward migration for the 28 missing tables.
 4. Verify backup/recovery on an authorized development copy and rehearse the migration there before considering an apply operation.
+# Task 5 production status (30 November 2026)
+
+The authorized production schema inventory is still pending. Strict MySQL hostname verification cannot validate the live certificate for `mysql.railway.internal`; no production SQL query or INFORMATION_SCHEMA read was completed. Do not treat local schema definitions or prior local MySQL inventory as evidence of Railway's physical schema. Continue only after an approved hostname-compatible server certificate is available. See [TASK_5_REPORT.md](TASK_5_REPORT.md).

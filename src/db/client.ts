@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 import * as schema from "@/db/schema";
+import { mysqlConnectionOptions } from "@/db/mysql-tls";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -22,7 +23,7 @@ export function getDb() {
   }
 
   const pool = (global.__statiq_mysql_pool ??= mysql.createPool({
-      uri: process.env.DATABASE_URL,
+      ...mysqlConnectionOptions(process.env.DATABASE_URL),
       waitForConnections: true,
       connectionLimit: process.env.NODE_ENV === "production" ? 10 : 2,
       queueLimit: 0,

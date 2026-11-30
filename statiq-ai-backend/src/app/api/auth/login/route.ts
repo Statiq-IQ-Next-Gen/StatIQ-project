@@ -4,8 +4,14 @@ import bcrypt from "bcryptjs";
 import { getDb, hasDatabaseUrl } from "@/db";
 import { employees, users, sessions } from "@/db/schema";
 import { signSession } from "@/lib/auth/session";
+import { z } from "zod";
+import { readJsonBody } from "@/lib/http/read-json-body";
 
 type SessionRole = Parameters<typeof signSession>[0]["role"];
+const loginBodySchema = z.object({
+  email: z.string().trim().min(1).max(254),
+  password: z.string().min(1).max(1024),
+});
 
 function isSessionRole(value: string): value is SessionRole {
   return ["LEARNER", "SUPER_ADMIN", "ORG_ADMIN", "TRAINER", "CONTENT_MANAGER"].includes(value);
@@ -19,12 +25,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json().catch(() => ({}));
-  const email = String(body.email ?? "").trim().toLowerCase();
-  const password = String(body.password ?? "");
-  if (!email || !password) {
+  const body = await readJsonBody(req, 8 * 1024);
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
+  }
+  const parsed = loginBodySchema.safeParse(body.value);
+  if (!parsed.success) {
     return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
   }
+  const email = parsed.data.email.toLowerCase();
+  const password = parsed.data.password;
 
   const db = getDb();
   const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);

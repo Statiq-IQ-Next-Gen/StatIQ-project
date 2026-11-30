@@ -44,6 +44,8 @@ The included CI workflow validates the web, API, and Python engine. Configure Ra
 
 ## Current pre-deployment blockers
 
+Task 5 retrieved and validated the public MySQL CA, but the current MySQL server certificate has no SAN matching `mysql.railway.internal`; strict identity verification fails. The CA chain alone is not sufficient to enable the application connection. See [MYSQL_TLS_CONFIGURATION.md](MYSQL_TLS_CONFIGURATION.md). The API's six configuration changes are still staged, not deployed. Production query, schema, backup/restore, and migration readiness remain unverified. Do not accept the staged patch or deploy while these gates are open.
+
 - MCP submodule has a gitlink but no `.gitmodules`; clean clones cannot retrieve it.
 - Root and backend MySQL migration histories do not provide a single safe authoritative workflow; root local schema is missing 28 defined tables.
 - Backend `npm run typecheck` currently fails with numerous Drizzle/MySQL type errors.

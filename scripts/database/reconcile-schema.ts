@@ -4,6 +4,7 @@ import { getTableConfig, MySqlTable } from "drizzle-orm/mysql-core";
 import { is } from "drizzle-orm";
 import * as rootSchema from "../../src/db/schema";
 import * as backendSchema from "../../statiq-ai-backend/src/db/schema";
+import { mysqlConnectionOptions } from "../../src/db/mysql-tls";
 
 type Row = RowDataPacket & Record<string, unknown>;
 
@@ -27,7 +28,7 @@ function collectOwners() {
 async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL must be supplied explicitly.");
-  const connection = await mysql.createConnection(url);
+  const connection = await mysql.createConnection(mysqlConnectionOptions(url));
   try {
     const root = collectTables(rootSchema);
     const backend = collectTables(backendSchema);

@@ -1,4 +1,5 @@
 import mysql from "mysql2/promise";
+import { mysqlConnectionOptions } from "../src/db/mysql-tls";
 
 async function init() {
   const dbUrl = process.env.DATABASE_URL;
@@ -18,10 +19,12 @@ async function init() {
 
   try {
     const connection = await mysql.createConnection({
+      ...mysqlConnectionOptions(dbUrl),
       host,
       port,
       user,
       password,
+      database: undefined,
     });
 
     console.log(`Creating local database \`${database}\` if it does not exist...`);

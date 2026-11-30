@@ -6,6 +6,9 @@ Set secrets in Railway service variables or a local untracked `.env`. Never comm
 |---|---|---:|---|
 | `PORT` | Web, API, engine, MCP | Railway-provided | Listener port. Each container binds `0.0.0.0`. |
 | `DATABASE_URL` | Web and API | Yes for DB routes | MySQL URL. Railway may expose `MYSQL_URL`; map the managed MySQL service's private URL into `DATABASE_URL`. |
+| `MYSQL_SSL_CA` | Web and API | Required in production | Trusted PEM CA/chain for strict MySQL TLS; use only one of the three `MYSQL_SSL_CA*` settings. |
+| `MYSQL_SSL_CA_BASE64` | Web and API | Alternative | Base64-encoded trusted PEM bundle when multiline service variables are unsuitable. |
+| `MYSQL_SSL_CA_FILE` | Web and API | Alternative | Protected path to a trusted PEM CA/chain mounted or provisioned at runtime. |
 | `AUTH_SECRET` | Web/API as used | Yes | Long random secret; share only if both apps intentionally validate the same session format. |
 | `BACKEND_URL` | Web | If backend proxies/rewrites are used | `http://statiq-api.railway.internal:4000` after API service exists. |
 | `FRONTEND_ORIGIN` / `FRONTEND_URL` | API | If browser CORS is used | Web's public HTTPS origin. Avoid wildcard with credentials. |

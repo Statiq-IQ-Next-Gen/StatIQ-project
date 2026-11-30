@@ -61,3 +61,6 @@ The API previously differed from the root contract in four places: `users` lacke
 The canonical root schema declares **zero foreign-key constraints**. Drizzle relation declarations are query metadata and do not create database foreign keys. Local metadata also showed zero physical foreign keys. No constraints were invented because orphan checks and application ownership have not been verified. Index, type, default, collation, engine, and constraint equivalence are not proven by the current `db:validate`; it currently enforces table/column presence only.
 
 No tables were created, renamed, dropped, or altered. No Railway inventory or data-preservation claim is made.
+# Task 5 production reconciliation status (30 November 2026)
+
+No Railway reconciliation was run. The server CA chain validates, but its server certificate has no SAN for `mysql.railway.internal`; strict TLS identity validation therefore blocks every SQL operation. Production table/column counts and ownership state remain unknown. Preserve the existing volume and do not run setup, repair, seed, push, or migration commands until the read-only inventory, backup, and reviewed plan gates pass. See [TASK_5_REPORT.md](TASK_5_REPORT.md).

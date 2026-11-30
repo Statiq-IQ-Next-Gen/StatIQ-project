@@ -5,8 +5,16 @@ import { unitdataAssignments } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
 import { desc, eq } from "drizzle-orm";
 import { logAccess } from "@/lib/integrations/mospi/unitdataCache";
+import { z } from "zod";
+import { readJsonBody } from "@/lib/http/read-json-body";
 
 export const dynamic = "force-dynamic";
+const assignmentBodySchema = z.object({
+  sourceDatasetId: z.string().min(1).max(128),
+  learnerUserId: z.string().min(1).max(128).optional(),
+  title: z.string().max(200).nullable().optional(),
+  tasks: z.array(z.string().max(1_000)).max(50).optional(),
+});
 
 export async function GET(req: NextRequest) {
   const auth = await requireRole(req, ["TRAINER", "CONTENT_MANAGER", "ORG_ADMIN", "SUPER_ADMIN", "LEARNER"]);
@@ -22,18 +30,16 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const auth = await requireRole(req, ["TRAINER", "CONTENT_MANAGER", "ORG_ADMIN", "SUPER_ADMIN"]);
   if (!auth.ok) return auth.response;
-  const body = (await req.json()) as {
-    sourceDatasetId?: string;
-    learnerUserId?: string;
-    title?: string;
-    tasks?: string[];
-  };
-  if (!body.sourceDatasetId) {
+  const body = await readJsonBody(req, 64 * 1024);
+  if (!body.ok) return NextResponse.json({ error: body.error }, { status: body.status });
+  const parsed = assignmentBodySchema.safeParse(body.value);
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: "sourceDatasetId is required", category: "INVALID_REQUEST" },
+      { error: "Invalid assignment request", category: "INVALID_REQUEST" },
       { status: 400 },
     );
   }
+  const data = parsed.data;
   const assignmentId = randomUUID();
   const db = getDb();
   await db
@@ -41,10 +47,10 @@ export async function POST(req: NextRequest) {
     .values({
       id: assignmentId,
       trainerUserId: auth.user.userId,
-      learnerUserId: body.learnerUserId ?? null,
-      sourceDatasetId: body.sourceDatasetId,
-      title: body.title ?? null,
-      tasks: body.tasks ?? [],
+      learnerUserId: data.learnerUserId ?? null,
+      sourceDatasetId: data.sourceDatasetId,
+      title: data.title ?? null,
+      tasks: data.tasks ?? [],
     });
   const [row] = await db
     .select()
@@ -58,7 +64,7 @@ export async function POST(req: NextRequest) {
     userId: auth.user.userId,
     role: auth.user.role,
     action: "assign_dataset",
-    datasetId: body.sourceDatasetId,
+    datasetId: data.sourceDatasetId,
     status: "ok",
   });
   return NextResponse.json({ assignment: row });

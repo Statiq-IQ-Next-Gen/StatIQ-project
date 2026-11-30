@@ -1,11 +1,12 @@
 import "dotenv/config";
 import mysql from "mysql2/promise";
 import type { RowDataPacket } from "mysql2";
+import { mysqlConnectionOptions } from "../../../src/db/mysql-tls";
 
 async function verify() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not set");
-  const connection = await mysql.createConnection(connectionString);
+  const connection = await mysql.createConnection(mysqlConnectionOptions(connectionString));
 
   try {
     const start = Date.now();

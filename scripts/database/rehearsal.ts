@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import mysql from "mysql2/promise";
+import { mysqlConnectionOptions } from "../../src/db/mysql-tls";
 
 function rehearsalUrl() {
   if (process.env.CI_DATABASE_REHEARSAL !== "1" || process.env.CI !== "true") {
@@ -17,11 +18,11 @@ function rehearsalUrl() {
 
 async function main() {
   const url = rehearsalUrl();
-  const appDb = await mysql.createConnection(url.toString());
+  const appDb = await mysql.createConnection(mysqlConnectionOptions(url.toString()));
   const probeDatabase = `statiq_existing_${randomUUID().replaceAll("-", "")}`;
   const serverUrl = new URL(url);
   serverUrl.pathname = "/";
-  const server = await mysql.createConnection(serverUrl.toString());
+  const server = await mysql.createConnection(mysqlConnectionOptions(serverUrl.toString()));
   try {
     const sentinelId = randomUUID();
     await appDb.execute(

@@ -4,20 +4,24 @@ import { embedText, searchSimilarChunks } from "@/lib/rag/embed";
 import { db } from "@/db";
 import { aiInteractions } from "@/db/schema";
 import OpenAI from "openai";
+import { z } from "zod";
+import { readJsonBody } from "@/lib/http/read-json-body";
 
 const AI_API_KEY = process.env.AI_API_KEY;
 const AI_MODEL = process.env.AI_MODEL ?? "gpt-3.5-turbo";
+const bodySchema = z.object({ question: z.string().trim().min(1).max(8_000) });
 
 export async function POST(req: NextRequest) {
   const user = await getSession(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await req.json().catch(() => ({}));
-  const question = String(body.question ?? "").trim();
-
-  if (!question) {
+  const body = await readJsonBody(req, 16 * 1024);
+  if (!body.ok) return NextResponse.json({ error: body.error }, { status: body.status });
+  const parsed = bodySchema.safeParse(body.value);
+  if (!parsed.success) {
     return NextResponse.json({ error: "Question required." }, { status: 400 });
   }
+  const question = parsed.data.question;
 
   if (!AI_API_KEY) {
     return NextResponse.json({

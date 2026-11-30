@@ -1,0 +1,1 @@
+These PEM files and `server-key.pem` are synthetic test fixtures generated for TLS regression tests. They contain no production certificates, keys, or credentials and must never be used by application or deployment configuration.
