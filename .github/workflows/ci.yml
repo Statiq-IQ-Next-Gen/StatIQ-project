@@ -198,7 +198,7 @@ jobs:
             result=$?
             if [ "$result" -ne 0 ] && docker inspect statiq-llm-ci >/dev/null 2>&1; then
               echo "Sanitized inference container diagnostics (prompts and request bodies are not logged):" >&2
-              docker logs --tail 200 statiq-llm-ci 2>&1 | sed -E 's/(Bearer )[A-Za-z0-9._-]+/\1[REDACTED]/g; s/[A-Fa-f0-9]{64}/[REDACTED_USER_KEY]/g' >&2 || true
+              docker logs --tail 200 statiq-llm-ci 2>&1 | grep -E '^\[GIN\].*(/api/(pull|chat|tags|ps))|^time=.*(downloading [[:xdigit:]]{12}|total blobs:|inference compute|Listening on|model loaded|llama-server started)|Ollama .*failed|Ollama returned no usable' | sed -E 's/(Bearer )[A-Za-z0-9._-]+/\1[REDACTED]/g; s/[A-Fa-f0-9]{64}/[REDACTED_USER_KEY]/g' >&2 || true
               if docker inspect statiq-nextgen-ci >/dev/null 2>&1; then
                 echo "Sanitized NextGen integration diagnostics:" >&2
                 docker logs --tail 100 statiq-nextgen-ci 2>&1 | sed -E 's/(Bearer )[A-Za-z0-9._-]+/\1[REDACTED]/g; s/[A-Fa-f0-9]{64}/[REDACTED_USER_KEY]/g' >&2 || true
@@ -249,6 +249,12 @@ jobs:
           def ollama_models():
               output = subprocess.check_output(["docker", "exec", "statiq-llm-ci", "curl", "-fsS", "http://127.0.0.1:11434/api/ps"], text=True)
               return json.loads(output).get("models", [])
+          def model_metadata():
+              output = subprocess.check_output(["docker", "exec", "statiq-llm-ci", "curl", "-fsS", "http://127.0.0.1:11434/api/tags"], text=True)
+              models = json.loads(output).get("models", [])
+              model = next((item for item in models if item.get("name") == "qwen3.5:0.8b-q8_0"), None)
+              assert model, "the pinned Qwen artifact is missing from the persistent model volume"
+              return {key: model.get(key) for key in ("name", "digest", "size", "details")}
           for _ in range(60):
               try:
                   with urllib.request.urlopen(base + "/healthz", timeout=3) as response:
@@ -345,12 +351,9 @@ jobs:
           print(loaded_idle_stats)
           print("Ollama-reported model metadata:")
           subprocess.run(["docker", "exec", "statiq-llm-ci", "ollama", "list"], check=True)
-          weights_before = subprocess.check_output(["du", "-sb", os.environ["RUNNER_TEMP"] + "/statiq-qwen-models/blobs"], text=True).split()[0]
-          print(f"Persistent model volume bytes after pull: {weights_before}")
-          manifest_path = os.environ["RUNNER_TEMP"] + "/statiq-qwen-models/manifests/registry.ollama.ai/library/qwen3.5/0.8b-q8_0"
-          with open(manifest_path, encoding="utf-8") as manifest_file:
-              manifest = json.load(manifest_file)
-          print("Model manifest layers: " + json.dumps([{key: layer[key] for key in ("mediaType", "digest", "size") if key in layer} for layer in manifest.get("layers", [])], sort_keys=True))
+          artifact_before = model_metadata()
+          assert artifact_before["digest"] and artifact_before["size"] > 0, artifact_before
+          print("Pinned Qwen artifact metadata: " + json.dumps(artifact_before, sort_keys=True))
           concurrent_results = []
           failures = []
           def concurrent_chat(key, question):
@@ -374,13 +377,15 @@ jobs:
           reload_answer, reload_seconds, reload_tokens = chat(user_b, "State one reason survey metadata should include its reference period.")
           assert reload_answer
           print(f"REAL QWEN reload from persistent weights: {reload_seconds:.2f}s; output_tokens={reload_tokens}")
-          weights_after_reload = subprocess.check_output(["du", "-sb", os.environ["RUNNER_TEMP"] + "/statiq-qwen-models/blobs"], text=True).split()[0]
-          assert weights_before == weights_after_reload, "a model download occurred on reload"
+          artifact_after_reload = model_metadata()
+          assert artifact_before["digest"] == artifact_after_reload["digest"] and artifact_before["size"] == artifact_after_reload["size"], "persistent model artifact changed on in-container reload"
           ledger_path = os.environ["RUNNER_TEMP"] + "/statiq-qwen-models/.statiq-usage.json"
           with open(ledger_path, encoding="utf-8") as ledger_file:
               quota_before_restart = json.load(ledger_file)
           with open(os.environ["RUNNER_TEMP"] + "/statiq-quota-before.json", "w", encoding="utf-8") as snapshot_file:
               json.dump(quota_before_restart, snapshot_file)
+          with open(os.environ["RUNNER_TEMP"] + "/statiq-model-before.json", "w", encoding="utf-8") as snapshot_file:
+              json.dump(artifact_after_reload, snapshot_file)
           stop_sampling.set()
           sampler.join(timeout=3)
           def bytes_used(value):
@@ -394,11 +399,10 @@ jobs:
           print(f"Approximate 1-second inference samples: count={len(resource_samples)}; peak_memory_mib={peak_memory/1024**2:.1f}; peak_cpu_percent={peak_cpu:.1f}")
           print(f"Inference resource sample detail: {resource_samples}")
           PY
-          before_restart="$(du -sb "$RUNNER_TEMP/statiq-qwen-models/blobs" | awk '{print $1}')"
           docker rm --force statiq-llm-ci >/dev/null
           start_container
           python - <<'PY'
-          import hashlib, json, os, time, urllib.request
+          import hashlib, json, os, subprocess, time, urllib.request
           for attempt in range(60):
               try:
                   urllib.request.urlopen("http://127.0.0.1:8080/healthz", timeout=3).close()
@@ -418,6 +422,15 @@ jobs:
               result = json.load(response)
           assert result["choices"][0]["message"]["content"].strip()
           print("Real Qwen inference passed after container recreation with persistent model weights.")
+          tags = json.loads(subprocess.check_output(["docker", "exec", "statiq-llm-ci", "curl", "-fsS", "http://127.0.0.1:11434/api/tags"], text=True))
+          model = next((item for item in tags.get("models", []) if item.get("name") == "qwen3.5:0.8b-q8_0"), None)
+          assert model, "Qwen weights were not present after container recreation"
+          with open(os.environ["RUNNER_TEMP"] + "/statiq-model-before.json", encoding="utf-8") as snapshot_file:
+              model_before = json.load(snapshot_file)
+          assert model.get("digest") == model_before.get("digest") and model.get("size") == model_before.get("size"), "persistent Qwen artifact changed after container recreation"
+          restart_logs = subprocess.check_output(["docker", "logs", "statiq-llm-ci"], text=True, stderr=subprocess.STDOUT)
+          assert "downloading " not in restart_logs, "Qwen model weights were downloaded after container recreation"
+          print(f"Persistent Qwen artifact survived recreation unchanged: digest={model['digest']} size={model['size']} bytes; no download occurred.")
           with open(os.environ["RUNNER_TEMP"] + "/statiq-quota-before.json", encoding="utf-8") as snapshot_file:
               before = json.load(snapshot_file)
           with open(os.environ["RUNNER_TEMP"] + "/statiq-qwen-models/.statiq-usage.json", encoding="utf-8") as ledger_file:
@@ -427,8 +440,6 @@ jobs:
           assert after["users"][user_b] == before["users"][user_b] + 1
           print("Persistent per-user and global quota ledger survived container recreation and charged the new inference exactly once.")
           PY
-          after_restart="$(du -sb "$RUNNER_TEMP/statiq-qwen-models/blobs" | awk '{print $1}')"
-          test "$before_restart" = "$after_restart"
   rag-integration:
     runs-on: ubuntu-latest
     env:
