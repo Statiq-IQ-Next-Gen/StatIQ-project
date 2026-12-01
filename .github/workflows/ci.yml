@@ -214,7 +214,7 @@ jobs:
           start_container() {
             docker run --detach --name statiq-llm-ci \
               --network statiq-qwen-ci \
-              --network-alias statiq-llm-ci \
+          --network-alias statiq-llm.railway.internal \
               --publish 127.0.0.1:8080:8080 \
               --mount "type=bind,source=$RUNNER_TEMP/statiq-qwen-models,target=/models" \
               --env LLM_SERVICE_TOKEN="$LLM_TEST_TOKEN" \
@@ -231,7 +231,7 @@ jobs:
             --network statiq-qwen-ci \
             --publish 127.0.0.1:8000:8000 \
             --env ENGINE_API_TOKEN="$ENGINE_TEST_TOKEN" \
-            --env LLM_SERVICE_URL=http://statiq-llm-ci:8080/v1/chat/completions \
+          --env LLM_SERVICE_URL=http://statiq-llm.railway.internal:8080 \
             --env LLM_SERVICE_TOKEN="$LLM_TEST_TOKEN" \
             --env QWEN_MODEL=qwen3.5:0.8b-q8_0 \
             --env LLM_TIMEOUT_SECONDS=120 \
