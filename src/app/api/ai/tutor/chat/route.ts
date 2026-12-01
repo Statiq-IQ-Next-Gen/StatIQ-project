@@ -72,8 +72,15 @@ export async function POST(request: Request) {
     });
   } catch (err: any) {
     console.error("[tutor-chat] Local tutor error:", err);
+    const message = typeof err?.message === "string" ? err.message : "The AI Tutor encountered an error.";
+    if (message.includes("CHROMA_NOT_CONFIGURED")) {
+      return NextResponse.json({ status: "not_configured", error: "Grounded AI is not configured. A private Chroma service with the approved corpus is required." }, { status: 503 });
+    }
+    if (message.includes("AI_PROVIDER_UNAVAILABLE:")) {
+      return NextResponse.json({ status: "unavailable", error: message.replace("AI_PROVIDER_UNAVAILABLE: ", "") }, { status: 503 });
+    }
     return NextResponse.json(
-      { error: err.message || "The Local AI Tutor encountered an error." },
+      { error: message },
       { status: 500 }
     );
   }

@@ -15,7 +15,7 @@ PROCESSED_DIR = KNOWLEDGE_BASE_DIR / "processed"
 MANIFEST_FILE = KNOWLEDGE_BASE_DIR / "manifest.json"
 
 CHROMA_HOST = os.environ.get("CHROMA_HOST", "127.0.0.1")
-CHROMA_PORT = int(os.environ.get("CHROMA_PORT", "8003"))
+CHROMA_PORT = int(os.environ.get("CHROMA_PORT", "8000"))
 COLLECTION_NAME = os.environ.get("CHROMA_COLLECTION", "StatlQAi123")
 
 def load_manifest():

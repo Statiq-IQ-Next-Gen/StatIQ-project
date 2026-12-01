@@ -34,7 +34,7 @@ ROLE & BEHAVIOR:
    - Ground facts in official MoSPI handbooks, NSO manuals, and eSankhyiki architecture.`;
 
 /**
- * Attempt generation using Local NextGen Engine -> llama-server
+ * Generate through the private NextGen service using its configured external provider.
  */
 async function generateWithLocalEngine(
   messages: Array<{ role: string; content: string }>,
@@ -72,7 +72,8 @@ async function generateWithLocalEngine(
 
   if (!res.ok) {
     if (res.status === 503) {
-      throw new Error(`Local AI Tutor is offline. Please start llama-server on port 8082 and try again.`);
+      const payload = await res.json().catch(() => ({}));
+      throw new Error(`AI_PROVIDER_UNAVAILABLE: ${payload.detail || "The configured external AI provider is unavailable."}`);
     }
     throw new Error(`Local NextGen engine failed with status: ${res.status}`);
   }
@@ -83,11 +84,11 @@ async function generateWithLocalEngine(
     throw new Error("No answer returned from local engine.");
   }
 
-  return { answer: text, model: data.model || "qwen2.5-0.5b-instruct-q4_k_m.gguf" };
+  return { answer: text, model: data.model || "configured external model" };
 }
 
 /**
- * Primary Local-Only Tutor Dispatcher
+ * Grounded tutor dispatcher. Chroma context is required before LLM generation.
  */
 export async function askLocalTutor(
   userQuery: string,
@@ -121,8 +122,8 @@ ${userQuery}`;
   const localRes = await generateWithLocalEngine(localMessages, SYSTEM_INSTRUCTION);
   return {
     answer: localRes.answer,
-    provider: "local",
-    engineLabel: "Local Qwen Engine",
+    provider: "grounded_synthesizer",
+    engineLabel: "NextGen External LLM",
     modelUsed: localRes.model,
     failoverOccurred: false,
     sources: defaultSources,

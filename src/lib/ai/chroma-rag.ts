@@ -21,13 +21,17 @@ export interface RagResponse {
 }
 
 const CHROMA_COLLECTION = process.env.CHROMA_COLLECTION || "StatlQAi123";
-const CHROMA_HOST = process.env.CHROMA_HOST || "127.0.0.1";
+const CHROMA_HOST = process.env.CHROMA_HOST?.trim() || "";
 const CHROMA_PORT = Number(process.env.CHROMA_PORT || 8000);
 
 let chromaClient: ChromaClient | null = null;
 
 export function getChromaClient(): ChromaClient {
   if (!chromaClient) {
+    const production = process.env.NODE_ENV === "production" || process.env.RAILWAY_ENVIRONMENT === "production";
+    if (!CHROMA_HOST || (production && ["localhost", "127.0.0.1", "::1"].includes(CHROMA_HOST.toLowerCase()))) {
+      throw new Error("CHROMA_NOT_CONFIGURED: Set CHROMA_HOST and CHROMA_PORT to a private Chroma service before enabling grounded AI responses.");
+    }
     if (!Number.isInteger(CHROMA_PORT) || CHROMA_PORT < 1 || CHROMA_PORT > 65535) {
       throw new Error("CHROMA_PORT must be an integer between 1 and 65535");
     }

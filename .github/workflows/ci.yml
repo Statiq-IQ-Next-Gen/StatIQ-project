@@ -95,15 +95,21 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-          cache-dependency-path: nextgen-engine/requirements.txt
-      - run: pip install -r nextgen-engine/requirements.txt
+          cache-dependency-path: |
+            nextgen-engine/requirements.txt
+            nextgen-engine/requirements-test.txt
+      - run: pip install -r nextgen-engine/requirements-test.txt
       - run: python -m compileall -q nextgen-engine/main.py nextgen-engine/live_recommendations.py
+      - run: python -m unittest discover -s nextgen-engine/tests -v
       - run: pip check
       - name: Validate NextGen production image and packaged datasets
         run: docker build -f nextgen-engine/Dockerfile --tag statiq-nextgen:ci .
-      - name: Smoke test NextGen image auth and health
+      - name: Smoke test NextGen image, datasets, auth, and resource sample
         run: |
+          set -euo pipefail
           docker run --detach --name statiq-nextgen-ci --env ENGINE_API_TOKEN=ci-only-token --publish 127.0.0.1:8000:8000 statiq-nextgen:ci
+          trap 'docker rm --force statiq-nextgen-ci >/dev/null 2>&1 || true' EXIT
+          test "$(docker inspect --format '{{.Config.User}}' statiq-nextgen-ci)" = "10001:10001"
           python - <<'PY'
           import json, time, urllib.error, urllib.request
           base = "http://127.0.0.1:8000"
@@ -112,6 +118,9 @@ jobs:
                   with urllib.request.urlopen(base + "/health", timeout=2) as response:
                       health = json.load(response)
                   assert health["status"] == "healthy", health
+                  assert health["data_provenance"] == "synthetic_research_prototype", health
+                  assert health["ai_provider_status"] == "not_configured", health
+                  assert all(health["datasets"].values()), health
                   break
               except Exception:
                   time.sleep(1)
@@ -127,5 +136,21 @@ jobs:
               urllib.request.urlopen(request, timeout=2)
           except urllib.error.HTTPError as error:
               assert error.code == 404, error.code
+          request = urllib.request.Request(base + "/api/v1/learners", headers={"Authorization": "Bearer ci-only-token"})
+          with urllib.request.urlopen(request, timeout=10) as response:
+              learners = json.load(response)
+          assert learners["count"] > 0, learners
+          assert learners["data_provenance"] == "synthetic_research_prototype", learners
+          request = urllib.request.Request(
+              base + "/api/v1/tutor/chat",
+              data=json.dumps({"messages": [{"role": "user", "content": "Explain sampling."}]}).encode(),
+              headers={"Authorization": "Bearer ci-only-token", "Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              urllib.request.urlopen(request, timeout=2)
+              raise AssertionError("Tutor unexpectedly generated a response without a configured provider")
+          except urllib.error.HTTPError as error:
+              assert error.code == 503, error.code
           PY
-          docker rm --force statiq-nextgen-ci
+          docker stats --no-stream --format 'NextGen smoke memory sample: {{.MemUsage}}; CPU: {{.CPUPerc}}' statiq-nextgen-ci

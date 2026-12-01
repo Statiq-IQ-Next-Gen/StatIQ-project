@@ -5,6 +5,8 @@ import urllib.request
 import urllib.error
 import os
 import hmac
+import math
+from urllib.parse import urlsplit
 from typing import Any
 
 import pandas as pd
@@ -20,8 +22,15 @@ try:
     LLM_TIMEOUT_SECONDS = float(os.environ.get("LLM_TIMEOUT_SECONDS", "30"))
 except ValueError as error:
     raise RuntimeError("LLM_TIMEOUT_SECONDS must be a positive number") from error
-if LLM_TIMEOUT_SECONDS <= 0:
-    raise RuntimeError("LLM_TIMEOUT_SECONDS must be a positive number")
+if not math.isfinite(LLM_TIMEOUT_SECONDS) or not 0 < LLM_TIMEOUT_SECONDS <= 120:
+    raise RuntimeError("LLM_TIMEOUT_SECONDS must be between 0 and 120 seconds")
+
+DATA_PROVENANCE = "synthetic_research_prototype"
+DATA_NOTICE = "Research prototype records are synthetic and do not represent real employees or measured production outcomes."
+MAX_CHAT_BODY_BYTES = 64 * 1024
+MAX_CHAT_MESSAGES = 20
+MAX_CHAT_MESSAGE_CHARS = 8_192
+MAX_CHAT_TOTAL_CHARS = 32_768
 
 
 # ============================================================
@@ -66,7 +75,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in os.environ.get(
-        "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+    "CORS_ORIGINS", ""
     ).split(",") if origin.strip()],
     allow_credentials=True,
     allow_methods=["*"],
@@ -167,7 +176,6 @@ def validate_research_files() -> dict[str, Any]:
     for name, path in files.items():
         status[name] = {
             "exists": path.exists(),
-            "path": str(path),
         }
 
     return status
@@ -199,6 +207,8 @@ def health():
         "status": "healthy" if all_available else "degraded",
         "service": "statiq-nextgen-engine",
         "research_data_available": all_available,
+        "data_provenance": DATA_PROVENANCE,
+        "ai_provider_status": get_ai_provider_status(),
         "datasets": {name: item["exists"] for name, item in files.items()},
     }
 
@@ -219,12 +229,14 @@ def get_learners():
         return {
             "count": len(learners),
             "learners": dataframe_to_records(learners),
+            "data_provenance": DATA_PROVENANCE,
+            "notice": DATA_NOTICE,
         }
 
     except FileNotFoundError as error:
         raise HTTPException(
             status_code=500,
-            detail=str(error),
+            detail="A required research dataset is unavailable.",
         )
 
 
@@ -240,7 +252,7 @@ def get_learner(learner_id: str):
     except FileNotFoundError as error:
         raise HTTPException(
             status_code=500,
-            detail=str(error),
+            detail="A required research dataset is unavailable.",
         )
 
     if "learner_id" not in learners.columns:
@@ -261,6 +273,8 @@ def get_learner(learner_id: str):
 
     return {
         "learner": dataframe_to_records(learner)[0],
+        "data_provenance": DATA_PROVENANCE,
+        "notice": DATA_NOTICE,
     }
 
 
@@ -289,7 +303,7 @@ def get_competencies(learner_id: str):
     except FileNotFoundError as error:
         raise HTTPException(
             status_code=500,
-            detail=str(error),
+            detail="A required research dataset is unavailable.",
         )
 
     # --------------------------------------------------------
@@ -481,6 +495,8 @@ def get_competencies(learner_id: str):
         "role": role,
         "competency_count": len(profile),
         "competencies": profile,
+        "data_provenance": DATA_PROVENANCE,
+        "notice": DATA_NOTICE,
     }
 
 
@@ -502,7 +518,7 @@ def get_skill_gaps(learner_id: str):
     except FileNotFoundError as error:
         raise HTTPException(
             status_code=500,
-            detail=str(error),
+            detail="A required research dataset is unavailable.",
         )
 
     learner_exists = (
@@ -527,6 +543,8 @@ def get_skill_gaps(learner_id: str):
             "learner_id": str(learner_id),
             "count": 0,
             "gaps": [],
+            "data_provenance": DATA_PROVENANCE,
+            "notice": DATA_NOTICE,
         }
 
     # --------------------------------------------------------
@@ -604,6 +622,8 @@ def get_skill_gaps(learner_id: str):
         "learner_id": str(learner_id),
         "count": len(result),
         "gaps": dataframe_to_records(result),
+        "data_provenance": DATA_PROVENANCE,
+        "notice": DATA_NOTICE,
     }
 
 
@@ -635,7 +655,7 @@ def get_recommendations(
     except FileNotFoundError as error:
         raise HTTPException(
             status_code=500,
-            detail=str(error),
+            detail="A required research dataset is unavailable.",
         )
 
     # --------------------------------------------------------
@@ -695,6 +715,8 @@ def get_recommendations(
             "learner_id": str(learner_id),
             "count": 0,
             "recommendations": [],
+            "data_provenance": DATA_PROVENANCE,
+            "notice": DATA_NOTICE,
         }
 
     # --------------------------------------------------------
@@ -787,6 +809,8 @@ def get_recommendations(
         "count": len(result),
         "recommendations": result,
         "source": "StatIQ AI research recommendation engine",
+        "data_provenance": DATA_PROVENANCE,
+        "notice": DATA_NOTICE,
     }
 
 # ============================================================
@@ -870,7 +894,7 @@ def get_live_recommendations(payload: dict[str, Any]):
     except FileNotFoundError as error:
         raise HTTPException(
             status_code=500,
-            detail=str(error),
+            detail="A required research dataset is unavailable.",
         )
 
     except Exception as error:
@@ -915,7 +939,7 @@ def research_status():
             except Exception as error:
                 dataset_info[name] = {
                     "exists": True,
-                    "error": str(error),
+                    "error": "dataset_unreadable",
                 }
 
         else:
@@ -924,49 +948,157 @@ def research_status():
             }
 
     return {
-        "research_directory": str(RESEARCH_DIR),
-        "data_directory": str(DATA_DIR),
+        "data_provenance": DATA_PROVENANCE,
+        "notice": "Research records are synthetic prototype inputs, not real employee records or measured production outcomes.",
         "datasets": dataset_info,
+    }
+
+
+def get_ai_provider_status() -> str:
+    required = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL")
+    return "configured_unverified" if all(os.environ.get(name, "").strip() for name in required) else "not_configured"
+
+
+class RejectProviderRedirects(urllib.request.HTTPRedirectHandler):
+    """Prevent provider credentials from being forwarded to a redirect host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def configured_llm_endpoint() -> tuple[str, str, str] | None:
+    api_key = os.environ.get("LLM_API_KEY", "").strip()
+    base_url = os.environ.get("LLM_BASE_URL", "").strip().rstrip("/")
+    model = os.environ.get("LLM_MODEL", "").strip()
+    if not api_key or not base_url or not model:
+        return None
+
+    parsed = urlsplit(base_url)
+    if (
+        parsed.scheme not in {"https", "http"}
+        or not parsed.hostname
+        or parsed.username
+        or parsed.password
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise HTTPException(status_code=503, detail="Configured AI provider URL is invalid.")
+
+    if (
+        os.environ.get("NODE_ENV") == "production"
+        or os.environ.get("RAILWAY_ENVIRONMENT") == "production"
+    ) and parsed.scheme != "https":
+        raise HTTPException(status_code=503, detail="Production AI provider URLs must use HTTPS.")
+
+    return base_url, api_key, model
+
+
+def validate_chat_payload(body: Any) -> dict[str, Any]:
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Request body must be a JSON object.")
+
+    messages = body.get("messages")
+    if not isinstance(messages, list) or not 1 <= len(messages) <= MAX_CHAT_MESSAGES:
+        raise HTTPException(status_code=400, detail="messages must contain between 1 and 20 entries.")
+
+    validated_messages = []
+    total_chars = 0
+    for message in messages:
+        if not isinstance(message, dict) or message.get("role") not in {"system", "user", "assistant"}:
+            raise HTTPException(status_code=400, detail="Each message must have a supported role and text content.")
+        content = message.get("content")
+        if not isinstance(content, str) or not content.strip() or len(content) > MAX_CHAT_MESSAGE_CHARS:
+            raise HTTPException(status_code=400, detail="Message content must be non-empty text under 8192 characters.")
+        total_chars += len(content)
+        validated_messages.append({"role": message["role"], "content": content})
+
+    if total_chars > MAX_CHAT_TOTAL_CHARS:
+        raise HTTPException(status_code=400, detail="Total message content exceeds the request limit.")
+
+    temperature = body.get("temperature", 0.3)
+    if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or not 0 <= temperature <= 2:
+        raise HTTPException(status_code=400, detail="temperature must be a number between 0 and 2.")
+
+    max_tokens = body.get("max_tokens", 1024)
+    if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= 2048:
+        raise HTTPException(status_code=400, detail="max_tokens must be an integer between 1 and 2048.")
+
+    return {
+        "messages": validated_messages,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
     }
 
 
 @app.post("/api/v1/tutor/chat")
 async def tutor_chat(request: Request):
     """
-    Proxy requests to the local llama-server.
+    Send a bounded request to a configured OpenAI-compatible external LLM.
     """
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > MAX_CHAT_BODY_BYTES:
+                raise HTTPException(status_code=413, detail="Request body is too large.")
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid Content-Length header.") from None
+
     try:
-        body = await request.json()
+        body_bytes = bytearray()
+        async for chunk in request.stream():
+            body_bytes.extend(chunk)
+            if len(body_bytes) > MAX_CHAT_BODY_BYTES:
+                raise HTTPException(status_code=413, detail="Request body is too large.")
+        body = json.loads(body_bytes)
+    except HTTPException:
+        raise
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid JSON body")
 
-    # Format the payload for llama-server OpenAI compatible API
-    # llama-server expects {"messages": [{"role": "user", "content": "..."}]}
-    
-    # We will pass whatever messages come in directly to the local LLM
-    payload = {
-        "messages": body.get("messages", []),
-        "temperature": body.get("temperature", 0.3),
-        "max_tokens": body.get("max_tokens", 1024),
-    }
+    payload = validate_chat_payload(body)
+    llm_config = configured_llm_endpoint()
+    if not llm_config:
+        raise HTTPException(
+            status_code=503,
+            detail="External AI provider is not configured. Set LLM_BASE_URL, LLM_MODEL, and LLM_API_KEY on statiq-nextgen.",
+        )
 
-    # Prepare request for llama-server
-    llm_base_url = os.environ.get("LLM_BASE_URL", "http://127.0.0.1:8082").rstrip('/')
-    
+    llm_base_url, llm_api_key, llm_model = llm_config
+    endpoint = llm_base_url if llm_base_url.endswith("/chat/completions") else f"{llm_base_url}/chat/completions"
+    payload["model"] = llm_model
     req = urllib.request.Request(
-        f"{llm_base_url}/v1/chat/completions",
+        endpoint,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"}
+        headers={
+            "Accept": "application/json",
+            "Authorization": f"Bearer {llm_api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=LLM_TIMEOUT_SECONDS) as response:
+        opener = urllib.request.build_opener(RejectProviderRedirects)
+        with opener.open(req, timeout=LLM_TIMEOUT_SECONDS) as response:
             result = json.loads(response.read().decode("utf-8"))
-            return result
-    except (urllib.error.URLError, TimeoutError) as e:
-        # llama-server is not running or failed
-        logger.warning("Configured AI provider request failed: %s", e)
+        if (
+            not isinstance(result, dict)
+            or not isinstance(result.get("choices"), list)
+            or not result["choices"]
+            or not isinstance(result["choices"][0], dict)
+            or not isinstance(result["choices"][0].get("message"), dict)
+            or not isinstance(result["choices"][0]["message"].get("content"), str)
+        ):
+            raise HTTPException(status_code=503, detail="AI provider returned an unsupported response.")
+        return result
+    except HTTPException:
+        raise
+    except urllib.error.HTTPError as error:
+        logger.warning("Configured AI provider returned HTTP %s", error.code)
+        raise HTTPException(status_code=503, detail="Configured AI provider rejected or could not complete the request.") from None
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError, ValueError) as error:
+        logger.warning("Configured AI provider request failed: %s", type(error).__name__)
         raise HTTPException(
             status_code=503,
-            detail="Configured AI provider is offline or unavailable."
-        )
+            detail="Configured AI provider is offline or unavailable.",
+        ) from None
