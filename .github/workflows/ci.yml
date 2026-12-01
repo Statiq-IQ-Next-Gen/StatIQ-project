@@ -99,3 +99,33 @@ jobs:
       - run: pip install -r nextgen-engine/requirements.txt
       - run: python -m compileall -q nextgen-engine/main.py nextgen-engine/live_recommendations.py
       - run: pip check
+      - name: Validate NextGen production image and packaged datasets
+        run: docker build -f nextgen-engine/Dockerfile --tag statiq-nextgen:ci .
+      - name: Smoke test NextGen image auth and health
+        run: |
+          docker run --detach --name statiq-nextgen-ci --env ENGINE_API_TOKEN=ci-only-token --publish 127.0.0.1:8000:8000 statiq-nextgen:ci
+          python - <<'PY'
+          import json, time, urllib.error, urllib.request
+          base = "http://127.0.0.1:8000"
+          for _ in range(30):
+              try:
+                  with urllib.request.urlopen(base + "/health", timeout=2) as response:
+                      health = json.load(response)
+                  assert health["status"] == "healthy", health
+                  break
+              except Exception:
+                  time.sleep(1)
+          else:
+              raise RuntimeError("NextGen container did not become healthy")
+          try:
+              urllib.request.urlopen(base + "/api/v1/learners/not-found", timeout=2)
+              raise AssertionError("Unauthenticated request unexpectedly succeeded")
+          except urllib.error.HTTPError as error:
+              assert error.code == 401, error.code
+          request = urllib.request.Request(base + "/api/v1/learners/not-found", headers={"Authorization": "Bearer ci-only-token"})
+          try:
+              urllib.request.urlopen(request, timeout=2)
+          except urllib.error.HTTPError as error:
+              assert error.code == 404, error.code
+          PY
+          docker rm --force statiq-nextgen-ci

@@ -19,8 +19,8 @@ describe("manual MoSPI token lifecycle", () => {
     vi.setSystemTime(new Date("2026-12-01T12:00:00.000Z"));
     process.env = { ...env };
     delete process.env.MOSPI_API_TOKEN;
-    delete process.env.MOSPI_TOKEN_ISSUED_AT;
-    delete process.env.MOSPI_TOKEN_TTL_SECONDS;
+    process.env.MOSPI_TOKEN_ISSUED_AT = "2026-12-01T11:55:00.000Z";
+    process.env.MOSPI_TOKEN_TTL_SECONDS = "900";
     process.env.MOSPI_AUTH_MODE = "manual";
     __resetMospiAuthForTests();
   });
@@ -82,13 +82,22 @@ describe("manual MoSPI token lifecycle", () => {
     expect(getMospiAuthStatus().state).toBe("expired");
   });
 
-  it("does not infer expiry or authentication for an opaque token without metadata", () => {
+  it("rejects an opaque token without expiry metadata instead of treating it as valid indefinitely", async () => {
     process.env.MOSPI_API_TOKEN = "opaque-token-without-claims";
+    delete process.env.MOSPI_TOKEN_ISSUED_AT;
+    delete process.env.MOSPI_TOKEN_TTL_SECONDS;
     const status = getMospiAuthStatus();
-    expect(status.state).toBe("configured_unverified");
+    expect(status.state).toBe("invalid_configuration");
     expect(status.authenticated).toBe(false);
     expect(status.expiresAt).toBeNull();
     expect(status.secondsUntilExpiry).toBeNull();
+    await expect(getValidMospiToken()).rejects.toThrow("MOSPI_TOKEN_EXPIRY_REQUIRED");
+  });
+
+  it("requires a JWT to carry its own expiration claim", async () => {
+    process.env.MOSPI_API_TOKEN = `header.${Buffer.from("{}").toString("base64url")}.signature`;
+    process.env.MOSPI_TOKEN_ISSUED_AT = "2026-12-01T11:59:00.000Z";
+    await expect(getValidMospiToken()).rejects.toThrow("MOSPI_TOKEN_EXPIRY_REQUIRED");
   });
 
   it.each([401, 403])("marks HTTP %i as rejected without retrying with credentials", async (code) => {

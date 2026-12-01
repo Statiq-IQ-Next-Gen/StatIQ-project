@@ -9,7 +9,7 @@ export function getGroqClient() {
 }
 
 export function getConfiguredModel() {
-  return process.env.GROQ_MODEL || process.env.AI_MODEL || "groq/compound";
+  return process.env.GROQ_MODEL || process.env.AI_MODEL || "openai/gpt-oss-20b";
 }
 
 export async function createCompletion(messages: any[], options: any = {}) {

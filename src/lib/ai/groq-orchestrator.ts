@@ -141,8 +141,6 @@ export async function runCompleteAnalysis(
   console.log(`[AI][${reqId}] start question="${question}" sessionId="${sessionId || "default"}"`);
 
   const apiKey = process.env.GROQ_API_KEY || process.env.AI_API_KEY || "";
-  const modelName = process.env.GROQ_MODEL || process.env.AI_MODEL || "llama-3.3-70b-versatile";
-
   // -------------------------------------------------------------------------
   // PASS 1: GROQ PLANNING (OR DETERMINISTIC FALLBACK)
   // -------------------------------------------------------------------------

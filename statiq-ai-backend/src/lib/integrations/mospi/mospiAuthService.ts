@@ -51,14 +51,17 @@ function expirationFromManualMetadata(): number | null {
 }
 
 function getExpiry(token: string) {
-  // JWT exp is authoritative. Opaque token lifetime must be anchored to an
-  // operator-supplied issuance timestamp, never to process start/restart time.
-  return expirationFromJwt(token) ?? expirationFromManualMetadata();
+  // A JWT must carry its own authoritative exp claim. Opaque token lifetime
+  // must be anchored to operator-supplied issuance metadata, never process start.
+  return token.split(".").length === 3
+    ? expirationFromJwt(token)
+    : expirationFromManualMetadata();
 }
 
 function stateFor(token: string, now = Date.now()): { state: MospiTokenState; expiresAt: number | null } {
   if (!token) return { state: "not_configured", expiresAt: null };
   const expiresAt = getExpiry(token);
+  if (expiresAt === null) return { state: "invalid_configuration", expiresAt: null };
   if (expiresAt !== null && expiresAt <= now) return { state: "expired", expiresAt };
   const fingerprint = tokenFingerprint(token);
   const currentVerification = verification?.tokenFingerprint === fingerprint ? verification : null;
@@ -88,6 +91,9 @@ export async function getValidMospiToken(): Promise<string> {
   const token = currentToken();
   const { state } = stateFor(token);
   if (!token) throw new Error("MOSPI_TOKEN_NOT_CONFIGURED: Generate a token through Postman and set MOSPI_API_TOKEN in Railway.");
+  if (state === "invalid_configuration") {
+    throw new Error("MOSPI_TOKEN_EXPIRY_REQUIRED: JWTs must include exp; opaque tokens require MOSPI_TOKEN_ISSUED_AT and MOSPI_TOKEN_TTL_SECONDS.");
+  }
   if (state === "expired") throw new Error("MOSPI_TOKEN_EXPIRED: Generate a fresh token through Postman and update Railway.");
   if (state === "invalid_or_rejected") throw new Error("MOSPI_TOKEN_REJECTED: Generate a fresh token through Postman and update Railway.");
   return token;
@@ -129,7 +135,9 @@ export function getMospiAuthStatus() {
     lastAttemptAt: currentVerification ? new Date(currentVerification.lastAttemptAt).toISOString() : null,
     lastVerifiedAt: currentVerification?.lastVerifiedAt ? new Date(currentVerification.lastVerifiedAt).toISOString() : null,
     replacementInstructions: state === "invalid_configuration"
-      ? "Set MOSPI_AUTH_MODE=manual; automated login and refresh are disabled."
+      ? mode !== "manual"
+        ? "Set MOSPI_AUTH_MODE=manual; automated login and refresh are disabled."
+        : "Set MOSPI_TOKEN_ISSUED_AT and MOSPI_TOKEN_TTL_SECONDS for an opaque token; JWT tokens must include an exp claim."
       : state === "expired" || state === "invalid_or_rejected"
         ? "Generate a fresh token through Postman and update MOSPI_API_TOKEN in Railway."
       : undefined,

@@ -16,6 +16,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Message is required" }, { status: 400 });
   }
 
+  if (process.env.NODE_ENV === "production" &&
+      (!process.env.NEXTGEN_ENGINE_URL || !process.env.NEXTGEN_ENGINE_TOKEN)) {
+    return NextResponse.json({
+      status: "not_configured",
+      error: "The private NextGen engine is not configured. Set NEXTGEN_ENGINE_URL and NEXTGEN_ENGINE_TOKEN in statiq-web.",
+    }, { status: 503 });
+  }
+
   const userId = session.id || session.email || "default";
   const convId = conversationId || `conv-${Date.now()}`;
 

@@ -84,6 +84,19 @@ export async function GET() {
   const mcp = mcpResult.status === "fulfilled" ? mcpResult.value : { status: "unavailable", error: "MCP health check failed" };
   const unitdata = unitResult.status === "fulfilled" ? unitResult.value : { status: "unavailable", authenticated: false };
   const applicationState = healthState(database.status);
+  const aiProviders = {
+    groq: (process.env.GROQ_API_KEY || process.env.AI_API_KEY || "").startsWith("gsk_")
+      ? "configured_unverified"
+      : "not_configured",
+    gemini: process.env.GEMINI_API_KEY || process.env.GOOGLE_GENAI_API_KEY
+      ? "configured_unverified"
+      : "not_configured",
+    openaiChat: process.env.AI_API_KEY ? "configured_unverified" : "not_configured",
+    openaiEmbeddings: process.env.OPENAI_API_KEY || process.env.EMBEDDING_API_KEY
+      ? "configured_unverified"
+      : "not_configured",
+  };
+  const aiConfigured = Object.values(aiProviders).some((status) => status === "configured_unverified");
   const responsePayload = {
     ...applicationState,
     services: {
@@ -94,10 +107,8 @@ export async function GET() {
       mospi_mcp: mcp,
       mospi_unitdata: unitdata,
       ai_provider: {
-        status: process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_GENAI_API_KEY ||
-          process.env.OPENAI_API_KEY || process.env.EMBEDDING_API_KEY || process.env.AI_API_KEY
-          ? "configured_unverified"
-          : "not_configured",
+        status: aiConfigured ? "configured_unverified" : "not_configured",
+        providers: aiProviders,
       },
       nextgen_engine: {
         status: process.env.NEXTGEN_ENGINE_URL ? "configured_unverified" : "not_configured",

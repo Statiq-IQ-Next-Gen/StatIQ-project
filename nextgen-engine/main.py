@@ -76,8 +76,15 @@ app.add_middleware(
 
 @app.middleware("http")
 async def require_internal_token(request: Request, call_next):
-    """Protect internal engine routes when a shared service token is configured."""
-    if ENGINE_API_TOKEN and request.url.path not in {"/", "/health"}:
+    """Protect engine routes and fail closed if production auth is not configured."""
+    if request.url.path not in {"/", "/health"}:
+        if not ENGINE_API_TOKEN and (
+            os.environ.get("RAILWAY_ENVIRONMENT") == "production"
+            or os.environ.get("NODE_ENV") == "production"
+        ):
+            return JSONResponse(status_code=503, content={"detail": "Engine authentication is not configured"})
+        if not ENGINE_API_TOKEN:
+            return await call_next(request)
         provided_token = request.headers.get("authorization", "").removeprefix("Bearer ")
         if not hmac.compare_digest(provided_token, ENGINE_API_TOKEN):
             return JSONResponse(status_code=401, content={"detail": "Unauthorized"})

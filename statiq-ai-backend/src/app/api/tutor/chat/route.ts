@@ -28,6 +28,13 @@ export async function POST(req: NextRequest) {
   }
   const { conversationId, message } = parsed.data;
 
+  if (!(process.env.GROQ_API_KEY || process.env.AI_API_KEY || "").startsWith("gsk_")) {
+    return NextResponse.json({
+      status: "not_configured",
+      error: "Groq AI is not configured. Set GROQ_API_KEY and GROQ_MODEL in the statiq-api Railway service.",
+    }, { status: 503 });
+  }
+
   // 1. Verify conversation ownership
   const [conv] = await db
     .select()

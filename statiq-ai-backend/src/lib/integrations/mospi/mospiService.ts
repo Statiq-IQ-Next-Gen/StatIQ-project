@@ -26,6 +26,12 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export function mospiAuthorizationHeader(token: string) {
+  // The official WPI Postman manual instructs callers to send the copied token
+  // as the Authorization value, without a Bearer prefix.
+  return token.trim().replace(/^Bearer\s+/i, "");
+}
+
 function onceRequest(url: URL, token?: string): Promise<MospiResponse> {
   return new Promise((resolve) => {
     let settled = false;
@@ -51,7 +57,7 @@ function onceRequest(url: URL, token?: string): Promise<MospiResponse> {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     };
     if (token) {
-      headers.Authorization = token.startsWith("Bearer ") ? token : `Bearer ${token}`;
+      headers.Authorization = mospiAuthorizationHeader(token);
     }
 
     const options = {
@@ -79,10 +85,17 @@ function onceRequest(url: URL, token?: string): Promise<MospiResponse> {
             });
             return;
           }
-          let json = null;
-          if (responseBody.trim().startsWith("{") || responseBody.trim().startsWith("[")) {
-            json = JSON.parse(responseBody);
+          const trimmedBody = responseBody.trim();
+          if (!trimmedBody.startsWith("{") && !trimmedBody.startsWith("[")) {
+            finish({
+              statusCode: 502,
+              data: null,
+              error: "Unexpected non-JSON response from MoSPI API",
+              source: "MoSPI API",
+            });
+            return;
           }
+          const json = JSON.parse(trimmedBody);
           finish({
             statusCode: res.statusCode || 200,
             data: json,
