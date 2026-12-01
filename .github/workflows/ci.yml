@@ -379,9 +379,8 @@ jobs:
           print(f"REAL QWEN reload from persistent weights: {reload_seconds:.2f}s; output_tokens={reload_tokens}")
           artifact_after_reload = model_metadata()
           assert artifact_before["digest"] == artifact_after_reload["digest"] and artifact_before["size"] == artifact_after_reload["size"], "persistent model artifact changed on in-container reload"
-          ledger_path = os.environ["RUNNER_TEMP"] + "/statiq-qwen-models/.statiq-usage.json"
-          with open(ledger_path, encoding="utf-8") as ledger_file:
-              quota_before_restart = json.load(ledger_file)
+          ledger_raw = subprocess.check_output(["docker", "exec", "statiq-llm-ci", "cat", "/models/.statiq-usage.json"], text=True)
+          quota_before_restart = json.loads(ledger_raw)
           with open(os.environ["RUNNER_TEMP"] + "/statiq-quota-before.json", "w", encoding="utf-8") as snapshot_file:
               json.dump(quota_before_restart, snapshot_file)
           with open(os.environ["RUNNER_TEMP"] + "/statiq-model-before.json", "w", encoding="utf-8") as snapshot_file:
@@ -433,8 +432,8 @@ jobs:
           print(f"Persistent Qwen artifact survived recreation unchanged: digest={model['digest']} size={model['size']} bytes; no download occurred.")
           with open(os.environ["RUNNER_TEMP"] + "/statiq-quota-before.json", encoding="utf-8") as snapshot_file:
               before = json.load(snapshot_file)
-          with open(os.environ["RUNNER_TEMP"] + "/statiq-qwen-models/.statiq-usage.json", encoding="utf-8") as ledger_file:
-              after = json.load(ledger_file)
+          ledger_raw = subprocess.check_output(["docker", "exec", "statiq-llm-ci", "cat", "/models/.statiq-usage.json"], text=True)
+          after = json.loads(ledger_raw)
           user_b = hashlib.sha256(b"statiq-ci-user-b").hexdigest()
           assert after["total"] == before["total"] + 1
           assert after["users"][user_b] == before["users"][user_b] + 1
