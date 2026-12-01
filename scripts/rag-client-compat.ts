@@ -4,7 +4,9 @@ import type { Quantization } from "@chroma-core/default-embed";
 import embeddingConfig from "../src/lib/ai/embedding-config.json";
 
 async function main() {
+  const retrievalStarted = performance.now();
   const results = await retrieveChromaDocuments("Which survey design is used in the synthetic fixture?", 3);
+  const retrievalMs = Math.round(performance.now() - retrievalStarted);
   const fixture = results.find((result) => result.metadata.document_id === "ci-rag-compat-fixture");
   if (!fixture) throw new Error("Python ingestion result was not retrievable through the production web client");
 
@@ -21,7 +23,7 @@ async function main() {
   if (!vector || vector.length !== embeddingConfig.dimension) {
     throw new Error(`Expected ${embeddingConfig.dimension}-dimension embeddings from the Python ingestion path`);
   }
-  process.stdout.write(JSON.stringify({ retrieved: true, dimension: vector.length, collection: CHROMA_COLLECTION }) + "\n");
+  process.stdout.write(JSON.stringify({ retrieved: true, retrievalMs, dimension: vector.length, collection: CHROMA_COLLECTION }) + "\n");
 }
 
 void main().catch((error) => {
