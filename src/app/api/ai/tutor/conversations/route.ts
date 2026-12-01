@@ -5,6 +5,7 @@ import {
   createConversation,
   clearAllConversations
 } from "@/lib/tutor-store";
+import { randomUUID } from "node:crypto";
 
 export async function GET() {
   const session = await getSession();
@@ -12,7 +13,8 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const userId = session.id || session.email || "default";
+  const userId = session.id || session.email;
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const convs = await getConversationsForUser(userId);
 
   return NextResponse.json({
@@ -31,10 +33,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const userId = session.id || session.email || "default";
-  const body = await req.json().catch(() => ({}));
-  const id = body.id || `conv-${Date.now()}`;
-  const title = body.title || "New Conversation";
+  const userId = session.id || session.email;
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const id = randomUUID();
+  const title = "New Conversation";
 
   const conversation = createConversation(id, title, userId);
 
@@ -53,8 +55,9 @@ export async function DELETE() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const userId = session.id || session.email || "default";
-  clearAllConversations(userId);
+  const userId = session.id || session.email;
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  await clearAllConversations(userId);
 
   return NextResponse.json({ success: true, message: "All conversations cleared." });
 }

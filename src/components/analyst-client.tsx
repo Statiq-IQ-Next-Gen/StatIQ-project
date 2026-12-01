@@ -37,6 +37,7 @@ import {
   AnalysisTable,
 } from "@/lib/ai/contracts";
 import { useTranslation } from "@/components/language/language-provider";
+import { KnowledgeAssistant } from "@/components/knowledge-assistant";
 
 type PipelineStage =
   | "idle"
@@ -187,6 +188,7 @@ SOURCE & EVIDENCE:
 
   return (
     <div className="space-y-8">
+      <KnowledgeAssistant />
       {/* Statistical Query Console Header & Input */}
       <div className="glass-panel p-6 md:p-8 rounded-3xl border border-outline-variant/30 space-y-6 relative overflow-hidden shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">

@@ -24,6 +24,7 @@ jobs:
           cache: npm
       - run: npm install --global npm@12.0.2
       - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --reporter=dot
@@ -101,9 +102,14 @@ jobs:
       - run: pip install -r nextgen-engine/requirements-test.txt
       - run: python -m compileall -q nextgen-engine/main.py nextgen-engine/live_recommendations.py
       - run: python -m unittest discover -s nextgen-engine/tests -v
+      - run: python -m pip install pip-audit
+      - run: python -m pip_audit -r nextgen-engine/requirements.txt
+      - run: python -m pip_audit -r nextgen-engine/requirements-ingest.txt
       - run: pip check
       - name: Validate NextGen production image and packaged datasets
         run: docker build -f nextgen-engine/Dockerfile --tag statiq-nextgen:ci .
+      - name: Validate secure ingestion image
+        run: docker build -f nextgen-engine/rag/Dockerfile --tag statiq-rag-ingest:ci .
       - name: Smoke test NextGen image, datasets, auth, and resource sample
         run: |
           set -euo pipefail
@@ -154,3 +160,77 @@ jobs:
               assert error.code == 503, error.code
           PY
           docker stats --no-stream --format 'NextGen smoke memory sample: {{.MemUsage}}; CPU: {{.CPUPerc}}' statiq-nextgen-ci
+
+  rag-integration:
+    runs-on: ubuntu-latest
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      CHROMA_HOST: 127.0.0.1
+      CHROMA_PORT: 8000
+      CHROMA_COLLECTION: StatlQAi123
+      ALLOW_LOCAL_CHROMA: '1'
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: nextgen-engine/requirements-ingest.txt
+      - run: npm install --global npm@12.0.2
+      - run: npm ci
+      - run: npm ci --prefix nextgen-engine/rag --omit=dev
+      - run: pip install -r nextgen-engine/requirements-ingest.txt
+      - run: python -m pip_audit -r nextgen-engine/requirements-ingest.txt
+      - name: Start pinned Chroma server with persistent data path
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chroma-data"
+          docker run --detach --name statiq-chroma-ci \
+            --publish 127.0.0.1:8000:8000 \
+            --mount "type=bind,source=$RUNNER_TEMP/chroma-data,target=/data" \
+            --env CHROMA_PERSIST_PATH=/data \
+            chromadb/chroma:1.5.9
+          for attempt in $(seq 1 60); do
+            if python -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/api/v2/heartbeat", timeout=2)' 2>/dev/null; then break; fi
+            sleep 2
+          done
+          python - <<'PY'
+          import json, time, urllib.request
+          with urllib.request.urlopen("http://127.0.0.1:8000/api/v2/version", timeout=3) as response:
+              version = json.load(response)
+          assert "1.5.9" in json.dumps(version), version
+          PY
+      - name: Rehearse approved synthetic fixture through Python ingestion and production JS retrieval
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rag-input/raw"
+          cat > "$RUNNER_TEMP/rag-input/raw/synthetic_ci_fixture.txt" <<'EOF'
+          Synthetic CI-only example; this is not official data. A stratified multi-stage survey design selects sampling units in ordered stages.
+          EOF
+          cat > "$RUNNER_TEMP/rag-input/raw/synthetic_ci_fixture.txt.metadata.json" <<'EOF'
+          {"approved":true,"title":"Synthetic CI retrieval fixture","publisher":"StatIQ CI","source_url":"https://example.invalid/ci-fixture","document_id":"ci-rag-compat-fixture","version":"1","source_classification":"test_fixture","license":"CI only"}
+          EOF
+          export STATIQ_KNOWLEDGE_BASE_DIR="$RUNNER_TEMP/rag-input"
+          python nextgen-engine/rag/ingest_mospi.py
+          npx tsx scripts/rag-client-compat.ts
+          docker stats --no-stream --format 'Chroma integration memory sample: {{.MemUsage}}; CPU: {{.CPUPerc}}' statiq-chroma-ci
+      - name: Recreate Chroma container and confirm collection persistence
+        run: |
+          set -euo pipefail
+          docker rm --force statiq-chroma-ci
+          docker run --detach --name statiq-chroma-ci \
+            --publish 127.0.0.1:8000:8000 \
+            --mount "type=bind,source=$RUNNER_TEMP/chroma-data,target=/data" \
+            --env CHROMA_PERSIST_PATH=/data \
+            chromadb/chroma:1.5.9
+          for attempt in $(seq 1 60); do
+            if python -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/api/v2/heartbeat", timeout=2)' 2>/dev/null; then break; fi
+            sleep 2
+          done
+          npx tsx scripts/rag-client-compat.ts
+          docker rm --force statiq-chroma-ci

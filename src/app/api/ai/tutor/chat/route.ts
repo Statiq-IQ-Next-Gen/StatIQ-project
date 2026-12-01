@@ -1,57 +1,52 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { askLocalTutor } from "@/lib/ai/local-tutor";
 import { addMessageToConversation, getConversationById } from "@/lib/tutor-store";
+import { readJsonBody } from "@/lib/http/read-json-body";
+import { consumeRateLimit } from "@/lib/http/rate-limit";
 
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  
-  const body = await request.json().catch(() => ({}));
-  const { conversationId, message, history } = body;
+  const userId = session?.id || session?.email;
+  if (!session || !userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limit = consumeRateLimit(`tutor:${userId}`, 10, 60_000);
+  if (!limit.allowed) return NextResponse.json({ error: "Please wait before sending another tutor question." }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
 
-  if (!message || typeof message !== "string" || !message.trim()) {
-    return NextResponse.json({ error: "Message is required" }, { status: 400 });
+  const parsed = await readJsonBody(request, 16 * 1024);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.value;
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!message || message.length > 1000) {
+    return NextResponse.json({ error: "Message must contain 1 to 1000 characters." }, { status: 400 });
   }
 
   if (process.env.NODE_ENV === "production" &&
       (!process.env.NEXTGEN_ENGINE_URL || !process.env.NEXTGEN_ENGINE_TOKEN)) {
-    return NextResponse.json({
-      status: "not_configured",
-      error: "The private NextGen engine is not configured. Set NEXTGEN_ENGINE_URL and NEXTGEN_ENGINE_TOKEN in statiq-web.",
-    }, { status: 503 });
+    return NextResponse.json({ status: "not_configured", error: "The private NextGen engine is not configured." }, { status: 503 });
   }
 
-  const userId = session.id || session.email || "default";
-  const convId = conversationId || `conv-${Date.now()}`;
-
-  // 1. Persist user message to store
-  await addMessageToConversation(
-    convId,
-    {
-      id: `usr-${Date.now()}`,
-      role: "user",
-      content: message.trim(),
-    },
-    userId
-  );
-
-  // 2. Build history from stored conversation if available
-  const existingConv = await getConversationById(convId);
-  const conversationHistory = existingConv
-    ? existingConv.messages.slice(-8).map(m => ({ role: m.role, content: m.content }))
-    : Array.isArray(history) ? history : [];
+  const suppliedId = typeof body.conversationId === "string" ? body.conversationId : "";
+  const conversationId = suppliedId || randomUUID();
+  if (conversationId.length > 64 || !/^[A-Za-z0-9_-]+$/.test(conversationId)) {
+    return NextResponse.json({ error: "Invalid conversation identifier." }, { status: 400 });
+  }
+  const existing = await getConversationById(conversationId);
+  if (existing && existing.userId !== userId) {
+    return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
+  }
+  const history = (existing?.messages ?? [])
+    .filter((item) => item.role === "user" || item.role === "assistant")
+    .slice(-6)
+    .map((item) => ({ role: item.role as "user" | "assistant", content: item.content.slice(0, 1500) }));
 
   try {
-    const tutorResult = await askLocalTutor(
-      message.trim(),
-      conversationHistory
-    );
-
+    await addMessageToConversation(conversationId, {
+      id: randomUUID(), role: "user", content: message,
+    }, userId);
+    const tutorResult = await askLocalTutor(message, history);
     const assistantMsg = {
-      id: `ast-${Date.now()}`,
+      id: randomUUID(),
       role: "assistant" as const,
       content: tutorResult.answer,
       provider: tutorResult.provider,
@@ -62,26 +57,23 @@ export async function POST(request: Request) {
       sources: tutorResult.sources,
       createdAt: new Date().toISOString(),
     };
-
-    // 3. Persist assistant response to store
-    await addMessageToConversation(convId, assistantMsg, userId);
-
-    return NextResponse.json({
-      conversationId: convId,
-      message: assistantMsg,
-    });
-  } catch (err: any) {
-    console.error("[tutor-chat] Local tutor error:", err);
-    const message = typeof err?.message === "string" ? err.message : "The AI Tutor encountered an error.";
-    if (message.includes("CHROMA_NOT_CONFIGURED")) {
-      return NextResponse.json({ status: "not_configured", error: "Grounded AI is not configured. A private Chroma service with the approved corpus is required." }, { status: 503 });
+    await addMessageToConversation(conversationId, assistantMsg, userId);
+    return NextResponse.json({ conversationId, message: assistantMsg });
+  } catch (error) {
+    const messageText = error instanceof Error ? error.message : "";
+    if (messageText === "CHROMA_NOT_CONFIGURED") {
+      return NextResponse.json({ status: "not_configured", error: "Grounded AI is not configured. A private Chroma service and approved source corpus are required." }, { status: 503 });
     }
-    if (message.includes("AI_PROVIDER_UNAVAILABLE:")) {
-      return NextResponse.json({ status: "unavailable", error: message.replace("AI_PROVIDER_UNAVAILABLE: ", "") }, { status: 503 });
+    if (messageText === "NEXTGEN_NOT_CONFIGURED") {
+      return NextResponse.json({ status: "not_configured", error: "The private NextGen engine or its authentication is not configured." }, { status: 503 });
     }
-    return NextResponse.json(
-      { error: message },
-      { status: 500 }
-    );
+    if (messageText === "AI_PROVIDER_UNAVAILABLE") {
+      return NextResponse.json({ status: "unavailable", error: "The configured AI provider is unavailable." }, { status: 503 });
+    }
+    if (messageText === "CONVERSATION_NOT_FOUND") {
+      return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
+    }
+    console.error("[tutor-chat] request failed", { errorType: error instanceof Error ? error.name : "unknown" });
+    return NextResponse.json({ error: "The AI Tutor could not complete this request." }, { status: 503 });
   }
 }

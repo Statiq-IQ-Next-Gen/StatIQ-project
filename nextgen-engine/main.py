@@ -31,6 +31,7 @@ MAX_CHAT_BODY_BYTES = 64 * 1024
 MAX_CHAT_MESSAGES = 20
 MAX_CHAT_MESSAGE_CHARS = 8_192
 MAX_CHAT_TOTAL_CHARS = 32_768
+MAX_LLM_RESPONSE_BYTES = 1024 * 1024
 
 
 # ============================================================
@@ -1080,7 +1081,10 @@ async def tutor_chat(request: Request):
     try:
         opener = urllib.request.build_opener(RejectProviderRedirects)
         with opener.open(req, timeout=LLM_TIMEOUT_SECONDS) as response:
-            result = json.loads(response.read().decode("utf-8"))
+            response_bytes = response.read(MAX_LLM_RESPONSE_BYTES + 1)
+        if len(response_bytes) > MAX_LLM_RESPONSE_BYTES:
+            raise HTTPException(status_code=503, detail="AI provider response exceeded the size limit.")
+        result = json.loads(response_bytes.decode("utf-8"))
         if (
             not isinstance(result, dict)
             or not isinstance(result.get("choices"), list)

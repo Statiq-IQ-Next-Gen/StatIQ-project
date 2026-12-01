@@ -1,5 +1,8 @@
 import { runCompleteAnalysis } from "@/lib/ai/groq-orchestrator";
 import { ok, fail } from "@/lib/api/http";
+import { getSession } from "@/lib/auth/session";
+import { readJsonBody } from "@/lib/http/read-json-body";
+import { consumeRateLimit } from "@/lib/http/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -9,14 +12,21 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(request: Request) {
   try {
-    const body = await request.json().catch(() => ({}));
-    const message = String(body.message ?? body.question ?? "").trim();
-    const sessionId = body.sessionId ? String(body.sessionId) : undefined;
+    const session = await getSession();
+    if (!session || !(session.id || session.email)) return fail("UNAUTHORIZED", "Sign in to use statistical analysis.", 401);
+    const limit = consumeRateLimit(`analyst:${session.id || session.email}`, 8, 60_000);
+    if (!limit.allowed) return fail("RATE_LIMITED", "Please wait before submitting another analysis.", 429);
+    const parsed = await readJsonBody(request, 8 * 1024);
+    if (!parsed.ok) return fail("BAD_REQUEST", parsed.error, parsed.status);
+    const body = parsed.value;
+    const rawQuestion = typeof body.message === "string" ? body.message : typeof body.question === "string" ? body.question : "";
+    const message = rawQuestion.trim();
+    const sessionId = session.id || session.email || undefined;
 
-    if (!message) {
-      return fail("BAD_REQUEST", "Please provide a message or question for analysis.", 400);
+    if (!message || message.length > 1500) {
+      return fail("BAD_REQUEST", "Please provide a question between 1 and 1500 characters.", 400);
     }
-    const uiLanguage = body.uiLanguage && typeof body.uiLanguage === "string" ? body.uiLanguage : "en";
+    const uiLanguage = typeof body.uiLanguage === "string" && /^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(body.uiLanguage) ? body.uiLanguage : "en";
 
     const result = await runCompleteAnalysis(message, sessionId);
 
@@ -67,6 +77,7 @@ export async function POST(request: Request) {
       executionTrace: result.executionTrace,
     });
   } catch (err: any) {
-    return fail("SERVER_ERROR", err.message || "An error occurred during statistical analysis.", 500);
+    console.error("[ai-analyze] request failed", { errorType: err instanceof Error ? err.name : "unknown" });
+    return fail("SERVER_ERROR", "An error occurred during statistical analysis.", 500);
   }
 }

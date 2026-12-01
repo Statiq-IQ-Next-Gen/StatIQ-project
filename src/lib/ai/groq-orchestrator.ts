@@ -138,7 +138,7 @@ export async function runCompleteAnalysis(
   const reqId = Math.random().toString(36).substring(2, 8);
   const trace: ExecutionTrace[] = [];
 
-  console.log(`[AI][${reqId}] start question="${question}" sessionId="${sessionId || "default"}"`);
+  console.log(`[AI][${reqId}] start question_chars=${question.length} session=${sessionId ? "authenticated" : "unknown"}`);
 
   const apiKey = process.env.GROQ_API_KEY || process.env.AI_API_KEY || "";
   // -------------------------------------------------------------------------
@@ -172,11 +172,11 @@ export async function runCompleteAnalysis(
       durationMs: Date.now() - t0,
     });
     console.log(`[AI][${reqId}] plan model=${completion.modelUsed} dataset=${plan.dataset} intent=${plan.intent}`);
-  } catch (e: any) {
+  } catch {
     plan = createDeterministicPlan(question);
     trace.push({
       stage: "1. Deterministic Planning (Fallback)",
-      details: `Routed to ${plan.dataset} via pattern matching (${e.message})`,
+      details: `Routed to ${plan.dataset} via deterministic pattern matching (external planner unavailable)`,
       durationMs: Date.now() - t0,
     });
   }
@@ -271,11 +271,11 @@ Explain these validated results clearly and concisely.`,
       durationMs: Date.now() - t3,
     });
     console.log(`[AI][${reqId}] groq-final success`);
-  } catch (e: any) {
+  } catch {
     finalAnswer = buildDeterministicExplanation(question, dataset, analysisOutput);
     trace.push({
       stage: "4. Grounded Synthesis (Deterministic)",
-      details: `Generated explanation from validated arithmetic findings (${e.message})`,
+      details: "Generated explanation from validated arithmetic findings (external explainer unavailable)",
       durationMs: Date.now() - t3,
     });
     console.log(`[AI][${reqId}] groq-final (deterministic) fallback applied`);

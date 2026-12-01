@@ -120,6 +120,28 @@ class NextGenRuntimeTests(unittest.TestCase):
         self.assertEqual(request.full_url, "https://llm.example/openai/v1/chat/completions")
         self.assertEqual(request.get_header("Authorization"), "Bearer test-provider-key")
 
+    def test_tutor_handles_provider_timeout_and_oversized_response(self):
+        with patch.dict(os.environ, {
+            "LLM_API_KEY": "test-provider-key",
+            "LLM_BASE_URL": "https://llm.example/v1",
+            "LLM_MODEL": "test-model",
+        }):
+            for opener in (
+                unittest.mock.Mock(open=unittest.mock.Mock(side_effect=TimeoutError())),
+                unittest.mock.Mock(open=unittest.mock.Mock(return_value=type("Response", (), {
+                    "__enter__": lambda self: self,
+                    "__exit__": lambda self, *_args: False,
+                    "read": lambda self, _limit: b"x" * (main.MAX_LLM_RESPONSE_BYTES + 1),
+                })())),
+            ):
+                with patch("main.urllib.request.build_opener", return_value=opener):
+                    response = self.client.post(
+                        "/api/v1/tutor/chat",
+                        headers={"Authorization": "Bearer test-engine-token"},
+                        json={"messages": [{"role": "user", "content": "Explain sampling."}]},
+                    )
+                self.assertEqual(response.status_code, 503)
+
     def test_provider_redirects_are_rejected(self):
         handler = main.RejectProviderRedirects()
         request = unittest.mock.Mock()

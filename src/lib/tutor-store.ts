@@ -1,6 +1,6 @@
 import { getDb, hasDb } from "@/db/client";
 import { tutorConversations, tutorMessages } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface StoredMessage {
@@ -79,16 +79,18 @@ export async function getConversationsForUser(userId: string = "default"): Promi
 
   const convs: StoredConversation[] = [];
   for (const conv of tutorStore.values()) {
-    if (!conv.userId || conv.userId === userId || userId === "default") {
+    if (conv.userId === userId) {
       convs.push(conv);
     }
   }
   return convs.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
 }
 
-export async function getConversationById(id: string): Promise<StoredConversation | null> {
+export async function getConversationById(id: string, userId?: string): Promise<StoredConversation | null> {
   const inMemory = tutorStore.get(id);
-  if (inMemory) return inMemory;
+  if (inMemory) {
+    return !userId || inMemory.userId === userId ? inMemory : null;
+  }
 
   if (hasDb()) {
     try {
@@ -100,6 +102,7 @@ export async function getConversationById(id: string): Promise<StoredConversatio
         .limit(1);
 
       if (row) {
+        if (userId && row.userId !== userId) return null;
         const msgs = await db
           .select()
           .from(tutorMessages)
@@ -177,6 +180,9 @@ export async function addMessageToConversation(
   userId: string = "default"
 ): Promise<StoredConversation> {
   let conv = tutorStore.get(conversationId);
+  if (conv && conv.userId !== userId) {
+    throw new Error("CONVERSATION_NOT_FOUND");
+  }
   if (!conv) {
     const title = message.role === "user" ? (message.content.length > 40 ? message.content.slice(0, 37) + "..." : message.content) : "New Conversation";
     conv = createConversation(conversationId, title, userId);
@@ -236,19 +242,21 @@ export async function addMessageToConversation(
   return conv;
 }
 
-export function deleteConversationById(id: string): boolean {
+export async function deleteConversationById(id: string, userId: string): Promise<boolean> {
+  const existing = await getConversationById(id);
+  if (!existing || existing.userId !== userId) return false;
   if (hasDb()) {
     const db = getDb();
-    db.delete(tutorMessages).where(eq(tutorMessages.conversationId, id)).catch(() => {});
-    db.delete(tutorConversations).where(eq(tutorConversations.id, id)).catch(() => {});
+    await db.delete(tutorMessages).where(eq(tutorMessages.conversationId, id));
+    await db.delete(tutorConversations).where(and(eq(tutorConversations.id, id), eq(tutorConversations.userId, userId)));
   }
   return tutorStore.delete(id);
 }
 
-export function clearAllConversations(userId: string = "default"): void {
+export async function clearAllConversations(userId: string = "default"): Promise<void> {
   for (const [id, conv] of tutorStore.entries()) {
-    if (!conv.userId || conv.userId === userId || userId === "default") {
-      deleteConversationById(id);
+    if (conv.userId === userId) {
+      await deleteConversationById(id, userId);
     }
   }
 }
