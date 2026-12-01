@@ -479,8 +479,8 @@ jobs:
           assert isinstance(version, str) and version, version
           print(f"Pinned Chroma image: {__import__('os').environ['CHROMA_IMAGE']}; API version endpoint: {version}")
           PY
-          chroma_bind = "$(docker inspect --format '{{(index (index .NetworkSettings.Ports \"8000/tcp\") 0).HostIp}}' statiq-chroma-ci)"
-          test "$chroma_bind" = "127.0.0.1"
+          chroma_bind="$(docker port statiq-chroma-ci 8000/tcp)"
+          test "$chroma_bind" = "127.0.0.1:8000"
           echo "Chroma CI endpoint is bound to runner loopback only; the pinned Chroma 1.x server does not enforce CHROMA_SERVER_AUTHN_* settings."
       - name: Rehearse approved synthetic fixture through Python ingestion and production JS retrieval
         run: |
