@@ -1,8 +1,7 @@
 from pathlib import Path
+import asyncio
 import json
 import logging
-import urllib.request
-import urllib.error
 import os
 import hmac
 import math
@@ -10,6 +9,7 @@ from urllib.parse import urlsplit
 from typing import Any
 
 import pandas as pd
+import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -19,7 +19,7 @@ from live_recommendations import generate_live_recommendations
 logger = logging.getLogger("statiq.nextgen")
 ENGINE_API_TOKEN = os.environ.get("ENGINE_API_TOKEN", "")
 try:
-    LLM_TIMEOUT_SECONDS = float(os.environ.get("LLM_TIMEOUT_SECONDS", "30"))
+    LLM_TIMEOUT_SECONDS = float(os.environ.get("LLM_TIMEOUT_SECONDS", "90"))
 except ValueError as error:
     raise RuntimeError("LLM_TIMEOUT_SECONDS must be a positive number") from error
 if not math.isfinite(LLM_TIMEOUT_SECONDS) or not 0 < LLM_TIMEOUT_SECONDS <= 120:
@@ -32,6 +32,9 @@ MAX_CHAT_MESSAGES = 20
 MAX_CHAT_MESSAGE_CHARS = 8_192
 MAX_CHAT_TOTAL_CHARS = 32_768
 MAX_LLM_RESPONSE_BYTES = 1024 * 1024
+MAX_LOCAL_LLM_INFLIGHT = 2
+_local_llm_lock = asyncio.Lock()
+_local_llm_inflight = 0
 
 
 # ============================================================
@@ -209,7 +212,7 @@ def health():
         "service": "statiq-nextgen-engine",
         "research_data_available": all_available,
         "data_provenance": DATA_PROVENANCE,
-        "ai_provider_status": get_ai_provider_status(),
+        "local_model_status": get_local_model_status(),
         "datasets": {name: item["exists"] for name, item in files.items()},
     }
 
@@ -955,43 +958,38 @@ def research_status():
     }
 
 
-def get_ai_provider_status() -> str:
-    required = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL")
+def get_local_model_status() -> str:
+    required = ("LLM_SERVICE_URL", "LLM_SERVICE_TOKEN", "QWEN_MODEL")
     return "configured_unverified" if all(os.environ.get(name, "").strip() for name in required) else "not_configured"
 
 
-class RejectProviderRedirects(urllib.request.HTTPRedirectHandler):
-    """Prevent provider credentials from being forwarded to a redirect host."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+def configured_local_llm_endpoint() -> tuple[str, str, str] | None:
+    service_token = os.environ.get("LLM_SERVICE_TOKEN", "").strip()
+    service_url = os.environ.get("LLM_SERVICE_URL", "").strip().rstrip("/")
+    model = os.environ.get("QWEN_MODEL", "").strip()
+    if not service_token or not service_url or not model:
         return None
 
+    try:
+        parsed = urlsplit(service_url)
+        valid_url = (
+            parsed.scheme == "http"
+            and parsed.hostname is not None
+            and not parsed.username
+            and not parsed.password
+            and not parsed.query
+            and not parsed.fragment
+            and parsed.path in {"", "/v1"}
+            and parsed.port == 8080
+            and parsed.hostname.lower() == "statiq-llm.railway.internal"
+        )
+    except ValueError:
+        valid_url = False
+    if not valid_url:
+        raise HTTPException(status_code=503, detail="Configured private model service URL is invalid.")
 
-def configured_llm_endpoint() -> tuple[str, str, str] | None:
-    api_key = os.environ.get("LLM_API_KEY", "").strip()
-    base_url = os.environ.get("LLM_BASE_URL", "").strip().rstrip("/")
-    model = os.environ.get("LLM_MODEL", "").strip()
-    if not api_key or not base_url or not model:
-        return None
-
-    parsed = urlsplit(base_url)
-    if (
-        parsed.scheme not in {"https", "http"}
-        or not parsed.hostname
-        or parsed.username
-        or parsed.password
-        or parsed.query
-        or parsed.fragment
-    ):
-        raise HTTPException(status_code=503, detail="Configured AI provider URL is invalid.")
-
-    if (
-        os.environ.get("NODE_ENV") == "production"
-        or os.environ.get("RAILWAY_ENVIRONMENT") == "production"
-    ) and parsed.scheme != "https":
-        raise HTTPException(status_code=503, detail="Production AI provider URLs must use HTTPS.")
-
-    return base_url, api_key, model
+    endpoint = service_url if service_url.endswith("/v1") else f"{service_url}/v1"
+    return f"{endpoint}/chat/completions", service_token, model
 
 
 def validate_chat_payload(body: Any) -> dict[str, Any]:
@@ -1034,7 +1032,7 @@ def validate_chat_payload(body: Any) -> dict[str, Any]:
 @app.post("/api/v1/tutor/chat")
 async def tutor_chat(request: Request):
     """
-    Send a bounded request to a configured OpenAI-compatible external LLM.
+    Send a bounded request to the authenticated, private self-hosted Qwen gateway.
     """
     content_length = request.headers.get("content-length")
     if content_length:
@@ -1057,34 +1055,38 @@ async def tutor_chat(request: Request):
         raise HTTPException(status_code=400, detail="Invalid JSON body")
 
     payload = validate_chat_payload(body)
-    llm_config = configured_llm_endpoint()
+    llm_config = configured_local_llm_endpoint()
     if not llm_config:
         raise HTTPException(
             status_code=503,
-            detail="External AI provider is not configured. Set LLM_BASE_URL, LLM_MODEL, and LLM_API_KEY on statiq-nextgen.",
+            detail="The local AI model is not configured or is unavailable.",
         )
 
-    llm_base_url, llm_api_key, llm_model = llm_config
-    endpoint = llm_base_url if llm_base_url.endswith("/chat/completions") else f"{llm_base_url}/chat/completions"
+    endpoint, service_token, llm_model = llm_config
     payload["model"] = llm_model
-    req = urllib.request.Request(
-        endpoint,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Accept": "application/json",
-            "Authorization": f"Bearer {llm_api_key}",
-            "Content-Type": "application/json",
-        },
-        method="POST",
-    )
+    global _local_llm_inflight
+    async with _local_llm_lock:
+        if _local_llm_inflight >= MAX_LOCAL_LLM_INFLIGHT:
+            raise HTTPException(status_code=503, detail="The local AI model is busy. Please retry shortly.")
+        _local_llm_inflight += 1
 
     try:
-        opener = urllib.request.build_opener(RejectProviderRedirects)
-        with opener.open(req, timeout=LLM_TIMEOUT_SECONDS) as response:
-            response_bytes = response.read(MAX_LLM_RESPONSE_BYTES + 1)
-        if len(response_bytes) > MAX_LLM_RESPONSE_BYTES:
-            raise HTTPException(status_code=503, detail="AI provider response exceeded the size limit.")
-        result = json.loads(response_bytes.decode("utf-8"))
+        async with httpx.AsyncClient(timeout=LLM_TIMEOUT_SECONDS, follow_redirects=False) as client:
+            async with client.stream(
+                "POST",
+                endpoint,
+                json=payload,
+                headers={"Accept": "application/json", "Authorization": f"Bearer {service_token}"},
+            ) as response:
+                if response.status_code != 200:
+                    logger.warning("Private model gateway returned HTTP %s", response.status_code)
+                    raise HTTPException(status_code=503, detail="The local AI model is initializing or unavailable.")
+                response_bytes = bytearray()
+                async for chunk in response.aiter_bytes():
+                    response_bytes.extend(chunk)
+                    if len(response_bytes) > MAX_LLM_RESPONSE_BYTES:
+                        raise HTTPException(status_code=503, detail="Local model response exceeded the size limit.")
+        result = json.loads(response_bytes)
         if (
             not isinstance(result, dict)
             or not isinstance(result.get("choices"), list)
@@ -1093,16 +1095,47 @@ async def tutor_chat(request: Request):
             or not isinstance(result["choices"][0].get("message"), dict)
             or not isinstance(result["choices"][0]["message"].get("content"), str)
         ):
-            raise HTTPException(status_code=503, detail="AI provider returned an unsupported response.")
+            raise HTTPException(status_code=503, detail="Local model returned an unsupported response.")
         return result
     except HTTPException:
         raise
-    except urllib.error.HTTPError as error:
-        logger.warning("Configured AI provider returned HTTP %s", error.code)
-        raise HTTPException(status_code=503, detail="Configured AI provider rejected or could not complete the request.") from None
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError, ValueError) as error:
-        logger.warning("Configured AI provider request failed: %s", type(error).__name__)
+    except httpx.TimeoutException:
+        logger.warning("Private model request exceeded the configured timeout")
+        raise HTTPException(status_code=503, detail="The local AI model timed out. Please retry shortly.") from None
+    except (httpx.HTTPError, json.JSONDecodeError, UnicodeDecodeError, ValueError) as error:
+        logger.warning("Private model request failed: %s", type(error).__name__)
         raise HTTPException(
             status_code=503,
-            detail="Configured AI provider is offline or unavailable.",
+            detail="The local AI model is initializing or unavailable.",
         ) from None
+    finally:
+        async with _local_llm_lock:
+            _local_llm_inflight -= 1
+
+
+@app.get("/api/v1/model/status")
+async def local_model_status():
+    """Return model readiness without exposing its service credential or URL."""
+    try:
+        llm_config = configured_local_llm_endpoint()
+    except HTTPException:
+        return {"status": "unavailable", "model": None}
+    if not llm_config:
+        return {"status": "not_configured", "model": None}
+    chat_endpoint, service_token, model = llm_config
+    endpoint = chat_endpoint.removesuffix("/v1/chat/completions") + "/readyz"
+    try:
+        async with httpx.AsyncClient(timeout=2, follow_redirects=False) as client:
+            response = await client.get(
+                endpoint,
+                headers={"Accept": "application/json", "Authorization": f"Bearer {service_token}"},
+            )
+        body = response.json() if len(response.content) <= 4096 else None
+        if isinstance(body, dict) and body.get("status") == "ready":
+            return {"status": "ready", "model": model}
+        if response.status_code == 503:
+            return {"status": "initializing", "model": model}
+        return {"status": "unavailable", "model": model}
+    except Exception as error:
+        logger.info("Local model readiness check failed: %s", type(error).__name__)
+        return {"status": "unavailable", "model": model}

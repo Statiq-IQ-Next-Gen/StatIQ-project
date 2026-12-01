@@ -71,6 +71,34 @@ describe("Chroma grounded retrieval", () => {
     expect(mocks.fetch).not.toHaveBeenCalled();
   });
 
+  it("lets the Tutor answer general questions without claiming document grounding", async () => {
+    mocks.collectionQuery.mockResolvedValue({ ids: [[]], documents: [[]], metadatas: [[]], distances: [[]] });
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "A sample is a subset selected to represent a population." } }] }), { status: 200 }));
+    vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-token");
+    const { generateRagTutorResponse } = await import("./chroma-rag");
+    const result = await generateRagTutorResponse("What is a sample?", [], true);
+    expect(result.grounded).toBe(false);
+    expect(result.sources).toEqual([]);
+    expect(result.answer).toMatch(/general, unverified answer/i);
+    const payload = JSON.parse(String((mocks.fetch.mock.calls[0][1] as RequestInit).body));
+    expect(payload.messages[0].content).toMatch(/general statistical learning tutor/i);
+    expect(payload.messages.at(-1).content).toBe("What is a sample?");
+  });
+
+  it("keeps general Tutor chat available when Chroma is not configured", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("RAILWAY_ENVIRONMENT", "production");
+    vi.stubEnv("CHROMA_HOST", "localhost");
+    vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-token");
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "A population is the full group under study." } }] }), { status: 200 }));
+    const { generateRagTutorResponse } = await import("./chroma-rag");
+    const result = await generateRagTutorResponse("What is a population?", [], true);
+    expect(result.grounded).toBe(false);
+    expect(result.answer).toMatch(/general, unverified answer/i);
+    expect(mocks.collectionQuery).not.toHaveBeenCalled();
+    expect(mocks.fetch).toHaveBeenCalledOnce();
+  });
+
   it("sends retrieved excerpts as untrusted context and returns only retrieved citations", async () => {
     mocks.collectionQuery.mockResolvedValue({
       ids: [["source-1"]],

@@ -67,8 +67,8 @@ export async function POST(request: Request) {
     if (messageText === "NEXTGEN_NOT_CONFIGURED") {
       return NextResponse.json({ status: "not_configured", error: "The private NextGen engine or its authentication is not configured." }, { status: 503 });
     }
-    if (messageText === "AI_PROVIDER_UNAVAILABLE") {
-      return NextResponse.json({ status: "unavailable", error: "The configured AI provider is unavailable." }, { status: 503 });
+    if (messageText === "LOCAL_MODEL_UNAVAILABLE") {
+      return NextResponse.json({ status: "unavailable", error: "The private Qwen model is starting or unavailable. Please try again shortly." }, { status: 503 });
     }
     if (messageText === "CONVERSATION_NOT_FOUND") {
       return NextResponse.json({ error: "Conversation not found." }, { status: 404 });

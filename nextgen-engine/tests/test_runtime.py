@@ -6,9 +6,45 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import main
+
+
+class MockModelStream:
+    def __init__(self, payload, status_code=200):
+        self.payload = payload
+        self.status_code = status_code
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *_args):
+        return False
+
+    async def aiter_bytes(self):
+        yield self.payload
+
+
+class MockModelClient:
+    def __init__(self, payload, error=None):
+        self.payload = payload
+        self.error = error
+        self.kwargs = None
+        self.request = None
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *_args):
+        return False
+
+    def stream(self, method, url, *, json, headers):
+        self.request = {"method": method, "url": url, "json": json, "headers": headers}
+        if self.error:
+            raise self.error
+        return MockModelStream(self.payload)
 
 
 class NextGenRuntimeTests(unittest.TestCase):
@@ -16,7 +52,12 @@ class NextGenRuntimeTests(unittest.TestCase):
         self.client = TestClient(main.app)
         self.token_patch = patch.object(main, "ENGINE_API_TOKEN", "test-engine-token")
         self.token_patch.start()
-        self.environment_patch = patch.dict(os.environ, {"NODE_ENV": "production"})
+        self.environment_patch = patch.dict(os.environ, {
+            "NODE_ENV": "production",
+            "LLM_SERVICE_TOKEN": "",
+            "LLM_SERVICE_URL": "",
+            "QWEN_MODEL": "",
+        })
         self.environment_patch.start()
 
     def tearDown(self):
@@ -30,9 +71,9 @@ class NextGenRuntimeTests(unittest.TestCase):
         body = response.json()
         self.assertEqual(body["status"], "healthy")
         self.assertEqual(body["data_provenance"], "synthetic_research_prototype")
-        self.assertEqual(body["ai_provider_status"], "not_configured")
+        self.assertEqual(body["local_model_status"], "not_configured")
         self.assertNotIn("path", json.dumps(body).lower())
-        self.assertNotIn("llm_api_key", json.dumps(body).lower())
+        self.assertNotIn("llm_service_token", json.dumps(body).lower())
 
     def test_research_records_require_internal_token_and_are_labelled_synthetic(self):
         denied = self.client.get("/api/v1/learners")
@@ -60,8 +101,8 @@ class NextGenRuntimeTests(unittest.TestCase):
                 self.assertEqual(response.json()["data_provenance"], "synthetic_research_prototype")
                 self.assertIn("synthetic", response.json()["notice"].lower())
 
-    def test_tutor_reports_missing_provider_as_not_configured(self):
-        with patch.dict(os.environ, {"LLM_API_KEY": "", "LLM_BASE_URL": "", "LLM_MODEL": ""}):
+    def test_tutor_reports_missing_local_model_as_not_configured(self):
+        with patch.dict(os.environ, {"LLM_SERVICE_TOKEN": "", "LLM_SERVICE_URL": "", "QWEN_MODEL": ""}):
             response = self.client.post(
                 "/api/v1/tutor/chat",
                 headers={"Authorization": "Bearer test-engine-token"},
@@ -71,15 +112,12 @@ class NextGenRuntimeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIn("not configured", response.json()["detail"].lower())
 
-    def test_tutor_validates_messages_before_provider_call(self):
-        with patch.dict(
-            os.environ,
-            {
-                "LLM_API_KEY": "test-provider-key",
-                "LLM_BASE_URL": "https://llm.example/v1",
-                "LLM_MODEL": "test-model",
-            },
-        ):
+    def test_tutor_validates_messages_before_local_model_call(self):
+        with patch.dict(os.environ, {
+            "LLM_SERVICE_TOKEN": "test-local-token",
+            "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080",
+            "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
+        }):
             response = self.client.post(
                 "/api/v1/tutor/chat",
                 headers={"Authorization": "Bearer test-engine-token"},
@@ -88,25 +126,20 @@ class NextGenRuntimeTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
 
-    def test_tutor_calls_openai_compatible_external_provider_with_bearer_auth(self):
+    def test_tutor_calls_private_qwen_gateway_with_service_auth(self):
         provider_response = {"model": "test-model", "choices": [{"message": {"content": "A verified answer."}}]}
-        mock_response = unittest.mock.Mock()
-        mock_response.__enter__ = lambda _self: _self
-        mock_response.__exit__ = lambda *_args: False
-        mock_response.read.return_value = json.dumps(provider_response).encode("utf-8")
-        mock_opener = unittest.mock.Mock()
-        mock_opener.open.return_value = mock_response
+        mock_client = MockModelClient(json.dumps(provider_response).encode("utf-8"))
 
         with (
             patch.dict(
                 os.environ,
                 {
-                    "LLM_API_KEY": "test-provider-key",
-                    "LLM_BASE_URL": "https://llm.example/openai/v1/",
-                    "LLM_MODEL": "test-model",
+                    "LLM_SERVICE_TOKEN": "test-local-token",
+                    "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080/v1",
+                    "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
                 },
             ),
-            patch("main.urllib.request.build_opener", return_value=mock_opener),
+            patch("main.httpx.AsyncClient", return_value=mock_client) as async_client,
         ):
             response = self.client.post(
                 "/api/v1/tutor/chat",
@@ -116,25 +149,21 @@ class NextGenRuntimeTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["choices"][0]["message"]["content"], "A verified answer.")
-        request = mock_opener.open.call_args.args[0]
-        self.assertEqual(request.full_url, "https://llm.example/openai/v1/chat/completions")
-        self.assertEqual(request.get_header("Authorization"), "Bearer test-provider-key")
+        self.assertEqual(mock_client.request["url"], "http://statiq-llm.railway.internal:8080/v1/chat/completions")
+        self.assertEqual(mock_client.request["headers"]["Authorization"], "Bearer test-local-token")
+        self.assertFalse(async_client.call_args.kwargs["follow_redirects"])
 
-    def test_tutor_handles_provider_timeout_and_oversized_response(self):
+    def test_tutor_handles_local_model_timeout_and_oversized_response(self):
         with patch.dict(os.environ, {
-            "LLM_API_KEY": "test-provider-key",
-            "LLM_BASE_URL": "https://llm.example/v1",
-            "LLM_MODEL": "test-model",
+            "LLM_SERVICE_TOKEN": "test-local-token",
+            "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080",
+            "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
         }):
-            for opener in (
-                unittest.mock.Mock(open=unittest.mock.Mock(side_effect=TimeoutError())),
-                unittest.mock.Mock(open=unittest.mock.Mock(return_value=type("Response", (), {
-                    "__enter__": lambda self: self,
-                    "__exit__": lambda self, *_args: False,
-                    "read": lambda self, _limit: b"x" * (main.MAX_LLM_RESPONSE_BYTES + 1),
-                })())),
+            for mock_client in (
+                MockModelClient(b"", error=httpx.ReadTimeout("slow model")),
+                MockModelClient(b"x" * (main.MAX_LLM_RESPONSE_BYTES + 1)),
             ):
-                with patch("main.urllib.request.build_opener", return_value=opener):
+                with patch("main.httpx.AsyncClient", return_value=mock_client):
                     response = self.client.post(
                         "/api/v1/tutor/chat",
                         headers={"Authorization": "Bearer test-engine-token"},
@@ -142,10 +171,51 @@ class NextGenRuntimeTests(unittest.TestCase):
                     )
                 self.assertEqual(response.status_code, 503)
 
-    def test_provider_redirects_are_rejected(self):
-        handler = main.RejectProviderRedirects()
-        request = unittest.mock.Mock()
-        self.assertIsNone(handler.redirect_request(request, None, 302, "Found", {}, "https://other.example"))
+    def test_local_model_url_rejects_public_hosts_and_url_credentials(self):
+        for url in (
+            "https://statiq-llm.railway.internal:8080",
+            "http://example.com:8080",
+            "http://statiq-llm.railway.internal.evil.example:8080",
+            "http://user:secret@statiq-llm.railway.internal:8080",
+            "http://statiq-llm.railway.internal:8080/path",
+        ):
+            with self.subTest(url=url), patch.dict(os.environ, {
+                "LLM_SERVICE_TOKEN": "test-local-token",
+                "LLM_SERVICE_URL": url,
+                "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
+            }):
+                with self.assertRaises(main.HTTPException):
+                    main.configured_local_llm_endpoint()
+
+    def test_model_status_is_authenticated_and_reports_missing_configuration(self):
+        with patch.dict(os.environ, {"LLM_SERVICE_TOKEN": "", "LLM_SERVICE_URL": "", "QWEN_MODEL": ""}):
+            denied = self.client.get("/api/v1/model/status")
+            allowed = self.client.get(
+                "/api/v1/model/status",
+                headers={"Authorization": "Bearer test-engine-token"},
+            )
+
+        self.assertEqual(denied.status_code, 401)
+        self.assertEqual(allowed.status_code, 200)
+        self.assertEqual(allowed.json(), {"status": "not_configured", "model": None})
+
+    def test_model_status_rejects_public_endpoint_without_network_request(self):
+        with (
+            patch.dict(os.environ, {
+                "LLM_SERVICE_TOKEN": "test-local-token",
+                "LLM_SERVICE_URL": "http://example.com:8080",
+                "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
+            }),
+            patch("main.httpx.AsyncClient") as async_client,
+        ):
+            response = self.client.get(
+                "/api/v1/model/status",
+                headers={"Authorization": "Bearer test-engine-token"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "unavailable")
+        async_client.assert_not_called()
 
 
 if __name__ == "__main__":

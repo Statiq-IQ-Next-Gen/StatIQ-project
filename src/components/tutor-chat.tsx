@@ -529,7 +529,7 @@ export function TutorChat() {
     } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { id: `err-${Date.now()}`, role: "assistant", content: "**Notice:** The AI Tutor is ready. Please try submitting your query again." },
+        { id: `err-${Date.now()}`, role: "assistant", content: "**Notice:** The AI Tutor is temporarily unavailable. Please try again shortly." },
       ]);
     } finally {
       setPending(false);

@@ -33,8 +33,8 @@ export async function POST(request: Request) {
     if (code === "CHROMA_NOT_CONFIGURED" || code === "NEXTGEN_NOT_CONFIGURED") {
       return NextResponse.json({ status: "not_configured", error: "Grounded document analysis is not configured." }, { status: 503 });
     }
-    if (code === "AI_PROVIDER_UNAVAILABLE") {
-      return NextResponse.json({ status: "unavailable", error: "The configured AI provider is unavailable." }, { status: 503 });
+    if (code === "LOCAL_MODEL_UNAVAILABLE") {
+      return NextResponse.json({ status: "unavailable", error: "The private Qwen model is starting or unavailable. Please try again shortly." }, { status: 503 });
     }
     console.error("[ai-knowledge] request failed", { errorType: error instanceof Error ? error.name : "unknown" });
     return NextResponse.json({ status: "unavailable", error: "The knowledge service could not complete this request." }, { status: 503 });

@@ -23,12 +23,12 @@ export async function askLocalTutor(
   userQuery: string,
   history: Array<{ role: "user" | "assistant"; content: string }> = [],
 ): Promise<LocalTutorResult> {
-  const response = await generateRagTutorResponse(userQuery, history);
+  const response = await generateRagTutorResponse(userQuery, history, true);
   return {
     answer: response.answer,
     provider: response.grounded ? "grounded_synthesizer" : "local",
-    engineLabel: response.grounded ? "NextGen External LLM" : "Knowledge base evidence check",
-    modelUsed: response.grounded ? process.env.LLM_MODEL_LABEL || "Configured NextGen model" : "none",
+    engineLabel: response.grounded ? "Private Qwen inference" : "Private Qwen, ungrounded",
+    modelUsed: process.env.QWEN_MODEL_LABEL || "Local Qwen model",
     failoverOccurred: false,
     sources: response.sources.map((source) => ({ ...source, type: "document" })),
   };

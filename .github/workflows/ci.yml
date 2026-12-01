@@ -125,7 +125,7 @@ jobs:
                       health = json.load(response)
                   assert health["status"] == "healthy", health
                   assert health["data_provenance"] == "synthetic_research_prototype", health
-                  assert health["ai_provider_status"] == "not_configured", health
+                  assert health["local_model_status"] == "not_configured", health
                   assert all(health["datasets"].values()), health
                   break
               except Exception:
@@ -160,6 +160,124 @@ jobs:
               assert error.code == 503, error.code
           PY
           docker stats --no-stream --format 'NextGen smoke memory sample: {{.MemUsage}}; CPU: {{.CPUPerc}}' statiq-nextgen-ci
+
+  llm-gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.4'
+          cache-dependency-path: nextgen-engine/llm/go.mod
+      - name: Test private Qwen gateway
+        working-directory: nextgen-engine/llm
+        run: go test -race -v ./...
+      - name: Build pinned CPU inference image
+        run: docker build -f nextgen-engine/llm/Dockerfile --tag statiq-llm:ci .
+      - name: Exercise real CPU Qwen cold and warm inference, then restart with persistent weights
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/statiq-qwen-models"
+          LLM_TEST_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          echo "::add-mask::$LLM_TEST_TOKEN"
+          cleanup() { docker rm --force statiq-llm-ci >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          docker run --detach --name statiq-llm-ci \
+            --publish 127.0.0.1:8080:8080 \
+            --mount "type=bind,source=$RUNNER_TEMP/statiq-qwen-models,target=/models" \
+            --env LLM_SERVICE_TOKEN="$LLM_TEST_TOKEN" \
+            --env OLLAMA_MODEL=qwen3.5:0.8b-q8_0 \
+            --env OLLAMA_KEEP_ALIVE=1m \
+            statiq-llm:ci
+          export LLM_TEST_TOKEN
+          python - <<'PY'
+          import json, os, time, urllib.error, urllib.request
+          base = "http://127.0.0.1:8080"
+          token = os.environ["LLM_TEST_TOKEN"]
+          headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+          for _ in range(60):
+              try:
+                  with urllib.request.urlopen(base + "/healthz", timeout=3) as response:
+                      assert response.status == 200
+                  break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise RuntimeError("Qwen gateway process did not become healthy")
+          try:
+              urllib.request.urlopen(base + "/readyz", timeout=3)
+              raise AssertionError("Unauthenticated model readiness unexpectedly succeeded")
+          except urllib.error.HTTPError as error:
+              assert error.code == 401
+          ready = urllib.request.Request(base + "/readyz", headers={"Authorization": f"Bearer {token}"})
+          for _ in range(600):
+              try:
+                  with urllib.request.urlopen(ready, timeout=3) as response:
+                      status = json.load(response)
+                  if status.get("status") == "ready":
+                      print(f"Model ready: {status['model']}")
+                      break
+              except urllib.error.HTTPError as error:
+                  if error.code != 503:
+                      raise
+              time.sleep(2)
+          else:
+              raise RuntimeError("Pinned Qwen weights did not become ready within 20 minutes")
+          samples = []
+          for kind in ("cold", "warm"):
+              body = json.dumps({"model": "qwen3.5:0.8b-q8_0", "messages": [{"role": "user", "content": "In one sentence, explain what a representative sample is."}], "temperature": 0.1, "max_tokens": 96}).encode()
+              request = urllib.request.Request(base + "/v1/chat/completions", data=body, headers=headers, method="POST")
+              started = time.perf_counter()
+              with urllib.request.urlopen(request, timeout=130) as response:
+                  result = json.load(response)
+              elapsed = time.perf_counter() - started
+              answer = result["choices"][0]["message"]["content"]
+              tokens = result.get("usage", {}).get("completion_tokens", 0)
+              assert answer.strip(), "Qwen returned empty content"
+              samples.append((kind, elapsed, tokens, tokens / elapsed if tokens else 0))
+          for kind, seconds, tokens, rate in samples:
+              print(f"Qwen CPU {kind}: latency={seconds:.2f}s; generated_tokens={tokens}; generation_rate={rate:.2f} tokens/s")
+          ready_request = urllib.request.Request(base + "/readyz", headers={"Authorization": f"Bearer {token}"})
+          with urllib.request.urlopen(ready_request, timeout=3) as response:
+              assert json.load(response).get("loaded") is True
+          print("Qwen weights are loaded while requests are active")
+          time.sleep(70)
+          with urllib.request.urlopen(ready_request, timeout=3) as response:
+              idle = json.load(response)
+          assert idle.get("status") == "ready" and idle.get("loaded") is False, idle
+          print("Qwen weights unloaded after the configured one-minute idle period")
+          body = json.dumps({"model": "qwen3.5:0.8b-q8_0", "messages": [{"role": "user", "content": "In one sentence, explain why sampling frames must be documented."}], "temperature": 0.1, "max_tokens": 96}).encode()
+          request = urllib.request.Request(base + "/v1/chat/completions", data=body, headers=headers, method="POST")
+          with urllib.request.urlopen(request, timeout=130) as response:
+              reloaded = json.load(response)
+          assert reloaded["choices"][0]["message"]["content"].strip()
+          print("Qwen generated a response after loading again from persistent weights")
+          PY
+          docker stats --no-stream --format 'Qwen warmed container: memory={{.MemUsage}}; cpu={{.CPUPerc}}' statiq-llm-ci
+          docker rm --force statiq-llm-ci >/dev/null
+          docker run --detach --name statiq-llm-ci \
+            --publish 127.0.0.1:8080:8080 \
+            --mount "type=bind,source=$RUNNER_TEMP/statiq-qwen-models,target=/models" \
+            --env LLM_SERVICE_TOKEN="$LLM_TEST_TOKEN" \
+            --env OLLAMA_MODEL=qwen3.5:0.8b-q8_0 \
+            --env OLLAMA_KEEP_ALIVE=1m \
+            statiq-llm:ci
+          python - <<'PY'
+          import json, os, time, urllib.request
+          request = urllib.request.Request("http://127.0.0.1:8080/readyz", headers={"Authorization": f"Bearer {os.environ['LLM_TEST_TOKEN']}"})
+          for _ in range(60):
+              try:
+                  with urllib.request.urlopen(request, timeout=3) as response:
+                      body = json.load(response)
+                  if body.get("status") == "ready":
+                      print("Persistent Qwen model survived container recreation")
+                      break
+              except Exception:
+                  pass
+              time.sleep(2)
+          else:
+              raise RuntimeError("Model weights were not available after container recreation")
+          PY
 
   rag-integration:
     runs-on: ubuntu-latest

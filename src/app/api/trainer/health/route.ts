@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db/store";
 import { getSession, canAccess } from "@/lib/auth/session";
 import { hasDb } from "@/db/client";
+import { getNextgenEngineUrl } from "@/lib/nextgen-url";
 
 async function probeService(url: string, timeoutMs = 800): Promise<{
   connected: boolean;
@@ -58,14 +59,30 @@ export async function GET() {
     lastChecked: new Date().toISOString(),
   };
 
-  // 3. Local Qwen Model / llama-server (Port 8082)
-  const qwenProbe = await probeService("http://127.0.0.1:8082/health");
+  // 3. Private model readiness is checked through the authenticated NextGen service.
+  const qwenStartedAt = Date.now();
+  let qwenBody: { status?: string; model?: string | null } = {};
+  try {
+    const token = process.env.NEXTGEN_ENGINE_TOKEN?.trim();
+    if (!token) throw new Error("NextGen authentication is not configured");
+    const response = await fetch(`${getNextgenEngineUrl()}/api/v1/model/status`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!response.ok) throw new Error("NextGen model status is unavailable");
+    qwenBody = await response.json();
+  } catch {
+    qwenBody = { status: "unavailable" };
+  }
+  const qwenReady = qwenBody.status === "ready";
   const qwenStatus = {
-    name: "Local Qwen2.5-0.5B GGUF (llama-server)",
-    port: 8082,
-    status: qwenProbe.connected ? ("CONNECTED" as const) : ("DISCONNECTED" as const),
-    details: qwenProbe.connected ? "Ready for local offline inference" : "Service offline (run Terminal 3)",
-    latencyMs: qwenProbe.latencyMs,
+    name: "Private self-hosted Qwen model",
+    port: 8080,
+    status: qwenReady ? ("CONNECTED" as const) : ("DISCONNECTED" as const),
+    details: qwenReady ? `Ready (${qwenBody.model || "configured model"})` : `Model ${qwenBody.status || "unavailable"}`,
+    latencyMs: Date.now() - qwenStartedAt,
     lastChecked: new Date().toISOString(),
   };
 

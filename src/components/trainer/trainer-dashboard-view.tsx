@@ -1231,7 +1231,7 @@ export function TrainerDashboardView({
             { name: "MySQL 8.0 (statiq_ai)", port: 3306, status: "CONNECTED", details: "Operational database", latencyMs: 4 },
             { name: "MoSPI eSankhyiki MCP", port: 8000, status: "CONNECTED", details: "Official Catalog Protocol", latencyMs: 8 },
             { name: "NextGen FastAPI Engine", port: 8001, status: "CONNECTED", details: "FRAC Intelligence", latencyMs: 12 },
-            { name: "Local Qwen GGUF", port: 8082, status: "CONNECTED", details: "llama-server Offline", latencyMs: 15 },
+            { name: "Private self-hosted Qwen model", port: 8080, status: "DISCONNECTED", details: "Model status unavailable", latencyMs: 0 },
             { name: "ChromaDB Vector Store", port: 8003, status: "CONNECTED", details: "MoSPI RAG Embeddings", latencyMs: 9 },
           ]).map((srv: any) => (
             <div
