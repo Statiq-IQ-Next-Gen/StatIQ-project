@@ -1,5 +1,6 @@
 export type ProbeMode =
   | "live"
+  | "portal_available"
   | "not_configured"
   | "cached-catalogue"
   | "unreachable"
@@ -86,6 +87,19 @@ export async function probeUrl(url: string, timeoutMs = 4000): Promise<ProbeResu
   }
 }
 
+export async function probeCataloguePortal(url: string, timeoutMs = 4000): Promise<ProbeResult> {
+  const result = await probeUrl(url, timeoutMs);
+  if (result.mode !== "live") return result;
+
+  return {
+    ...result,
+    ok: false,
+    mode: "portal_available",
+    message:
+      "Public eSankhyiki portal responded. API endpoints, dataset listings, and protected data access are not verified.",
+  };
+}
+
 export const PUBLIC_CATALOGUE = {
   mospiProducts: [
     {
@@ -108,20 +122,6 @@ export const PUBLIC_CATALOGUE = {
       endpoint: "https://www.mospi.gov.in/",
       sourceUrl: "https://www.mospi.gov.in/",
       note: "Machine-readable access is via authorized MoSPI API products.",
-    },
-  ],
-  esankhyiki: [
-    {
-      title: "Official statistics catalogue (eSankhyiki)",
-      category: "Macro indicators and dataset discovery",
-      sourceUrl: "https://esankhyiki.mospi.gov.in/",
-      apiAvailable: true,
-    },
-    {
-      title: "National Accounts and prices discovery",
-      category: "Macroeconomic statistics",
-      sourceUrl: "https://esankhyiki.mospi.gov.in/",
-      apiAvailable: true,
     },
   ],
   unitdata: [

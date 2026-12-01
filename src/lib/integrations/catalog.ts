@@ -1,4 +1,4 @@
-import { PUBLIC_CATALOGUE, mospiProbeMode, probeUrl, protectedIntegrationForSource, type ProbeResult } from "@/lib/integrations/probe";
+import { PUBLIC_CATALOGUE, mospiProbeMode, probeCataloguePortal, probeUrl, protectedIntegrationForSource, type ProbeResult } from "@/lib/integrations/probe";
 import {
   loadDataSourceRegistry,
   type DataSourceRecord,
@@ -146,6 +146,12 @@ export async function getIntegrationOverview() {
             };
           }
         }
+        if (source.id.toLowerCase().includes("esankhyiki")) {
+          return {
+            ...source,
+            probe: await probeCataloguePortal(source.officialUrl),
+          };
+        }
         return {
           ...source,
           probe: await probeUrl(source.officialUrl),
@@ -197,7 +203,15 @@ export async function getSourcePayload(id: string) {
   }
 
   if (id.includes("esankhyiki")) {
-    return { source, datasets: PUBLIC_CATALOGUE.esankhyiki };
+    return {
+      source,
+      portalUrl: source.officialUrl,
+      accessStatus: "catalogue_only",
+      apiAccess: "unverified",
+      datasets: [],
+      message:
+        "The official portal is listed for discovery. No dataset listing or API response has been verified, so no datasets are presented as retrieved official results.",
+    };
   }
 
   if (id.includes("unitdata") || id.includes("microdata")) {

@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { mospiProbeMode, protectedIntegrationForSource } from "@/lib/integrations/probe";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mospiProbeMode, probeCataloguePortal, protectedIntegrationForSource, PUBLIC_CATALOGUE } from "@/lib/integrations/probe";
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("protected integration probe classification", () => {
   it("matches the current MoSPI and UnitData registry IDs", () => {
@@ -10,6 +12,20 @@ describe("protected integration probe classification", () => {
 
   it("keeps public eSankhyiki catalogue probes separate", () => {
     expect(protectedIntegrationForSource("esankhyiki")).toBeNull();
+  });
+
+  it("does not count a reachable eSankhyiki homepage as a live data API", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+
+    const result = await probeCataloguePortal("https://esankhyiki.mospi.gov.in/");
+
+    expect(result.mode).toBe("portal_available");
+    expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/API endpoints.*not verified/i);
+  });
+
+  it("does not publish unverified eSankhyiki API catalogue claims", () => {
+    expect("esankhyiki" in PUBLIC_CATALOGUE).toBe(false);
   });
 
   it("never treats a reachable or unverified MoSPI response as authenticated", () => {
