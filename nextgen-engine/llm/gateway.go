@@ -43,6 +43,7 @@ type ollamaRequest struct {
 	Model     string    `json:"model"`
 	Messages  []message `json:"messages"`
 	Stream    bool      `json:"stream"`
+	Think     bool      `json:"think"`
 	KeepAlive string    `json:"keep_alive"`
 	Format    string    `json:"format,omitempty"`
 	Options   struct {
@@ -55,6 +56,7 @@ type ollamaRequest struct {
 type ollamaResponse struct {
 	Model           string  `json:"model"`
 	Message         message `json:"message"`
+	Thinking        string  `json:"thinking"`
 	DoneReason      string  `json:"done_reason"`
 	PromptEvalCount int     `json:"prompt_eval_count"`
 	EvalCount       int     `json:"eval_count"`
@@ -344,7 +346,7 @@ func (a *app) chat(w http.ResponseWriter, r *http.Request) {
 	a.stateMu.Unlock()
 	defer func() { a.stateMu.Lock(); a.generating = false; a.lastUse = time.Now(); a.stateMu.Unlock() }()
 
-	ollamaBody := ollamaRequest{Model: a.model, Messages: input.Messages, Stream: false, KeepAlive: a.keepAlive}
+	ollamaBody := ollamaRequest{Model: a.model, Messages: input.Messages, Stream: false, Think: false, KeepAlive: a.keepAlive}
 	if input.ResponseFormat.Type == "json_object" {
 		ollamaBody.Format = "json"
 	}
@@ -374,6 +376,7 @@ func (a *app) chat(w http.ResponseWriter, r *http.Request) {
 	}
 	var generated ollamaResponse
 	if err := json.Unmarshal(generatedBytes, &generated); err != nil || len(generated.Message.Content) == 0 {
+		log.Printf("Ollama returned no usable assistant content: decode_failed=%t content_bytes=%d thinking_bytes=%d done_reason=%q eval_count=%d", err != nil, len(generated.Message.Content), len(generated.Thinking), generated.DoneReason, generated.EvalCount)
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"detail": "The local model returned an invalid response"})
 		a.finishGeneration(true)
 		return

@@ -94,7 +94,7 @@ func TestGatewayMapsBoundedChatToOllamaAndBack(t *testing.T) {
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			t.Fatal(err)
 		}
-		if body.Model != "qwen3.5:0.8b-q8_0" || body.KeepAlive != "60s" || body.Options.NumCtx != 4096 || body.Options.NumPredict != 120 {
+		if body.Model != "qwen3.5:0.8b-q8_0" || body.Think || body.KeepAlive != "60s" || body.Options.NumCtx != 4096 || body.Options.NumPredict != 120 {
 			t.Fatalf("unexpected Ollama request: %+v", body)
 		}
 		w.Header().Set("Content-Type", "application/json")
