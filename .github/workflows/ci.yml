@@ -168,6 +168,7 @@ jobs:
       CHROMA_HOST: 127.0.0.1
       CHROMA_PORT: 8000
       CHROMA_COLLECTION: StatlQAi123
+      CHROMA_IMAGE: chromadb/chroma:1.5.9@sha256:abcce7c335e2dab9f11ef629296f7309b09cb19ae4b34da32ac7e34ff5773140
       ALLOW_LOCAL_CHROMA: '1'
       NODE_ENV: test
     steps:
@@ -195,7 +196,7 @@ jobs:
             --publish 127.0.0.1:8000:8000 \
             --mount "type=bind,source=$RUNNER_TEMP/chroma-data,target=/data" \
             --env CHROMA_PERSIST_PATH=/data \
-            chromadb/chroma:1.5.9
+            "$CHROMA_IMAGE"
           for attempt in $(seq 1 60); do
             if python -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/api/v2/heartbeat", timeout=2)' 2>/dev/null; then break; fi
             sleep 2
@@ -204,7 +205,8 @@ jobs:
           import json, time, urllib.request
           with urllib.request.urlopen("http://127.0.0.1:8000/api/v2/version", timeout=3) as response:
               version = json.load(response)
-          assert "1.5.9" in json.dumps(version), version
+          assert isinstance(version, str) and version, version
+          print(f"Pinned Chroma image: {__import__('os').environ['CHROMA_IMAGE']}; API version endpoint: {version}")
           PY
       - name: Rehearse approved synthetic fixture through Python ingestion and production JS retrieval
         run: |
@@ -228,7 +230,7 @@ jobs:
             --publish 127.0.0.1:8000:8000 \
             --mount "type=bind,source=$RUNNER_TEMP/chroma-data,target=/data" \
             --env CHROMA_PERSIST_PATH=/data \
-            chromadb/chroma:1.5.9
+            "$CHROMA_IMAGE"
           for attempt in $(seq 1 60); do
             if python -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/api/v2/heartbeat", timeout=2)' 2>/dev/null; then break; fi
             sleep 2
