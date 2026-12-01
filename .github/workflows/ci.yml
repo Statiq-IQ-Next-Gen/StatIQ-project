@@ -466,8 +466,13 @@ jobs:
           print(f"Pinned Chroma image: {__import__('os').environ['CHROMA_IMAGE']}; API version endpoint: {version}")
           PY
           python - <<'PY'
-          import urllib.error, urllib.request
-          request = urllib.request.Request("http://127.0.0.1:8000/api/v2/tenants/default_tenant/databases/default_database/collections")
+          import json, urllib.error, urllib.request
+          request = urllib.request.Request(
+              "http://127.0.0.1:8000/api/v2/tenants/default_tenant/databases/default_database/collections",
+              data=json.dumps({"name": "unauthenticated-ci-probe"}).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
           try:
               urllib.request.urlopen(request, timeout=3)
           except urllib.error.HTTPError as error:
