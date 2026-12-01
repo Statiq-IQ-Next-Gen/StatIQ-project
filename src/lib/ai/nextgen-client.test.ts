@@ -1,0 +1,36 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createCompletion } from "./nextgen-client";
+
+describe("self-hosted Qwen request identity", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("requires an authenticated user before contacting NextGen", async () => {
+    vi.stubEnv("NEXTGEN_ENGINE_URL", "http://engine.railway.internal");
+    vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-engine-token");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(createCompletion([{ role: "user", content: "hello" }])).rejects.toThrow("AUTHENTICATED_USER_REQUIRED");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("forwards only a one-way user key for server-side cost limits", async () => {
+    vi.stubEnv("NEXTGEN_ENGINE_URL", "http://engine.railway.internal");
+    vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-engine-token");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: "A real-model response." } }],
+      model: "qwen3.5:0.8b-q8_0",
+    }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await createCompletion([{ role: "user", content: "hello" }], { userId: "learner-123" });
+    const [, request] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const headers = new Headers(request.headers);
+    expect(headers.get("X-StatIQ-User-Key")).toMatch(/^[a-f0-9]{64}$/);
+    expect(headers.get("X-StatIQ-User-Key")).not.toBe("learner-123");
+    expect(String(request.body)).not.toContain("learner-123");
+  });
+});

@@ -1,17 +1,22 @@
-import { runCompleteAnalysis } from "@/lib/ai/groq-orchestrator";
+import { runCompleteAnalysis } from "@/lib/ai/qwen-orchestrator";
 import { ok, fail } from "@/lib/api/http";
 import { assertRole } from "@/lib/auth/rbac";
 import { db } from "@/db/store";
 import { analyzeGaps } from "@/lib/competency/skill-gap";
+import { getSession } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    const session = await getSession();
+    if (!session || !(session.id || session.email)) return fail("UNAUTHORIZED", "Sign in to use statistical analysis.", 401);
     const body = await request.json().catch(() => ({}));
     const question = String(body.question ?? body.message ?? "").trim();
     const domain = String(body.domain ?? "official-statistics");
-    const sessionId = body.sessionId ? String(body.sessionId) : undefined;
+    const sessionId = session.id || session.email || undefined;
+
+    if (question.length > 1500) return fail("BAD_REQUEST", "Question exceeds the supported length.", 400);
 
     if (!question) {
       return fail("BAD_REQUEST", "Please provide a question for the Statistical AI Analyst.", 400);

@@ -1,4 +1,5 @@
 import { ChromaClient } from "chromadb";
+import { createHash } from "node:crypto";
 import type { Quantization } from "@chroma-core/default-embed";
 import { getNextgenEngineUrl } from "@/lib/nextgen-url";
 import embeddingConfig from "./embedding-config.json";
@@ -36,27 +37,28 @@ const MAX_QUERY_CHARS = 1000;
 const MAX_RESULTS = 5;
 const MAX_DISTANCE = Number(process.env.CHROMA_MAX_DISTANCE || 1.0);
 const MAX_CHUNK_CHARS = 1400;
+const CHROMA_REQUEST_TIMEOUT_MS = 8_000;
 
-let chromaClient: ChromaClient | null = null;
 let embeddingFunction: InstanceType<typeof import("@chroma-core/default-embed").DefaultEmbeddingFunction> | null = null;
 
 export function getChromaClient(): ChromaClient {
-  if (!chromaClient) {
-    const production = process.env.NODE_ENV === "production" || process.env.RAILWAY_ENVIRONMENT === "production";
-    if (!CHROMA_HOST || (production && !CHROMA_HOST.toLowerCase().endsWith(".railway.internal"))) {
-      throw new Error("CHROMA_NOT_CONFIGURED: Set CHROMA_HOST to the private Railway Chroma service.");
-    }
-    if (!Number.isInteger(CHROMA_PORT) || CHROMA_PORT < 1 || CHROMA_PORT > 65535) {
-      throw new Error("CHROMA_PORT must be an integer between 1 and 65535");
-    }
-    const authToken = process.env.CHROMA_AUTH_TOKEN?.trim();
-    chromaClient = new ChromaClient({
-      host: CHROMA_HOST,
-      port: CHROMA_PORT,
-      headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
-    });
+  const production = process.env.NODE_ENV === "production" || process.env.RAILWAY_ENVIRONMENT === "production";
+  if (!CHROMA_HOST || (production && !CHROMA_HOST.toLowerCase().endsWith(".railway.internal"))) {
+    throw new Error("CHROMA_NOT_CONFIGURED: Set CHROMA_HOST to the private Railway Chroma service.");
   }
-  return chromaClient;
+  if (!Number.isInteger(CHROMA_PORT) || CHROMA_PORT < 1 || CHROMA_PORT > 65535) {
+    throw new Error("CHROMA_PORT must be an integer between 1 and 65535");
+  }
+  const authToken = process.env.CHROMA_AUTH_TOKEN?.trim();
+  if (production && !authToken) {
+    throw new Error("CHROMA_NOT_CONFIGURED: Set CHROMA_AUTH_TOKEN for authenticated private Chroma access.");
+  }
+  return new ChromaClient({
+    host: CHROMA_HOST,
+    port: CHROMA_PORT,
+    headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
+    fetchOptions: { signal: AbortSignal.timeout(CHROMA_REQUEST_TIMEOUT_MS) },
+  });
 }
 
 async function getEmbeddingFunction() {
@@ -155,6 +157,7 @@ export async function generateRagTutorResponse(
   query: string,
   history: Array<{ role: "user" | "assistant"; content: string }> = [],
   allowGeneralAnswer = false,
+  userId?: string,
 ): Promise<RagResponse> {
   const normalizedQuery = query.trim().slice(0, MAX_QUERY_CHARS);
   if (!normalizedQuery) throw new Error("QUESTION_REQUIRED");
@@ -162,7 +165,7 @@ export async function generateRagTutorResponse(
   try {
     documents = await retrieveChromaDocuments(normalizedQuery, 3);
   } catch (error) {
-    if (!allowGeneralAnswer || !(error instanceof Error) || !error.message.startsWith("CHROMA_NOT_CONFIGURED")) {
+    if (!allowGeneralAnswer) {
       throw error;
     }
   }
@@ -220,6 +223,7 @@ export async function generateRagTutorResponse(
   const token = process.env.NEXTGEN_ENGINE_TOKEN?.trim();
   const production = process.env.NODE_ENV === "production" || process.env.RAILWAY_ENVIRONMENT === "production";
   if (production && !token) throw new Error("NEXTGEN_NOT_CONFIGURED");
+  if (!userId?.trim()) throw new Error("AUTHENTICATED_USER_REQUIRED");
 
   let response: Response;
   try {
@@ -228,11 +232,12 @@ export async function generateRagTutorResponse(
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        "X-StatIQ-User-Key": createHash("sha256").update(userId).digest("hex"),
       },
       body: JSON.stringify({ messages, temperature: 0.2, max_tokens: 900 }),
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.timeout(95_000),
+      signal: AbortSignal.timeout(125_000),
     });
   } catch {
     throw new Error("LOCAL_MODEL_UNAVAILABLE");
@@ -244,11 +249,20 @@ export async function generateRagTutorResponse(
   const body = await response.json().catch(() => null) as { choices?: Array<{ message?: { content?: unknown } }> } | null;
   const answer = body?.choices?.[0]?.message?.content;
   if (typeof answer !== "string" || !answer.trim()) throw new Error("LOCAL_MODEL_EMPTY_RESPONSE");
+  const allowedReferences = new Set(documents.map((_, index) => `S${index + 1}`));
+  const citations = [...answer.matchAll(/\[S(\d+)\]/g)].map((match) => `S${match[1]}`);
+  const citedReferences = new Set(citations.filter((reference) => allowedReferences.has(reference)));
+  const answerWithVerifiedMarkers = answer.replace(/\[S(\d+)\]/g, (_marker, index: string) =>
+    allowedReferences.has(`S${index}`) ? `[S${index}]` : "[unverified citation removed]",
+  ).trim();
+  const grounded = documents.length > 0 && citedReferences.size > 0;
   return {
-    answer: documents.length
-      ? answer.trim()
-      : `No approved document evidence matched this question, so this is a general, unverified answer. ${answer.trim()}`,
-    grounded: documents.length > 0,
-    sources: makeSources(documents),
+    answer: documents.length && !grounded
+      ? `Retrieved context was available, but the model did not cite a verifiable source. Treat this response as unverified. ${answerWithVerifiedMarkers}`
+      : documents.length
+        ? answerWithVerifiedMarkers
+        : `No approved document evidence matched this question, so this is a general, unverified answer. ${answer.trim()}`,
+    grounded,
+    sources: makeSources(documents.filter((_, index) => citedReferences.has(`S${index + 1}`))),
   };
 }

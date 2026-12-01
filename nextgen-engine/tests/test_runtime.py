@@ -13,9 +13,10 @@ import main
 
 
 class MockModelStream:
-    def __init__(self, payload, status_code=200):
+    def __init__(self, payload, status_code=200, headers=None):
         self.payload = payload
         self.status_code = status_code
+        self.headers = headers or {}
 
     async def __aenter__(self):
         return self
@@ -28,9 +29,11 @@ class MockModelStream:
 
 
 class MockModelClient:
-    def __init__(self, payload, error=None):
+    def __init__(self, payload, error=None, status_code=200, headers=None):
         self.payload = payload
         self.error = error
+        self.status_code = status_code
+        self.headers = headers or {}
         self.kwargs = None
         self.request = None
 
@@ -44,7 +47,33 @@ class MockModelClient:
         self.request = {"method": method, "url": url, "json": json, "headers": headers}
         if self.error:
             raise self.error
-        return MockModelStream(self.payload)
+        return MockModelStream(self.payload, self.status_code, self.headers)
+
+
+class MockGatewayResponse:
+    status_code = 200
+
+    def json(self):
+        return {"status": "ready", "loaded": True}
+
+
+class MockGatewayClient:
+    def __init__(self):
+        self.request = None
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *_args):
+        return False
+
+    async def post(self, url, *, headers):
+        self.request = {"method": "POST", "url": url, "headers": headers}
+        return MockGatewayResponse()
+
+    async def delete(self, url, *, headers):
+        self.request = {"method": "DELETE", "url": url, "headers": headers}
+        return MockGatewayResponse()
 
 
 class NextGenRuntimeTests(unittest.TestCase):
@@ -105,7 +134,7 @@ class NextGenRuntimeTests(unittest.TestCase):
         with patch.dict(os.environ, {"LLM_SERVICE_TOKEN": "", "LLM_SERVICE_URL": "", "QWEN_MODEL": ""}):
             response = self.client.post(
                 "/api/v1/tutor/chat",
-                headers={"Authorization": "Bearer test-engine-token"},
+                headers={"Authorization": "Bearer test-engine-token", "X-StatIQ-User-Key": "a" * 64},
                 json={"messages": [{"role": "user", "content": "Explain sampling."}]},
             )
 
@@ -143,7 +172,7 @@ class NextGenRuntimeTests(unittest.TestCase):
         ):
             response = self.client.post(
                 "/api/v1/tutor/chat",
-                headers={"Authorization": "Bearer test-engine-token"},
+                headers={"Authorization": "Bearer test-engine-token", "X-StatIQ-User-Key": "a" * 64},
                 json={"messages": [{"role": "user", "content": "Explain sampling."}]},
             )
 
@@ -151,6 +180,8 @@ class NextGenRuntimeTests(unittest.TestCase):
         self.assertEqual(response.json()["choices"][0]["message"]["content"], "A verified answer.")
         self.assertEqual(mock_client.request["url"], "http://statiq-llm.railway.internal:8080/v1/chat/completions")
         self.assertEqual(mock_client.request["headers"]["Authorization"], "Bearer test-local-token")
+        self.assertEqual(mock_client.request["headers"]["X-StatIQ-User-Key"], "a" * 64)
+        self.assertEqual(mock_client.request["json"]["model"], "qwen3.5:0.8b-q8_0")
         self.assertFalse(async_client.call_args.kwargs["follow_redirects"])
 
     def test_tutor_handles_local_model_timeout_and_oversized_response(self):
@@ -166,7 +197,7 @@ class NextGenRuntimeTests(unittest.TestCase):
                 with patch("main.httpx.AsyncClient", return_value=mock_client):
                     response = self.client.post(
                         "/api/v1/tutor/chat",
-                        headers={"Authorization": "Bearer test-engine-token"},
+                        headers={"Authorization": "Bearer test-engine-token", "X-StatIQ-User-Key": "a" * 64},
                         json={"messages": [{"role": "user", "content": "Explain sampling."}]},
                     )
                 self.assertEqual(response.status_code, 503)
@@ -214,7 +245,40 @@ class NextGenRuntimeTests(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["status"], "unavailable")
+        self.assertEqual(response.json(), {"status": "unavailable", "model": None})
+        async_client.assert_not_called()
+
+    def test_model_status_does_not_probe_or_wake_private_inference_service(self):
+        with (
+            patch.dict(os.environ, {
+                "LLM_SERVICE_TOKEN": "test-local-token",
+                "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080",
+                "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
+            }),
+            patch("main.httpx.AsyncClient") as async_client,
+        ):
+            response = self.client.get("/api/v1/model/status", headers={"Authorization": "Bearer test-engine-token"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["availability"], "not_probed_to_preserve_serverless_idle")
+        async_client.assert_not_called()
+
+    def test_tutor_requires_authenticated_user_context_before_waking_gateway(self):
+        with (
+            patch.dict(os.environ, {
+                "LLM_SERVICE_TOKEN": "test-local-token",
+                "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080",
+                "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
+            }),
+            patch("main.httpx.AsyncClient") as async_client,
+        ):
+            response = self.client.post(
+                "/api/v1/tutor/chat",
+                headers={"Authorization": "Bearer test-engine-token"},
+                json={"messages": [{"role": "user", "content": "Explain sampling."}]},
+            )
+
+        self.assertEqual(response.status_code, 401)
         async_client.assert_not_called()
 
 

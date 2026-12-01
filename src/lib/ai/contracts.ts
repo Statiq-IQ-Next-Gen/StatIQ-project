@@ -3,7 +3,7 @@ import { ChartSpecSchema } from "@/lib/visualization/chart-schema";
 
 /**
  * AnalysisPlan Schema
- * Generated during Groq Pass 1 (Planning & Intent Understanding)
+ * Structured output contract for the self-hosted statistical analyst.
  */
 export const AnalysisIntentSchema = z.enum([
   "summary",

@@ -6,8 +6,7 @@ import { tutorConversations, tutorMessages } from "@/db/schema/tutor";
 import { employees, jobRoles } from "@/db/schema/org";
 import { employeeCompetencies, competencies } from "@/db/schema/competency";
 import { eq, and, asc } from "drizzle-orm";
-import { createCompletion } from "@/lib/ai/groq-client";
-import { searchSimilarChunks } from "@/lib/rag/embed";
+import { createCompletion } from "@/lib/ai/nextgen-client";
 import { z } from "zod";
 import { readJsonBody } from "@/lib/http/read-json-body";
 
@@ -28,10 +27,10 @@ export async function POST(req: NextRequest) {
   }
   const { conversationId, message } = parsed.data;
 
-  if (!(process.env.GROQ_API_KEY || process.env.AI_API_KEY || "").startsWith("gsk_")) {
+  if (!process.env.NEXTGEN_ENGINE_URL || !process.env.NEXTGEN_ENGINE_TOKEN) {
     return NextResponse.json({
       status: "not_configured",
-      error: "Groq AI is not configured. Set GROQ_API_KEY and GROQ_MODEL in the statiq-api Railway service.",
+      error: "The authenticated private NextGen Qwen service is not configured.",
     }, { status: 503 });
   }
 
@@ -107,33 +106,15 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // 5. Fetch RAG Context
-  let ragContextStr = "";
-  let sourcesList: any[] = [];
-  try {
-    const similarChunksResult = await searchSimilarChunks(message, { limit: 3 });
-    const similarChunks = similarChunksResult as unknown as { id: string, document_id: string, content: string }[];
-    if (similarChunks && similarChunks.length > 0) {
-      ragContextStr = similarChunks.map((c, i) => `[Document ${i + 1}] ${c.content}`).join("\n\n");
-      sourcesList = similarChunks.map((chunk, index) => ({
-        name: `Reference Document ${index + 1}`,
-        type: "official",
-        excerpt: chunk.content.substring(0, 150) + "..."
-      }));
-    }
-  } catch (e: any) {
-    if (e.message && e.message.includes("RAG_UNAVAILABLE")) {
-      console.warn("[tutor-chat] RAG search skipped: Embedding service not configured.");
-    } else {
-      console.warn("[tutor-chat] RAG search failed, continuing without official RAG context", e);
-    }
-  }
+  // General tutor replies remain available without Chroma and carry no document citations.
+  const ragContextStr = "No approved document context was retrieved for this general tutor response.";
+  const sourcesList: any[] = [];
 
-  // 6. Build Prompt & Call Groq
+  // 6. Build Prompt & call self-hosted Qwen through the private NextGen service.
   const systemPrompt = `You are StatIQ AI Tutor, an educational assistant for learners working with India's official statistical ecosystem.
 Explain concepts clearly and accurately.
 Use verified context supplied by StatIQ. Do not invent official statistics, government policies, or competency requirements.
-If evidence is unavailable, explicitly say that the information is not available in the supplied sources.
+This is an ungrounded general explanation. Say when current or official evidence is unavailable.
 Use the learner's context only to personalize explanations. Use markdown formatting. Do not use unsafe HTML.
 
 ---
@@ -141,7 +122,7 @@ LEARNER CONTEXT:
 ${learnerContextStr}
 
 ---
-OFFICIAL STATIQ KNOWLEDGE CONTEXT:
+DOCUMENT CONTEXT:
 ${ragContextStr || "No specific official statistics documents found for this query."}
 `;
 
@@ -156,7 +137,7 @@ ${ragContextStr || "No specific official statistics documents found for this que
     // append new user message
     apiMessages.push({ role: "user", content: message });
 
-    const completion = await createCompletion(apiMessages, { temperature: 0.2 });
+    const completion = await createCompletion(apiMessages, { temperature: 0.2, userId: session.userId });
     const answer = completion.content || "I'm sorry, I couldn't generate a response.";
 
     // 7. Save Assistant Message
@@ -172,7 +153,7 @@ ${ragContextStr || "No specific official statistics documents found for this que
 
     return NextResponse.json({ message: { ...savedAssistantMsg, sources: savedAssistantMsg.metadata } });
   } catch (error) {
-    console.error("[tutor-chat] Groq Error:", error);
+    console.error("[tutor-chat] local Qwen request failed:", { errorType: error instanceof Error ? error.name : "unknown" });
     return NextResponse.json({ error: "The AI Tutor is temporarily unavailable. Please try again." }, { status: 502 });
   }
 }

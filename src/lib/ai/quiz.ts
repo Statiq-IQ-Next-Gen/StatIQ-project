@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { getGroqClient, getConfiguredModel } from "./groq-client";
 
 export async function generateMcqsWithAI(input: {
   topic: string;
@@ -8,47 +7,38 @@ export async function generateMcqsWithAI(input: {
   count: number;
   sourceExcerpt?: string;
   sourceDocId?: string;
+  userId: string;
 }) {
-  const requestedCount = Math.max(1, Math.min(input.count || 5, 50));
+  const requestedCount = Math.max(1, Math.min(input.count || 5, 20));
 
   // If requesting more than 10 questions, batch requests in parallel chunks of 10
   if (requestedCount > 10) {
     const batchSize = 10;
     const numBatches = Math.ceil(requestedCount / batchSize);
-    const batchPromises = Array.from({ length: numBatches }, (_, bIndex) => {
+    const combined: any[] = [];
+    for (let bIndex = 0; bIndex < numBatches; bIndex++) {
       const thisBatchCount = Math.min(batchSize, requestedCount - bIndex * batchSize);
-      return generateSingleBatchWithAI({
+      const result = await generateSingleBatchWithAI({
         ...input,
         count: thisBatchCount,
         batchIndex: bIndex,
       });
-    });
-
-    const results = await Promise.allSettled(batchPromises);
-    const combined: any[] = [];
-    results.forEach((r) => {
-      if (r.status === "fulfilled" && Array.isArray(r.value)) {
-        combined.push(...r.value);
-      }
-    });
+      combined.push(...result);
+    }
 
     if (combined.length >= requestedCount) {
       return combined.slice(0, requestedCount);
     } else if (combined.length > 0) {
-      // Fill remaining with fallback generator
-      const remaining = requestedCount - combined.length;
-      const fallbackItems = generateMcqs({ ...input, count: remaining });
-      return [...combined, ...fallbackItems];
+      throw new Error("LOCAL_MODEL_UNAVAILABLE");
     }
   } else {
     const singleResult = await generateSingleBatchWithAI({ ...input, count: requestedCount, batchIndex: 0 });
-    if (singleResult && singleResult.length > 0) {
+    if (singleResult && singleResult.length === requestedCount) {
       return singleResult.slice(0, requestedCount);
     }
   }
 
-  // Fallback to deterministic high-quality statistical questions
-  return generateMcqs({ ...input, count: requestedCount });
+  throw new Error("LOCAL_MODEL_UNAVAILABLE");
 }
 
 async function generateSingleBatchWithAI(input: {
@@ -58,6 +48,7 @@ async function generateSingleBatchWithAI(input: {
   count: number;
   sourceExcerpt?: string;
   sourceDocId?: string;
+  userId: string;
   batchIndex?: number;
 }) {
   const count = Math.max(1, Math.min(input.count, 10));
@@ -87,28 +78,13 @@ Return ONLY a valid JSON object matching this schema:
 }`;
 
   try {
-    const { getNextgenEngineUrl } = await import("@/lib/nextgen-url");
-    const NEXTGEN_URL = getNextgenEngineUrl();
-    const res = await fetch(`${NEXTGEN_URL}/api/v1/tutor/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages: [
+    const { createCompletion } = await import("@/lib/ai/nextgen-client");
+    const completion = await createCompletion([
           { role: "system", content: "You are an official psychometric exam designer. Always return pure JSON matching the requested schema." },
           { role: "user", content: prompt },
-        ],
-        temperature: 0.2,
-        max_tokens: 1500
-      }),
-      cache: "no-store"
-    });
+        ], { temperature: 0.2, max_tokens: 512, userId: input.userId });
 
-    if (!res.ok) {
-      throw new Error(`Local engine failed with status: ${res.status}`);
-    }
-
-    const data = await res.json();
-    let rawContent = data.choices?.[0]?.message?.content || "{}";
+    let rawContent = completion.content || "{}";
     
     // Qwen sometimes wraps JSON in markdown blocks
     if (rawContent.startsWith("\`\`\`json")) {
@@ -117,24 +93,32 @@ Return ONLY a valid JSON object matching this schema:
       rawContent = rawContent.replace(/^\`\`\`\n/, "").replace(/\n\`\`\`$/, "");
     }
 
-    const parsed = JSON.parse(rawContent.trim());
-    if (Array.isArray(parsed.questions) && parsed.questions.length > 0) {
-      return parsed.questions.map((q: any, i: number) => ({
+    const parsed = z.object({
+      questions: z.array(z.object({
+        prompt: z.string().trim().min(1).max(1000),
+        options: z.tuple([z.string().trim().min(1), z.string().trim().min(1), z.string().trim().min(1), z.string().trim().min(1)]),
+        correctIndex: z.number().int().min(0).max(3),
+        explanation: z.string().trim().min(1).max(2000),
+      })).length(count),
+    }).parse(JSON.parse(rawContent.trim()));
+    if (parsed.questions.length === count) {
+      return parsed.questions.map((q, i) => ({
         id: `ai-gen-${Date.now()}-${batchOffset + i}`,
         competencyId: input.competencyId,
         difficulty: input.difficulty,
         prompt: q.prompt,
-        options: Array.isArray(q.options) && q.options.length === 4 ? q.options : ["Option A", "Option B", "Option C", "Option D"],
-        correctIndex: typeof q.correctIndex === "number" && q.correctIndex >= 0 && q.correctIndex < 4 ? q.correctIndex : 0,
-        explanation: q.explanation || "Official MoSPI statistical standard.",
-        sourceDocumentId: input.sourceDocId || "mospi-official-handbook",
+        options: q.options,
+        correctIndex: q.correctIndex,
+        explanation: q.explanation,
+        sourceDocumentId: input.sourceDocId || "",
         status: "review" as const,
       }));
     }
-  } catch (err) {
-    console.warn("[QUIZ_GEN][WARN] Local AI quiz batch gen fallback:", err);
+  } catch (error) {
+    console.warn("[QUIZ_GEN] Self-hosted Qwen batch failed", { errorType: error instanceof Error ? error.name : "unknown" });
+    throw new Error("LOCAL_MODEL_UNAVAILABLE");
   }
-  return null;
+  throw new Error("LOCAL_MODEL_UNAVAILABLE");
 }
 
 export function generateMcqs(input: {

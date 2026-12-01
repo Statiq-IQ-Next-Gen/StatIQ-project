@@ -202,7 +202,7 @@ SOURCE & EVIDENCE:
                   {t("analyst.title", "Statistical Query Console")}
                 </h3>
                 <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-label-caps uppercase font-bold">
-                  Groq + StatIQ Engine
+                  Self-hosted Qwen + StatIQ Engine
                 </span>
               </div>
               <p className="text-xs text-on-surface-variant">
@@ -274,7 +274,7 @@ SOURCE & EVIDENCE:
           <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-outline-variant/20">
             <div className="flex items-center gap-2 text-xs text-on-surface-variant font-mono text-[11px]">
               <Cpu className="w-3.5 h-3.5 text-primary" />
-              <span>Target: Groq LLaMA 3.3 70B • Official MoSPI Gateway • 100% Deterministic Arithmetic</span>
+              <span>Target: Private Qwen runtime • Official MoSPI Gateway • 100% Deterministic Arithmetic</span>
             </div>
 
             <button

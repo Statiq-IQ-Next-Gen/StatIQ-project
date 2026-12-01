@@ -19,7 +19,9 @@ COPY --chmod=0755 nextgen-engine/llm/entrypoint.sh /usr/local/bin/statiq-llm-ent
 
 ENV OLLAMA_MODELS=/models \
     OLLAMA_HOST=127.0.0.1:11434 \
-    OLLAMA_KEEP_ALIVE=5m \
+    OLLAMA_KEEP_ALIVE=60s \
+    OLLAMA_NO_CLOUD=1 \
+    QWEN_IDLE_UNLOAD_SECONDS=60 \
     HOME=/models/home \
     OLLAMA_NUM_PARALLEL=1 \
     OLLAMA_MAX_LOADED_MODELS=1

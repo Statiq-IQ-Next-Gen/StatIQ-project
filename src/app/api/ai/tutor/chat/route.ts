@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     await addMessageToConversation(conversationId, {
       id: randomUUID(), role: "user", content: message,
     }, userId);
-    const tutorResult = await askLocalTutor(message, history);
+    const tutorResult = await askLocalTutor(message, userId, history);
     const assistantMsg = {
       id: randomUUID(),
       role: "assistant" as const,
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ status: "not_configured", error: "The private NextGen engine or its authentication is not configured." }, { status: 503 });
     }
     if (messageText === "LOCAL_MODEL_UNAVAILABLE") {
-      return NextResponse.json({ status: "unavailable", error: "The private Qwen model is starting or unavailable. Please try again shortly." }, { status: 503 });
+      return NextResponse.json({ status: "unavailable", error: "The private Qwen model is loading or unavailable. Please try again shortly." }, { status: 503 });
     }
     if (messageText === "CONVERSATION_NOT_FOUND") {
       return NextResponse.json({ error: "Conversation not found." }, { status: 404 });

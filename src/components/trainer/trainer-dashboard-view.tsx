@@ -1232,7 +1232,7 @@ export function TrainerDashboardView({
             { name: "MoSPI eSankhyiki MCP", port: 8000, status: "CONNECTED", details: "Official Catalog Protocol", latencyMs: 8 },
             { name: "NextGen FastAPI Engine", port: 8001, status: "CONNECTED", details: "FRAC Intelligence", latencyMs: 12 },
             { name: "Private self-hosted Qwen model", port: 8080, status: "DISCONNECTED", details: "Model status unavailable", latencyMs: 0 },
-            { name: "ChromaDB Vector Store", port: 8003, status: "CONNECTED", details: "MoSPI RAG Embeddings", latencyMs: 9 },
+            { name: "Private Chroma knowledge base", port: 8000, status: "DISCONNECTED", details: "Private Chroma status unavailable", latencyMs: 0 },
           ]).map((srv: any) => (
             <div
               key={srv.name}

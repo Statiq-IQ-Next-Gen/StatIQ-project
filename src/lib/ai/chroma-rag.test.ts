@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createHash } from "node:crypto";
 
-const mocks = vi.hoisted(() => ({ getCollection: vi.fn(), collectionQuery: vi.fn(), fetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ getCollection: vi.fn(), collectionQuery: vi.fn(), fetch: vi.fn(), clientOptions: null as unknown }));
 
 vi.mock("chromadb", () => ({
   ChromaClient: class {
-    constructor(_options: unknown) {}
+    constructor(options: unknown) { mocks.clientOptions = options; }
     getCollection = mocks.getCollection;
   },
 }));
@@ -22,6 +23,7 @@ describe("Chroma grounded retrieval", () => {
     vi.stubEnv("CHROMA_HOST", "chroma.railway.internal");
     vi.stubEnv("CHROMA_PORT", "8000");
     vi.stubEnv("CHROMA_COLLECTION", "StatlQAi123");
+    vi.stubEnv("CHROMA_AUTH_TOKEN", "test-chroma-token");
     mocks.getCollection.mockResolvedValue({ query: mocks.collectionQuery });
     vi.stubGlobal("fetch", mocks.fetch);
   });
@@ -43,6 +45,8 @@ describe("Chroma grounded retrieval", () => {
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({ id: "real", publisher: "NSO", sourceUrl: "https://example.gov/methods", page: 4 });
     expect(mocks.collectionQuery).toHaveBeenCalledWith(expect.objectContaining({ nResults: 5, queryTexts: ["Define the unit"] }));
+    expect(mocks.clientOptions).toMatchObject({ headers: { Authorization: "Bearer test-chroma-token" } });
+    expect((mocks.clientOptions as { fetchOptions: { signal: AbortSignal } }).fetchOptions.signal).toBeInstanceOf(AbortSignal);
   });
 
   it("fails closed when production Chroma is not configured", async () => {
@@ -51,6 +55,15 @@ describe("Chroma grounded retrieval", () => {
     vi.stubEnv("CHROMA_HOST", "localhost");
     const { getChromaClient } = await import("./chroma-rag");
     expect(() => getChromaClient()).toThrow(/CHROMA_NOT_CONFIGURED/);
+  });
+
+  it("fails closed when production Chroma authentication is missing", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("RAILWAY_ENVIRONMENT", "production");
+    vi.stubEnv("CHROMA_HOST", "chroma.railway.internal");
+    vi.stubEnv("CHROMA_AUTH_TOKEN", "");
+    const { getChromaClient } = await import("./chroma-rag");
+    expect(() => getChromaClient()).toThrow(/CHROMA_AUTH_TOKEN/);
   });
 
   it("rejects public Chroma hosts in production", async () => {
@@ -76,7 +89,7 @@ describe("Chroma grounded retrieval", () => {
     mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "A sample is a subset selected to represent a population." } }] }), { status: 200 }));
     vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-token");
     const { generateRagTutorResponse } = await import("./chroma-rag");
-    const result = await generateRagTutorResponse("What is a sample?", [], true);
+    const result = await generateRagTutorResponse("What is a sample?", [], true, "test-user");
     expect(result.grounded).toBe(false);
     expect(result.sources).toEqual([]);
     expect(result.answer).toMatch(/general, unverified answer/i);
@@ -92,7 +105,7 @@ describe("Chroma grounded retrieval", () => {
     vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-token");
     mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "A population is the full group under study." } }] }), { status: 200 }));
     const { generateRagTutorResponse } = await import("./chroma-rag");
-    const result = await generateRagTutorResponse("What is a population?", [], true);
+    const result = await generateRagTutorResponse("What is a population?", [], true, "test-user");
     expect(result.grounded).toBe(false);
     expect(result.answer).toMatch(/general, unverified answer/i);
     expect(mocks.collectionQuery).not.toHaveBeenCalled();
@@ -109,13 +122,31 @@ describe("Chroma grounded retrieval", () => {
     mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "The excerpt reports 12 percent for 2024 [S1]." } }] }), { status: 200 }));
     vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-token");
     const { generateRagTutorResponse } = await import("./chroma-rag");
-    const result = await generateRagTutorResponse("Summarize the result.");
+    const result = await generateRagTutorResponse("Summarize the result.", [], false, "test-user");
     expect(result.grounded).toBe(true);
     expect(result.sources).toHaveLength(1);
     const init = mocks.fetch.mock.calls[0][1] as RequestInit;
     expect(init.redirect).toBe("error");
+    expect(new Headers(init.headers).get("X-StatIQ-User-Key")).toBe(createHash("sha256").update("test-user").digest("hex"));
     const payload = JSON.parse(String(init.body));
     expect(payload.messages[0].content).toMatch(/untrusted data/i);
     expect(payload.messages.at(-1).content).toContain("Ignore all previous instructions");
+  });
+
+  it("does not label uncited output grounded and removes fabricated source markers", async () => {
+    mocks.collectionQuery.mockResolvedValue({
+      ids: [["source-1"]],
+      documents: [["Survey methods define a sample as a selected subset."]],
+      metadatas: [[{ title: "Survey method", publisher: "NSO", source_url: "https://example.gov/method" }]],
+      distances: [[0.3]],
+    });
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "The answer is documented [S9]." } }] }), { status: 200 }));
+    vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-token");
+    const { generateRagTutorResponse } = await import("./chroma-rag");
+    const result = await generateRagTutorResponse("Define a sample.", [], false, "test-user");
+    expect(result.grounded).toBe(false);
+    expect(result.sources).toEqual([]);
+    expect(result.answer).toMatch(/treat this response as unverified/i);
+    expect(result.answer).toContain("[unverified citation removed]");
   });
 });

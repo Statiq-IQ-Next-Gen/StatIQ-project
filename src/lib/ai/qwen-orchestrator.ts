@@ -1,4 +1,4 @@
-import { createCompletion } from "./groq-client";
+import { createCompletion } from "./nextgen-client";
 import type {
   AnalysisPlan,
   AnalysisResult,
@@ -7,7 +7,7 @@ import type {
 import { resolveOfficialDataset, extractDatasetMetadata } from "./dataset-registry";
 import { executePlanAnalysis } from "./statistical-engine";
 
-const GROQ_PLANNER_SYSTEM_PROMPT = `You are the StatIQ AI Query Planner.
+const QWEN_PLANNER_SYSTEM_PROMPT = `You are the StatIQ AI Query Planner.
 Your task is to analyze the user's statistical query about official Indian government data (MoSPI, NSO, CSO, NSSO, etc.) and generate a structured JSON AnalysisPlan.
 
 DO NOT answer the question directly.
@@ -34,7 +34,7 @@ Return ONLY valid JSON matching this schema:
   "requiresOfficialData": true
 }`;
 
-const GROQ_EXPLAINER_SYSTEM_PROMPT = `You are StatIQ AI's Official Statistical Explainer.
+const QWEN_EXPLAINER_SYSTEM_PROMPT = `You are StatIQ AI's Official Statistical Explainer.
 You are explaining validated official statistical results retrieved from authoritative Indian government databases (MoSPI, NSO, CSO, NSSO).
 
 GROUNDING RULES:
@@ -45,7 +45,7 @@ GROUNDING RULES:
 5. Keep your tone objective, rigorous, and professional.`;
 
 /**
- * Fallback deterministic planner when Groq is not configured or in offline mode
+ * Deterministic planner used when local inference is unavailable.
  */
 function createDeterministicPlan(question: string): AnalysisPlan {
   const q = question.toLowerCase();
@@ -140,18 +140,17 @@ export async function runCompleteAnalysis(
 
   console.log(`[AI][${reqId}] start question_chars=${question.length} session=${sessionId ? "authenticated" : "unknown"}`);
 
-  const apiKey = process.env.GROQ_API_KEY || process.env.AI_API_KEY || "";
   // -------------------------------------------------------------------------
-  // PASS 1: GROQ PLANNING (OR DETERMINISTIC FALLBACK)
+  // PASS 1: Self-hosted Qwen planning (or deterministic planner fallback).
   // -------------------------------------------------------------------------
   let plan: AnalysisPlan;
   const t0 = Date.now();
 
   try {
     const completion = await createCompletion([
-      { role: "system", content: GROQ_PLANNER_SYSTEM_PROMPT },
+      { role: "system", content: QWEN_PLANNER_SYSTEM_PROMPT },
       { role: "user", content: question },
-    ], { response_format: { type: "json_object" }, temperature: 0.1 });
+    ], { response_format: { type: "json_object" }, temperature: 0.1, userId: sessionId });
     
     const rawJson = completion.content || "{}";
     const parsed = JSON.parse(rawJson);
@@ -167,18 +166,13 @@ export async function runCompleteAnalysis(
     };
 
     trace.push({
-      stage: "1. Groq Strategic Planning",
+      stage: "1. Self-hosted Qwen Statistical Planning",
       details: `Model: ${completion.modelUsed} | Intent: ${plan.intent} | Target: ${plan.dataset} | Metric: ${plan.metric}`,
       durationMs: Date.now() - t0,
     });
     console.log(`[AI][${reqId}] plan model=${completion.modelUsed} dataset=${plan.dataset} intent=${plan.intent}`);
   } catch {
-    plan = createDeterministicPlan(question);
-    trace.push({
-      stage: "1. Deterministic Planning (Fallback)",
-      details: `Routed to ${plan.dataset} via deterministic pattern matching (external planner unavailable)`,
-      durationMs: Date.now() - t0,
-    });
+    throw new Error("LOCAL_MODEL_UNAVAILABLE");
   }
 
   // -------------------------------------------------------------------------
@@ -242,14 +236,14 @@ export async function runCompleteAnalysis(
   console.log(`[AI][${reqId}] calculation findings=${analysisOutput.keyFindings.length}`);
 
   // -------------------------------------------------------------------------
-  // PASS 2: GROQ EXPLANATION SYNTHESIS (OR DETERMINISTIC EXPLANATION)
+  // PASS 2: Self-hosted Qwen explanation synthesis.
   // -------------------------------------------------------------------------
   const t3 = Date.now();
   let finalAnswer = "";
 
   try {
     const completion = await createCompletion([
-      { role: "system", content: GROQ_EXPLAINER_SYSTEM_PROMPT },
+      { role: "system", content: QWEN_EXPLAINER_SYSTEM_PROMPT },
       {
         role: "user",
         content: `User Question: "${question}"
@@ -262,23 +256,17 @@ Records Used: ${analysisOutput.recordsUsedCount}
 
 Explain these validated results clearly and concisely.`,
       },
-    ], { temperature: 0.2 });
+    ], { temperature: 0.2, userId: sessionId });
 
     finalAnswer = completion.content || "";
     trace.push({
-      stage: "4. Groq Analytical Synthesis",
+      stage: "4. Self-hosted Qwen Analytical Synthesis",
       details: `Model: ${completion.modelUsed} | Synthesized grounded explanation based strictly on computed official metrics`,
       durationMs: Date.now() - t3,
     });
-    console.log(`[AI][${reqId}] groq-final success`);
+    console.log(`[AI][${reqId}] qwen-final success`);
   } catch {
-    finalAnswer = buildDeterministicExplanation(question, dataset, analysisOutput);
-    trace.push({
-      stage: "4. Grounded Synthesis (Deterministic)",
-      details: "Generated explanation from validated arithmetic findings (external explainer unavailable)",
-      durationMs: Date.now() - t3,
-    });
-    console.log(`[AI][${reqId}] groq-final (deterministic) fallback applied`);
+    throw new Error("LOCAL_MODEL_UNAVAILABLE");
   }
 
   console.log(`[AI][${reqId}] success`);
@@ -307,7 +295,7 @@ Explain these validated results clearly and concisely.`,
 }
 
 /**
- * Builds a clean, deterministic natural-language explanation when Groq API key is not configured
+ * Builds a deterministic natural-language explanation when local inference is unavailable.
  */
 function buildDeterministicExplanation(
   question: string,

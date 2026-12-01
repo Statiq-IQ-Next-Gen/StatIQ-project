@@ -39,6 +39,7 @@ export async function POST(request: Request) {
       count,
       sourceExcerpt: excerpt,
       sourceDocId: retrievedDocs[0].id,
+      userId,
     });
 
     const validated = questions.map((question: any) => ({

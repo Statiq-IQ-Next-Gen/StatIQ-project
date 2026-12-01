@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { computeSkillGaps } from "@/lib/competency/gap-engine";
-import { explainSkillGaps } from "@/lib/ai/skill-gap-explainer";
 import { getSession } from "@/lib/auth/session";
-import { db } from "@/db";
-import { employees, jobRoles } from "@/db/schema";
-import { eq } from "drizzle-orm";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (s: string) => UUID_RE.test(s);
@@ -48,31 +44,11 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  let currentRoleTitle = "Statistical Officer";
-  let targetRoleTitle = "Data Analyst (Official Statistics)";
-
-  try {
-    const [employeeRecord] = await db
-      .select({ currentRoleId: employees.jobRoleId })
-      .from(employees)
-      .where(eq(employees.id, targetEmployeeId));
-
-    if (employeeRecord?.currentRoleId) {
-      const [currentRole] = await db.select({ title: jobRoles.title }).from(jobRoles).where(eq(jobRoles.id, employeeRecord.currentRoleId));
-      if (currentRole?.title) currentRoleTitle = currentRole.title;
-    }
-
-    const [targetRole] = await db.select({ title: jobRoles.title }).from(jobRoles).where(eq(jobRoles.id, jobRoleId));
-    if (targetRole?.title) targetRoleTitle = targetRole.title;
-  } catch {}
-
   const gaps = await computeSkillGaps(targetEmployeeId, jobRoleId);
-  const explanation = await explainSkillGaps(currentRoleTitle, targetRoleTitle, gaps);
-
   return NextResponse.json({ 
     employeeId: targetEmployeeId, 
     jobRoleId, 
     gaps,
-    explanation 
+    explanation: null
   });
 }

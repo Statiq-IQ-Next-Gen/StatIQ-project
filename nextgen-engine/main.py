@@ -5,6 +5,8 @@ import logging
 import os
 import hmac
 import math
+import re
+import time
 from urllib.parse import urlsplit
 from typing import Any
 
@@ -19,7 +21,7 @@ from live_recommendations import generate_live_recommendations
 logger = logging.getLogger("statiq.nextgen")
 ENGINE_API_TOKEN = os.environ.get("ENGINE_API_TOKEN", "")
 try:
-    LLM_TIMEOUT_SECONDS = float(os.environ.get("LLM_TIMEOUT_SECONDS", "90"))
+    LLM_TIMEOUT_SECONDS = float(os.environ.get("LLM_TIMEOUT_SECONDS", "120"))
 except ValueError as error:
     raise RuntimeError("LLM_TIMEOUT_SECONDS must be a positive number") from error
 if not math.isfinite(LLM_TIMEOUT_SECONDS) or not 0 < LLM_TIMEOUT_SECONDS <= 120:
@@ -29,12 +31,32 @@ DATA_PROVENANCE = "synthetic_research_prototype"
 DATA_NOTICE = "Research prototype records are synthetic and do not represent real employees or measured production outcomes."
 MAX_CHAT_BODY_BYTES = 64 * 1024
 MAX_CHAT_MESSAGES = 20
-MAX_CHAT_MESSAGE_CHARS = 8_192
-MAX_CHAT_TOTAL_CHARS = 32_768
+def configured_int(name: str, default: int, minimum: int, maximum: int) -> int:
+    try:
+        value = int(os.environ.get(name, str(default)))
+    except ValueError as error:
+        raise RuntimeError(f"{name} must be an integer") from error
+    if not minimum <= value <= maximum:
+        raise RuntimeError(f"{name} must be between {minimum} and {maximum}")
+    return value
+
+
+MAX_CHAT_MESSAGE_CHARS = configured_int("QWEN_MAX_INPUT_CHARS", 32768, 256, 131072)
+MAX_CHAT_TOTAL_CHARS = MAX_CHAT_MESSAGE_CHARS
+MAX_CHAT_OUTPUT_TOKENS = configured_int("QWEN_MAX_OUTPUT_TOKENS", 1024, 16, 2048)
 MAX_LLM_RESPONSE_BYTES = 1024 * 1024
-MAX_LOCAL_LLM_INFLIGHT = 2
+MAX_LOCAL_LLM_CONCURRENT = configured_int("QWEN_MAX_CONCURRENT_REQUESTS", 1, 1, 4)
+MAX_LOCAL_LLM_PENDING = configured_int("QWEN_MAX_PENDING_REQUESTS", 1, 0, 8)
+MAX_LOCAL_LLM_INFLIGHT = MAX_LOCAL_LLM_CONCURRENT + MAX_LOCAL_LLM_PENDING
+if MAX_LOCAL_LLM_INFLIGHT > 12:
+    raise RuntimeError("QWEN concurrency settings exceed the supported bounds")
 _local_llm_lock = asyncio.Lock()
 _local_llm_inflight = 0
+_local_llm_active = 0
+_local_llm_pending = 0
+_local_llm_slots = asyncio.Semaphore(MAX_LOCAL_LLM_CONCURRENT)
+_qwen_status: dict[str, Any] = {"status": "unloaded", "loaded": False}
+_qwen_last_activity = time.monotonic()
 
 
 # ============================================================
@@ -963,6 +985,14 @@ def get_local_model_status() -> str:
     return "configured_unverified" if all(os.environ.get(name, "").strip() for name in required) else "not_configured"
 
 
+def bounded_setting(name: str, default: int, minimum: int, maximum: int) -> int:
+    try:
+        value = int(os.environ.get(name, str(default)))
+    except ValueError:
+        return default
+    return max(minimum, min(maximum, value))
+
+
 def configured_local_llm_endpoint() -> tuple[str, str, str] | None:
     service_token = os.environ.get("LLM_SERVICE_TOKEN", "").strip()
     service_url = os.environ.get("LLM_SERVICE_URL", "").strip().rstrip("/")
@@ -1019,20 +1049,25 @@ def validate_chat_payload(body: Any) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="temperature must be a number between 0 and 2.")
 
     max_tokens = body.get("max_tokens", 1024)
-    if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= 2048:
-        raise HTTPException(status_code=400, detail="max_tokens must be an integer between 1 and 2048.")
+    if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= MAX_CHAT_OUTPUT_TOKENS:
+        raise HTTPException(status_code=400, detail=f"max_tokens must be an integer between 1 and {MAX_CHAT_OUTPUT_TOKENS}.")
+
+    response_format = body.get("response_format")
+    if response_format is not None and response_format != {"type": "json_object"}:
+        raise HTTPException(status_code=400, detail="response_format must be json_object when provided.")
 
     return {
         "messages": validated_messages,
         "temperature": temperature,
         "max_tokens": max_tokens,
+        **({"response_format": response_format} if response_format else {}),
     }
 
 
 @app.post("/api/v1/tutor/chat")
 async def tutor_chat(request: Request):
     """
-    Send a bounded request to the authenticated, private self-hosted Qwen gateway.
+    Send a bounded request to the authenticated private self-hosted Qwen gateway.
     """
     content_length = request.headers.get("content-length")
     if content_length:
@@ -1063,12 +1098,45 @@ async def tutor_chat(request: Request):
         )
 
     endpoint, service_token, llm_model = llm_config
+    user_key = request.headers.get("x-statiq-user-key", "")
+    if not re.fullmatch(r"[a-fA-F0-9]{64}", user_key):
+        raise HTTPException(status_code=401, detail="An authenticated user context is required.")
     payload["model"] = llm_model
-    global _local_llm_inflight
+    global _local_llm_inflight, _local_llm_active, _local_llm_pending
     async with _local_llm_lock:
         if _local_llm_inflight >= MAX_LOCAL_LLM_INFLIGHT:
             raise HTTPException(status_code=503, detail="The local AI model is busy. Please retry shortly.")
         _local_llm_inflight += 1
+        _local_llm_pending += 1
+
+    pending_reserved = True
+    slot_acquired = False
+    active_started = False
+    try:
+        await asyncio.wait_for(_local_llm_slots.acquire(), timeout=LLM_TIMEOUT_SECONDS)
+        slot_acquired = True
+        async with _local_llm_lock:
+            _local_llm_pending -= 1
+            pending_reserved = False
+            _local_llm_active += 1
+            active_started = True
+            _qwen_status.update({"status": "generating", "loaded": True, "model": llm_model})
+    except asyncio.TimeoutError:
+        async with _local_llm_lock:
+            if pending_reserved:
+                _local_llm_inflight -= 1
+                _local_llm_pending -= 1
+        if slot_acquired and not active_started:
+            _local_llm_slots.release()
+        raise HTTPException(status_code=503, detail="The local AI model queue timed out. Please retry shortly.") from None
+    except asyncio.CancelledError:
+        async with _local_llm_lock:
+            if pending_reserved:
+                _local_llm_inflight -= 1
+                _local_llm_pending -= 1
+        if slot_acquired and not active_started:
+            _local_llm_slots.release()
+        raise
 
     try:
         async with httpx.AsyncClient(timeout=LLM_TIMEOUT_SECONDS, follow_redirects=False) as client:
@@ -1076,7 +1144,7 @@ async def tutor_chat(request: Request):
                 "POST",
                 endpoint,
                 json=payload,
-                headers={"Accept": "application/json", "Authorization": f"Bearer {service_token}"},
+                headers={"Accept": "application/json", "Authorization": f"Bearer {service_token}", "X-StatIQ-User-Key": user_key},
             ) as response:
                 if response.status_code != 200:
                     logger.warning("Private model gateway returned HTTP %s", response.status_code)
@@ -1111,31 +1179,26 @@ async def tutor_chat(request: Request):
     finally:
         async with _local_llm_lock:
             _local_llm_inflight -= 1
-
+            _local_llm_active -= 1
+            if _local_llm_active == 0 and _local_llm_pending == 0:
+                _qwen_status.update({"status": "ready", "loaded": True, "model": llm_model})
+                global _qwen_last_activity
+                _qwen_last_activity = time.monotonic()
+            elif _local_llm_active == 0:
+                _qwen_status.update({"status": "generating", "loaded": True, "model": llm_model})
+        _local_llm_slots.release()
 
 @app.get("/api/v1/model/status")
-async def local_model_status():
-    """Return model readiness without exposing its service credential or URL."""
+async def model_status():
+    """Return cached model state without pinging or waking the inference service."""
     try:
         llm_config = configured_local_llm_endpoint()
     except HTTPException:
         return {"status": "unavailable", "model": None}
     if not llm_config:
         return {"status": "not_configured", "model": None}
-    chat_endpoint, service_token, model = llm_config
-    endpoint = chat_endpoint.removesuffix("/v1/chat/completions") + "/readyz"
-    try:
-        async with httpx.AsyncClient(timeout=2, follow_redirects=False) as client:
-            response = await client.get(
-                endpoint,
-                headers={"Accept": "application/json", "Authorization": f"Bearer {service_token}"},
-            )
-        body = response.json() if len(response.content) <= 4096 else None
-        if isinstance(body, dict) and body.get("status") == "ready":
-            return {"status": "ready", "model": model}
-        if response.status_code == 503:
-            return {"status": "initializing", "model": model}
-        return {"status": "unavailable", "model": model}
-    except Exception as error:
-        logger.info("Local model readiness check failed: %s", type(error).__name__)
-        return {"status": "unavailable", "model": model}
+    _, _, model = llm_config
+    idle_seconds = bounded_setting("QWEN_IDLE_UNLOAD_SECONDS", 60, 10, 3600)
+    if time.monotonic() - _qwen_last_activity >= idle_seconds:
+        _qwen_status.update({"status": "unloaded", "loaded": False, "model": model})
+    return {"status": _qwen_status.get("status", "unloaded"), "model": model, "loaded": _qwen_status.get("loaded") is True, "availability": "not_probed_to_preserve_serverless_idle"}

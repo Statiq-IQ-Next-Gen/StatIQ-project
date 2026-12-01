@@ -3,6 +3,7 @@ import { db } from "@/db/store";
 import { getSession, canAccess } from "@/lib/auth/session";
 import { hasDb } from "@/db/client";
 import { getNextgenEngineUrl } from "@/lib/nextgen-url";
+import { CHROMA_COLLECTION, getChromaClient } from "@/lib/ai/chroma-rag";
 
 async function probeService(url: string, timeoutMs = 800): Promise<{
   connected: boolean;
@@ -59,9 +60,9 @@ export async function GET() {
     lastChecked: new Date().toISOString(),
   };
 
-  // 3. Private model readiness is checked through the authenticated NextGen service.
+  // 3. Check the private self-hosted Qwen runtime through authenticated NextGen.
   const qwenStartedAt = Date.now();
-  let qwenBody: { status?: string; model?: string | null } = {};
+  let qwenBody: { status?: string; model?: string | null; loaded?: boolean } = {};
   try {
     const token = process.env.NEXTGEN_ENGINE_TOKEN?.trim();
     if (!token) throw new Error("NextGen authentication is not configured");
@@ -76,26 +77,50 @@ export async function GET() {
   } catch {
     qwenBody = { status: "unavailable" };
   }
-  const qwenReady = qwenBody.status === "ready";
+  const qwenReady = (qwenBody.status === "ready" || qwenBody.status === "generating") && qwenBody.loaded === true;
+  const qwenInitializing = qwenBody.status === "initializing";
   const qwenStatus = {
     name: "Private self-hosted Qwen model",
     port: 8080,
-    status: qwenReady ? ("CONNECTED" as const) : ("DISCONNECTED" as const),
-    details: qwenReady ? `Ready (${qwenBody.model || "configured model"})` : `Model ${qwenBody.status || "unavailable"}`,
+    status: qwenReady ? ("CONNECTED" as const) : ("DEGRADED" as const),
+    details: qwenReady
+      ? `Loaded (${qwenBody.model || "configured Qwen model"})`
+      : qwenInitializing
+        ? `Model initializing (${qwenBody.model || "configured Qwen model"})`
+        : qwenBody.loaded === false
+          ? `Model not loaded or service not probed to preserve idle sleep (${qwenBody.model || "configured Qwen model"})`
+          : `Model ${qwenBody.status || "unavailable"}`,
     latencyMs: Date.now() - qwenStartedAt,
     lastChecked: new Date().toISOString(),
   };
 
-  // 4. ChromaDB Vector Store (Port 8003)
-  const chromaProbe = await probeService("http://127.0.0.1:8003/api/v1/heartbeat");
-  const chromaStatus = {
-    name: "ChromaDB Vector Store (MoSPI RAG)",
-    port: 8003,
-    status: chromaProbe.connected ? ("CONNECTED" as const) : ("DISCONNECTED" as const),
-    details: chromaProbe.connected ? "MoSPI Document Embeddings Collection loaded" : "Service offline (run Terminal 2)",
-    latencyMs: chromaProbe.latencyMs,
-    lastChecked: new Date().toISOString(),
+  // 4. Check the configured private collection through its authenticated client.
+  const chromaStartedAt = Date.now();
+  let chromaStatus: {
+    name: string; port: number; status: "CONNECTED" | "DEGRADED" | "DISCONNECTED";
+    details: string; latencyMs: number; lastChecked: string;
   };
+  try {
+    const collection = await getChromaClient().getCollection({ name: CHROMA_COLLECTION });
+    const chunkCount = await collection.count();
+    chromaStatus = {
+      name: "Private Chroma knowledge base",
+      port: 8000,
+      status: chunkCount > 0 ? "CONNECTED" : "DEGRADED",
+      details: chunkCount > 0 ? `${chunkCount} indexed chunks` : "Connected; the approved collection is empty",
+      latencyMs: Date.now() - chromaStartedAt,
+      lastChecked: new Date().toISOString(),
+    };
+  } catch {
+    chromaStatus = {
+      name: "Private Chroma knowledge base",
+      port: 8000,
+      status: "DISCONNECTED",
+      details: "Private Chroma is not configured or unavailable",
+      latencyMs: Date.now() - chromaStartedAt,
+      lastChecked: new Date().toISOString(),
+    };
+  }
 
   // 5. MoSPI eSankhyiki MCP Server (Port 8000)
   const mcpProbe = await probeService("http://127.0.0.1:8000/");

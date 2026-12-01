@@ -84,19 +84,7 @@ export async function GET() {
   const mcp = mcpResult.status === "fulfilled" ? mcpResult.value : { status: "unavailable", error: "MCP health check failed" };
   const unitdata = unitResult.status === "fulfilled" ? unitResult.value : { status: "unavailable", authenticated: false };
   const applicationState = healthState(database.status);
-  const aiProviders = {
-    groq: (process.env.GROQ_API_KEY || process.env.AI_API_KEY || "").startsWith("gsk_")
-      ? "configured_unverified"
-      : "not_configured",
-    gemini: process.env.GEMINI_API_KEY || process.env.GOOGLE_GENAI_API_KEY
-      ? "configured_unverified"
-      : "not_configured",
-    openaiChat: process.env.AI_API_KEY ? "configured_unverified" : "not_configured",
-    openaiEmbeddings: process.env.OPENAI_API_KEY || process.env.EMBEDDING_API_KEY
-      ? "configured_unverified"
-      : "not_configured",
-  };
-  const aiConfigured = Object.values(aiProviders).some((status) => status === "configured_unverified");
+  const qwenConfigured = Boolean(process.env.NEXTGEN_ENGINE_URL?.trim() && process.env.NEXTGEN_ENGINE_TOKEN?.trim());
   const responsePayload = {
     ...applicationState,
     services: {
@@ -107,11 +95,11 @@ export async function GET() {
       mospi_mcp: mcp,
       mospi_unitdata: unitdata,
       ai_provider: {
-        status: aiConfigured ? "configured_unverified" : "not_configured",
-        providers: aiProviders,
+        status: qwenConfigured ? "configured_unverified" : "not_configured",
+        provider: "self_hosted_qwen",
       },
       nextgen_engine: {
-        status: process.env.NEXTGEN_ENGINE_URL ? "configured_unverified" : "not_configured",
+        status: qwenConfigured ? "configured_unverified" : "not_configured",
       },
     },
     timestamp: new Date().toISOString(),

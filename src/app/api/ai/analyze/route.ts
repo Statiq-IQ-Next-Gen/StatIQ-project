@@ -1,4 +1,4 @@
-import { runCompleteAnalysis } from "@/lib/ai/groq-orchestrator";
+import { runCompleteAnalysis } from "@/lib/ai/qwen-orchestrator";
 import { ok, fail } from "@/lib/api/http";
 import { getSession } from "@/lib/auth/session";
 import { readJsonBody } from "@/lib/http/read-json-body";
@@ -78,6 +78,7 @@ export async function POST(request: Request) {
     });
   } catch (err: any) {
     console.error("[ai-analyze] request failed", { errorType: err instanceof Error ? err.name : "unknown" });
+    if (err instanceof Error && err.message === "LOCAL_MODEL_UNAVAILABLE") return fail("AI_UNAVAILABLE", "The self-hosted AI model is starting or unavailable. Please try again shortly.", 503);
     return fail("SERVER_ERROR", "An error occurred during statistical analysis.", 500);
   }
 }

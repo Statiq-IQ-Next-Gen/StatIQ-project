@@ -556,6 +556,9 @@ export function TutorChat() {
       {/* Sidebar */}
       <div className="w-full md:w-64 lg:w-72 border-b md:border-b-0 md:border-r border-outline-variant/30 flex flex-col bg-surface-container-lowest/50 shrink-0">
         <div className="p-4 border-b border-outline-variant/30 space-y-2">
+          <p role="status" className="px-2 text-[11px] text-on-surface-variant">
+            Self-hosted Qwen: {pending ? "starting or generating…" : "starts only when you send a message"}
+          </p>
           <button
             onClick={startNewChat}
             className="w-full py-3 px-4 rounded-2xl bg-primary-container/20 hover:bg-primary-container/30 border border-primary-container/50 text-primary-container flex items-center justify-center gap-2.5 font-bold font-label-caps text-xs tracking-wider transition-all shadow-[0_0_15px_rgba(57,255,20,0.12)] hover:shadow-[0_0_25px_rgba(57,255,20,0.22)] group"

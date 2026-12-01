@@ -307,9 +307,9 @@ export async function toolSearchMicrodata(query?: string): Promise<ToolResult> {
 }
 
 /**
- * JSON Schema Tool Definitions for Groq Tool Calling
+ * JSON Schema definitions for statistical analysis tools.
  */
-export const GROQ_TOOL_DEFINITIONS = [
+export const STATISTICAL_TOOL_DEFINITIONS = [
   {
     type: "function" as const,
     function: {
