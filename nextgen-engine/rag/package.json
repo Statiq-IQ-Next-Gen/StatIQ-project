@@ -11,5 +11,8 @@
   },
   "overrides": {
     "sharp": "0.35.6"
+  },
+  "allowScripts": {
+    "onnxruntime-node@1.21.0": true
   }
 }

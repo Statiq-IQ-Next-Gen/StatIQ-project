@@ -2,7 +2,8 @@ FROM node:24.22.3-bookworm-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    STATIQ_KNOWLEDGE_BASE_DIR=/data/knowledge
+    STATIQ_KNOWLEDGE_BASE_DIR=/data/knowledge \
+    ONNXRUNTIME_NODE_INSTALL_CUDA=skip
 
 RUN apt-get update \
     && apt-get install --no-install-recommends -y python3 python3-venv \
