@@ -255,6 +255,20 @@ jobs:
                   time.sleep(2)
           else:
               raise RuntimeError("Qwen gateway process did not become healthy")
+          pull = subprocess.run(
+              ["docker", "exec", "statiq-llm-ci", "ollama", "pull", "qwen3.5:0.8b-q8_0"],
+              capture_output=True,
+              text=True,
+              timeout=600,
+          )
+          pull_tail = (pull.stdout + "\n" + pull.stderr).splitlines()[-12:]
+          if pull.returncode:
+              print("Sanitized Ollama model-install diagnostic:")
+              print("\n".join(line[:400] for line in pull_tail))
+              raise RuntimeError(f"Ollama could not install the pinned Qwen model (exit {pull.returncode})")
+          print("Pinned Qwen model artifact prepared in the persistent model volume:")
+          print("\n".join(line[:400] for line in pull_tail))
+          assert not ollama_models(), "Installing persistent weights must not load Qwen into RAM"
           for _ in range(60):
               try:
                   with urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=3) as response:
