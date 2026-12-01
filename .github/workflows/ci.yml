@@ -344,6 +344,7 @@ jobs:
           sampler.start()
           cold_answer, cold_seconds, cold_tokens = nextgen_chat(user_a, "In one sentence, explain why a survey sample should represent its target population.")
           warm_answer, warm_seconds, warm_tokens = nextgen_chat(user_a, "In one sentence, explain why sampling frames must be documented.")
+          print("Sanitized genuine Qwen response via NextGen: " + re.sub(r"\s+", " ", cold_answer)[:240])
           print(f"REAL QWEN via NextGen cold request: {cold_seconds:.2f}s; output_tokens={cold_tokens}; tokens_per_second={cold_tokens/cold_seconds if cold_seconds else 0:.2f}")
           print(f"REAL QWEN via NextGen follow-up: {warm_seconds:.2f}s; output_tokens={warm_tokens}; tokens_per_second={warm_tokens/warm_seconds if warm_seconds else 0:.2f}")
           print("Real CPU inference succeeded through NextGen and the authenticated private gateway for two explicit message submissions.")
