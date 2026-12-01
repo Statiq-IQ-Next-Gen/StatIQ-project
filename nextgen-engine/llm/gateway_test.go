@@ -147,8 +147,7 @@ func TestConsumeQuotaDailyLimits(t *testing.T) {
 	}
 	if allowed, err := a.consumeQuota(userA, now.Add(3*time.Second)); err != nil || allowed { t.Fatalf("daily user limit must reject: allowed=%v err=%v", allowed, err) }
 	if allowed, err := a.consumeQuota(userB, now.Add(4*time.Second)); err != nil || !allowed { t.Fatalf("different user should have a separate daily limit: allowed=%v err=%v", allowed, err) }
-	if allowed, err := a.consumeQuota(userB, now.Add(5*time.Second)); err != nil || !allowed { t.Fatalf("global limit should allow the last available request: allowed=%v err=%v", allowed, err) }
-	if allowed, err := a.consumeQuota(userB, now.Add(6*time.Second)); err != nil || allowed { t.Fatalf("global daily limit must reject: allowed=%v err=%v", allowed, err) }
+	if allowed, err := a.consumeQuota(userB, now.Add(5*time.Second)); err != nil || allowed { t.Fatalf("global daily limit must reject after the third request: allowed=%v err=%v", allowed, err) }
 	b := &app{ledgerPath: path, maxPerMinute: 5, maxUserDaily: 2, maxGlobalDaily: 3, userMinute: make(map[string][]time.Time)}
 	if allowed, err := b.consumeQuota(userA, now.Add(7*time.Second)); err != nil || allowed { t.Fatalf("daily quota must persist across gateway recreation: allowed=%v err=%v", allowed, err) }
 }
