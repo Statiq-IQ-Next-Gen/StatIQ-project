@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Notice, Stat } from "@/components/app-shell";
+import { Stat } from "@/components/app-shell";
 import { EnrollButton } from "@/components/enroll-button";
 import { getCourseThumbnail } from "@/lib/course-images";
 import { useTranslation } from "@/components/language/language-provider";
@@ -28,7 +28,11 @@ interface LearnerDashboardViewProps {
     severity?: string;
   }>;
 
-  readiness: number;
+  readiness: number | null;
+
+  competenciesScored?: number;
+
+  competenciesRequired?: number;
 
   unreadCount?: number;
 
@@ -88,6 +92,8 @@ export function LearnerDashboardView({
   emp,
   gaps,
   readiness,
+  competenciesScored,
+  competenciesRequired,
   unreadCount = 0,
   enrollments = [],
   categoryScores = [],
@@ -104,6 +110,8 @@ export function LearnerDashboardView({
         g.severity === "critical" ||
         g.gap >= 25
     );
+  const scoredCount = competenciesScored ?? gaps.length;
+  const hasAssessmentEvidence = scoredCount > 0;
 
   return (
     <div className="space-y-8 animate-fade-up">
@@ -112,7 +120,7 @@ export function LearnerDashboardView({
       {/* COHORT BANNER */}
       {/* ================================================== */}
 
-      <div className="bg-primary-container/10 border border-primary-container/20 rounded-xl p-4 flex items-center justify-between">
+      {emp.synthetic && <div className="bg-primary-container/10 border border-primary-container/20 rounded-xl p-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
 
           <div className="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container">
@@ -153,9 +161,7 @@ export function LearnerDashboardView({
             )}
           </p>
         </div>
-      </div>
-
-      <Notice />
+      </div>}
 
       {/* ================================================== */}
       {/* HEADER */}
@@ -210,15 +216,11 @@ export function LearnerDashboardView({
 
         <p className="max-w-2xl text-on-surface-variant text-lg">
 
-          {tEntity(
-            emp.designation
-          )}
-
-          {" · "}
-
-          {tEntity(
-            emp.department
-          )}
+          {[emp.designation, emp.department].filter(Boolean).map((value, index) => (
+            <span key={`${value}-${index}`}>
+              {index > 0 ? " · " : ""}{tEntity(value)}
+            </span>
+          ))}
 
           <br />
 
@@ -228,9 +230,7 @@ export function LearnerDashboardView({
               "Target Role"
             )}
             :{" "}
-            {tEntity(
-              emp.jobRole
-            )}
+          {emp.jobRole ? tEntity(emp.jobRole) : t("learner.noTargetRole", "Not selected")}
           </span>
 
           <span className="block text-xs text-on-surface-variant mt-0.5">
@@ -260,11 +260,11 @@ export function LearnerDashboardView({
             "learner.readinessScore",
             "Role readiness"
           )}
-          value={`${readiness.toFixed(0)}%`}
+          value={readiness === null ? t("learner.notAssessed", "Not assessed") : `${readiness.toFixed(0)}%`}
           hint={
-            tEntity(
-              emp.jobRole
-            ) || ""
+            readiness === null
+              ? (emp.jobRole ? t("learner.completeBaseline", "Complete a baseline assessment") : t("learner.selectTargetRole", "Select a target role to begin"))
+              : (tEntity(emp.jobRole) || "")
           }
         />
 
@@ -273,11 +273,10 @@ export function LearnerDashboardView({
             "learner.activeGaps",
             "Skill gaps"
           )}
-          value={String(
-            gaps.filter(
-              (g) => g.gap > 0
-            ).length
-          )}
+          value={hasAssessmentEvidence
+            ? String(gaps.filter((g) => g.gap > 0).length)
+            : t("learner.notAssessed", "Not assessed")}
+          hint={!hasAssessmentEvidence ? t("learner.completeBaseline", "Complete a baseline assessment") : undefined}
         />
 
         <Stat
@@ -285,13 +284,8 @@ export function LearnerDashboardView({
             "admin.criticalRisks",
             "Critical gaps"
           )}
-          value={String(
-            critical.length
-          )}
-          hint={t(
-            "learner.criticalGapsHint",
-            "Required minus current ≥ 25"
-          )}
+          value={hasAssessmentEvidence ? String(critical.length) : t("learner.notAssessed", "Not assessed")}
+          hint={hasAssessmentEvidence ? t("learner.criticalGapsHint", "Required minus current ≥ 25") : undefined}
         />
 
         <Stat
@@ -300,7 +294,7 @@ export function LearnerDashboardView({
             "Competencies scored"
           )}
           value={String(
-            gaps.length
+            scoredCount
           )}
         />
 
@@ -521,6 +515,18 @@ export function LearnerDashboardView({
               )}
 
           </ul>
+
+          {gaps.length === 0 && (
+            <p className="rounded-xl border border-white/10 p-4 text-sm text-on-surface-variant" role="status">
+              {!emp.jobRole
+                ? t("learner.selectTargetRole", "Select a target role to begin")
+                : !hasAssessmentEvidence
+                  ? t("learner.completeBaseline", "Complete a baseline assessment")
+                  : (competenciesRequired !== undefined && scoredCount < competenciesRequired
+                    ? `No gaps among ${scoredCount} assessed competencies. Complete the remaining assessments for a full analysis (${scoredCount}/${competenciesRequired}).`
+                    : "No assessed competency gaps for this target role.")}
+            </p>
+          )}
 
           <div className="mt-8">
 

@@ -43,6 +43,8 @@ export function LearnerOnboardingForm() {
     false,
   ];
   const currentStep = stepComplete.findIndex((complete) => !complete);
+  const needsPublicRecovery = data?.organizationType === "unlinked" || (data?.organizationType === "public" && !data.employeeLinked);
+  const needsInstitutionReview = data?.organizationType === "institutional" && !data.employeeLinked;
 
   useEffect(() => {
     let active = true;
@@ -74,7 +76,7 @@ export function LearnerOnboardingForm() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...(data?.organizationType === "unlinked" ? { independentLearner } : {}),
+          ...(needsPublicRecovery ? { independentLearner } : {}),
           fullName: fullName.trim(),
           highestQualification: qualification,
           yearsExperience: experience === "" ? null : Number(experience),
@@ -110,12 +112,14 @@ export function LearnerOnboardingForm() {
         <div>
           <h2 id="account-status" className="text-xl font-semibold">Account setup</h2>
           <p className="mt-1 text-sm text-on-surface-variant">
-            {data?.organizationLinked
-              ? `Your account is linked to ${data.organizationType === "public" ? "StatIQ Learning Academy" : "your organization"}.`
-              : "Choose independent learning to link your account to StatIQ Learning Academy. If you belong to an institution, stop here and use its approved invitation."}
+            {needsInstitutionReview
+              ? "Your institutional account is linked, but its learner profile is incomplete. Ask your organization administrator to review the link; this form will not move you into another organization."
+              : data?.organizationLinked
+                ? `Your account is linked to ${data.organizationType === "public" ? "StatIQ Learning Academy" : "your organization"}${data.employeeLinked ? " and your learner profile is ready." : ", but the learner profile needs recovery."}`
+                : "Choose independent learning to link your account to StatIQ Learning Academy. If you belong to an institution, stop here and use its approved invitation."}
           </p>
         </div>
-        {data?.organizationType === "unlinked" && (
+        {needsPublicRecovery && (
           <label className="flex min-h-11 items-start gap-3 rounded-xl border border-white/10 p-4 text-sm">
             <input className="mt-1 size-4" type="checkbox" checked={independentLearner} onChange={(event) => setIndependentLearner(event.target.checked)} />
             <span>I am joining as an independent learner, not through a school, university, government agency, or other institution.</span>
@@ -174,7 +178,7 @@ export function LearnerOnboardingForm() {
       {saved && <p role="status" className="text-sm text-primary">Your onboarding details are saved.</p>}
       <div className="flex flex-wrap justify-between gap-3">
         <Link href="/learner" className="inline-flex min-h-11 items-center rounded-xl border border-white/15 px-4">Skip for now</Link>
-        <button type="button" disabled={saving || (data?.organizationType === "unlinked" && !independentLearner)} onClick={() => save()} className="min-h-11 rounded-xl bg-primary px-6 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="button" disabled={saving || Boolean(needsInstitutionReview) || Boolean(needsPublicRecovery && !independentLearner)} onClick={() => save()} className="min-h-11 rounded-xl bg-primary px-6 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50">
           {saving ? "Saving…" : "Save and continue"}
         </button>
       </div>
