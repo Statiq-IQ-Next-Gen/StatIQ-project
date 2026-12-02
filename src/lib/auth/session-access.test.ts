@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccess, redirectForRole } from "@/lib/auth/session";
+import { canAccess, redirectForAuthenticatedUser, redirectForRole } from "@/lib/auth/session";
 
 describe("role dashboard access", () => {
   it("restricts each dashboard to its intended roles", () => {
@@ -20,5 +20,11 @@ describe("role dashboard access", () => {
     expect(redirectForRole("CONTENT_MANAGER")).toBe("/trainer");
     expect(redirectForRole("ORG_ADMIN")).toBe("/admin");
     expect(redirectForRole("SUPER_ADMIN")).toBe("/admin");
+  });
+
+  it("routes unlinked learners to onboarding without changing linked role redirects", () => {
+    expect(redirectForAuthenticatedUser("LEARNER")).toBe("/learner/onboarding");
+    expect(redirectForAuthenticatedUser("LEARNER", "employee-1")).toBe("/learner");
+    expect(redirectForAuthenticatedUser("TRAINER")).toBe("/trainer");
   });
 });

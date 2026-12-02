@@ -34,7 +34,7 @@ export default function LoginPage() {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get("redirect");
+  const registrationComplete = searchParams.get("registered") === "1";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -62,7 +62,7 @@ function LoginForm() {
         setError(message);
         return;
       }
-      window.location.href = redirectUrl || ((data.redirect ?? data.data?.redirect ?? "/learner") as string);
+      window.location.href = (data.redirect ?? data.data?.redirect ?? "/learner") as string;
     } catch {
       setPending(false);
       setError("Could not reach the sign-in service. Is the app running?");
@@ -165,6 +165,12 @@ function LoginForm() {
               </Link>
             </p>
           </div>
+
+          {registrationComplete && (
+            <p role="status" className="rounded-xl border border-primary-container/25 bg-primary-container/10 p-3 text-sm text-on-surface">
+              Account created. Sign in to continue your learner onboarding.
+            </p>
+          )}
 
           {/* Form */}
           <form onSubmit={onSubmit} className="space-y-5">

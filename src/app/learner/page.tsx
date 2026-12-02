@@ -255,6 +255,7 @@ export default async function LearnerHome() {
   if (!session) {
     redirect("/login");
   }
+  if (!session.employeeId) redirect("/learner/onboarding");
 
   /*
    * Load the Next Gen recommendations from the
