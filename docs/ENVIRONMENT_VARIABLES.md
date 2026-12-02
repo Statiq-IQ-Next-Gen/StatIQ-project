@@ -17,13 +17,17 @@ Set secrets in Railway service variables or a local untracked `.env`. Never comm
 | `CHROMA_HOST` | Web and ingestion operator | Optional RAG | `chroma.railway.internal` (service name) at runtime. |
 | `CHROMA_PORT` | Web and ingestion operator | Optional RAG | Chroma internal port, normally `8000`. |
 | `CHROMA_COLLECTION` | Web and ingestion operator | Optional RAG | Must name the same pre-ingested collection in both clients. Current default: `StatlQAi123` (legacy collection name). |
-| `LLM_BASE_URL` | Engine | Optional local/self-hosted provider | OpenAI-compatible provider URL; do not point to a laptop from Railway. |
+| `LLM_TRANSPORT` | Engine | Required for local generation | `instabox_private`; generation is sent only to the private InstaBox gateway. |
+| `LLM_SERVICE_URL` | Engine | Required for local generation | Exact private HTTPS URL of the existing InstaBox gateway. |
+| `INSTABOX_ENDPOINT_HOSTNAME` | Engine | Required for local generation | Exact approved hostname from the private InstaBox endpoint. |
+| `INSTABOX_PORT_TOKEN` | Engine | Required for local generation | Secret for InstaBox's private-port `Authorization: Bearer` check. |
+| `LLM_SERVICE_TOKEN` | Engine + gateway | Required for local generation | Independent secret checked by the gateway in `X-StatIQ-LLM-Token`. |
+| `QWEN_MODEL` | Engine | Required for local generation | Fixed approved local model alias; no caller-selected model. |
 | `LLM_TIMEOUT_SECONDS` | Engine | Optional | Upstream request timeout, defaults to 30 seconds. |
 | `CORS_ORIGINS` | Engine | Optional | Comma-separated browser origins. Keep internal server-to-server calls private and authenticated at the caller/service layer. |
 | `MOSPI_MCP_URL` | API | Optional, blocked | `http://mospi-mcp.railway.internal:<PORT>/mcp` after the submodule/service is repairable. |
 | `MOSPI_API_TOKEN`, `MOSPI_USERNAME`, `MOSPI_PASSWORD` | API | Integration-specific | Official credentials only. Store as Railway secrets; never in frontend variables. |
 | `MOSPI_UNITDATA_API_KEY`, `UNITDATA_API_KEY`, `DATAGOV_API_KEY` | API | Integration-specific | Provider keys, set only when approved and available. |
-| `GEMINI_API_KEY` / `GROQ_API_KEY` or existing provider-specific names | Web/API | Provider-specific | Current AI clients use provider-specific environment names; inspect each adapter before setting. No key is required to build. |
 | `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | API | If object storage is enabled | S3-compatible object storage configuration. |
 
 ## Local examples
@@ -38,8 +42,7 @@ Copy an example into an untracked `.env` file and replace development secrets. `
 
 Railway private service references resolve at runtime. Configure service DNS names and ports in the service variable UI; do not resolve private hostnames in Docker build steps. Attach the MySQL service's private connection URL by reference rather than copying credentials between dashboards.
 | `NEXTGEN_ENGINE_TOKEN` / `ENGINE_API_TOKEN` | Web/API and engine | Required in Railway | Shared bearer token for private engine routes; set both to the same long random secret. Health remains unauthenticated for service health checks. |
-| `GEMINI_API_KEY` / `GOOGLE_GENAI_API_KEY` | Web | Optional Gemini provider | Server-side Gemini key; never set `NEXT_PUBLIC_GEMINI_API_KEY`. |
-| `GROQ_API_KEY`, `GROQ_MODEL` | Web/API | Optional Groq provider | Server-side Groq key and model selection. |
+AI generation uses the self-hosted Qwen model through the authenticated private InstaBox gateway. No Groq, Gemini, OpenAI, or other external inference API key is required. Do not put either gateway token in a `NEXT_PUBLIC_*` variable.
 # Railway production note (30 November 2026)
 
 The existing Railway project's `statiq-api` has a staged, not-yet-live `DATABASE_URL` reference to `MySQL.MYSQL_URL` and `NODE_ENV=production`. A strong `AUTH_SECRET` was generated and staged; never copy it into source control or documentation. The Railway changes remain uncommitted because API build and schema readiness gates fail. Do not treat these staged variables as runtime configuration. No frontend service currently exists in the Railway project. If one is created after the gates pass, `DATABASE_URL` must be server-side only; do not define `NEXT_PUBLIC_DATABASE_URL`.

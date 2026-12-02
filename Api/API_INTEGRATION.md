@@ -898,10 +898,8 @@ DATABASE_URL=
 # Authentication
 AUTH_SECRET=
 
-# AI
-AI_API_KEY=
-AI_MODEL=
-EMBEDDING_MODEL=
+# AI generation uses the self-hosted Qwen model through statiq-nextgen.
+# No external AI inference API key is required.
 
 # Object Storage
 STORAGE_ENDPOINT=

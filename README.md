@@ -194,9 +194,8 @@ Create `.env.local`:
 DATABASE_URL=
 AUTH_SECRET=
 
-AI_API_KEY=
-AI_MODEL=
-EMBEDDING_MODEL=
+# AI generation uses the self-hosted Qwen model through statiq-nextgen.
+# No external AI inference API key is required.
 
 STORAGE_ENDPOINT=
 STORAGE_BUCKET=
