@@ -2,17 +2,11 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb, hasDb } from "@/db/client";
-import {
-  careerGoals,
-  learningPreferences,
-  learnerProfiles,
-  userProfiles,
-  users,
-} from "@/db/schema";
 import { db as memory } from "@/db/store";
 import { hashPassword } from "@/lib/auth/password";
 import { hash } from "bcryptjs";
 import { fail } from "@/lib/api/http";
+import { createPublicLearnerAccount } from "@/lib/auth/public-learner";
 
 const MAX_BODY_BYTES = 8 * 1024;
 const REGISTRATION_PASSWORD_BYTES = 72;
@@ -24,7 +18,6 @@ const registrationSchema = z.object({
     (value) => Buffer.byteLength(value, "utf8") <= REGISTRATION_PASSWORD_BYTES,
     "Password is too long.",
   ),
-  department: z.string().trim().max(255).optional().transform((value) => value || undefined),
   role: z.enum(["learner", "LEARNER"]).optional(),
 }).strict();
 
@@ -73,7 +66,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, email, password, department } = parsed.data;
+    const { name, email, password } = parsed.data;
 
     if (hasDb()) {
       try {
@@ -81,54 +74,19 @@ export async function POST(request: Request) {
         const userId = randomUUID();
         const learnerProfileId = randomUUID();
         const passwordHash = await hash(password, 12);
-        const nameParts = name.split(" ");
-
-        await database.transaction(async (tx) => {
-          await tx.insert(users).values({
-            id: userId,
-            email,
-            passwordHash,
-            role: "LEARNER",
-            organizationId: null,
-            username: null,
-            status: "ACTIVE",
-            isActive: true,
-            emailVerified: false,
-          });
-
-          await tx.insert(userProfiles).values({
-            userId,
-            firstName: nameParts[0],
-            lastName: nameParts.slice(1).join(" ") || null,
-            languagePreference: "en",
-          });
-
-          await tx.insert(learnerProfiles).values({
-            id: learnerProfileId,
-            userId,
-            fullName: name,
-            department: department ?? null,
-            profileCompleted: false,
-          });
-
-          await tx.insert(careerGoals).values({
-            id: randomUUID(),
-            learnerProfileId,
-            targetRole: null,
-            goalDescription: null,
-          });
-
-          await tx.insert(learningPreferences).values({
-            id: randomUUID(),
-            learnerProfileId,
-          });
+        await createPublicLearnerAccount(database, {
+          userId,
+          learnerProfileId,
+          email,
+          passwordHash,
+          name,
         });
 
         return NextResponse.json({
           success: true,
           ok: true,
           redirect: "/login?registered=1",
-          data: { redirect: "/login?registered=1", source: "mysql", profileStatus: "organization_link_required" },
+          data: { redirect: "/login?registered=1", source: "mysql", profileStatus: "ready_for_onboarding" },
         }, { status: 201 });
       } catch (error) {
         if (isDuplicateKeyError(error)) {

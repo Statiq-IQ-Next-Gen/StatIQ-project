@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb, hasDb } from "@/db/client";
-import { users, loginAttempts, employees, userProfiles } from "@/db/schema";
+import { users, loginAttempts, employees, userProfiles, learnerProfiles } from "@/db/schema";
 import { db as memory } from "@/db/store";
 import { eq } from "drizzle-orm";
 import { checkPassword } from "@/lib/auth/password";
@@ -96,10 +96,16 @@ export async function POST(request: Request) {
               .where(eq(employees.userId, user.id))
               .limit(1);
             const employeeId = employee?.id;
+            const [learnerProfile] = user.role === "LEARNER"
+              ? await db.select({ profileCompleted: learnerProfiles.profileCompleted })
+                .from(learnerProfiles).where(eq(learnerProfiles.userId, user.id)).limit(1)
+              : [];
             const displayName = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ")
               || user.username
               || user.email.split("@")[0];
-            const landing = redirectForAuthenticatedUser(user.role as Role, employeeId);
+            const landing = user.role === "LEARNER" && (!employeeId || !learnerProfile?.profileCompleted)
+              ? "/learner/onboarding"
+              : redirectForAuthenticatedUser(user.role as Role, employeeId);
 
             return issueSession(
               toSessionUser({

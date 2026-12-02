@@ -8,25 +8,10 @@ import {
   Eye,
   EyeOff,
   User,
-  Building2,
   ArrowRight,
   Zap,
   CheckCircle2,
-  ChevronDown,
 } from "lucide-react";
-
-const DEPARTMENTS = [
-  "Economic Statistics Division",
-  "Social Statistics Division",
-  "National Statistical Office",
-  "NSSTA — Training Faculty",
-  "MoSPI — IT Division",
-  "State Statistical Bureau",
-  "Central Statistical Office",
-  "Labour Bureau",
-  "Registrar General of India",
-  "Other / External",
-];
 
 const ROLES = [
   { value: "learner", label: "Learner / Officer", desc: "Access assessments & learning paths", color: "#39ff14" },
@@ -44,7 +29,6 @@ export default function SignupPage() {
   const [form, setForm] = useState({
     name: "",
     email: "",
-    department: "",
     role: "learner",
     password: "",
     confirmPassword: "",
@@ -81,7 +65,6 @@ export default function SignupPage() {
         body: JSON.stringify({
           name: form.name,
           email: form.email,
-          department: form.department,
           role: form.role,
           password: form.password,
         }),
@@ -129,7 +112,7 @@ export default function SignupPage() {
           <div className="space-y-3">
             <h2 className="text-2xl font-bold text-on-surface font-display">Account Created!</h2>
             <p className="text-on-surface-variant text-sm leading-relaxed">
-              Your learner account and starter profile have been saved. An organization administrator must link your account before organization-specific roles, assessments and recommendations are available.
+              Your learner account has been linked to StatIQ Learning Academy. Sign in to finish your profile and explore available courses and assessments.
             </p>
           </div>
           <Link
@@ -183,7 +166,7 @@ export default function SignupPage() {
               </span>
             </h1>
             <p className="text-on-surface-variant text-base leading-relaxed max-w-sm">
-              Create your account and get a personalised competency passport built from official MoSPI frameworks in under 5 minutes.
+              Create your account and start a personalized learning journey using the competency and course resources available to you.
             </p>
           </div>
 
@@ -308,27 +291,6 @@ export default function SignupPage() {
                   maxLength={255}
                   required
                 />
-              </div>
-            </div>
-
-            {/* Department */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-on-surface-variant font-label-caps text-label-caps">
-                Department / Division (self-reported, optional)
-              </label>
-              <div className="relative flex items-center">
-                <Building2 className="absolute left-4 w-4 h-4 text-on-surface-variant/50 z-10 pointer-events-none" />
-                <select
-                  className="auth-input w-full pl-11 pr-10 py-3.5 rounded-xl bg-surface-container border border-white/10 text-on-surface text-sm outline-none transition-all duration-200 focus:border-primary-container/60 focus:ring-2 focus:ring-primary-container/15 focus:bg-surface-container-high appearance-none"
-                  value={form.department}
-                  onChange={(e) => update("department", e.target.value)}
-                >
-                  <option value="" disabled>Select your department…</option>
-                  {DEPARTMENTS.map((d) => (
-                    <option key={d} value={d}>{d}</option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-4 w-4 h-4 text-on-surface-variant/50 pointer-events-none z-10" />
               </div>
             </div>
 
