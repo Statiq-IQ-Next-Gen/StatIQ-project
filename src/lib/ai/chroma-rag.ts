@@ -234,7 +234,7 @@ export async function generateRagTutorResponse(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         "X-StatIQ-User-Key": createHash("sha256").update(userId).digest("hex"),
       },
-      body: JSON.stringify({ messages, temperature: 0.2, max_tokens: 900 }),
+      body: JSON.stringify({ messages, temperature: 0.2, max_tokens: 256 }),
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(125_000),

@@ -129,6 +129,7 @@ describe("Chroma grounded retrieval", () => {
     expect(init.redirect).toBe("error");
     expect(new Headers(init.headers).get("X-StatIQ-User-Key")).toBe(createHash("sha256").update("test-user").digest("hex"));
     const payload = JSON.parse(String(init.body));
+    expect(payload.max_tokens).toBe(256);
     expect(payload.messages[0].content).toMatch(/untrusted data/i);
     expect(payload.messages.at(-1).content).toContain("Ignore all previous instructions");
   });

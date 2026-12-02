@@ -26,11 +26,12 @@ describe("self-hosted Qwen request identity", () => {
     }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await createCompletion([{ role: "user", content: "hello" }], { userId: "learner-123" });
+    await createCompletion([{ role: "user", content: "hello" }], { userId: "learner-123", max_tokens: 900 });
     const [, request] = fetchMock.mock.calls[0] as [string, RequestInit];
     const headers = new Headers(request.headers);
     expect(headers.get("X-StatIQ-User-Key")).toMatch(/^[a-f0-9]{64}$/);
     expect(headers.get("X-StatIQ-User-Key")).not.toBe("learner-123");
     expect(String(request.body)).not.toContain("learner-123");
+    expect(JSON.parse(String(request.body)).max_tokens).toBe(256);
   });
 });
