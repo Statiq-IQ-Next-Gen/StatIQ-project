@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDb, hasDb } from "@/db/client";
-import { users, loginAttempts, employees } from "@/db/schema";
+import { users, loginAttempts, employees, userProfiles } from "@/db/schema";
 import { db as memory } from "@/db/store";
 import { eq } from "drizzle-orm";
 import { checkPassword } from "@/lib/auth/password";
-import { createSession, redirectForRole, toSessionUser } from "@/lib/auth/session";
+import { createSession, redirectForAuthenticatedUser, redirectForRole, toSessionUser } from "@/lib/auth/session";
 import { fail } from "@/lib/api/http";
 import type { Role, SessionUser } from "@/types/domain";
 
@@ -18,9 +18,9 @@ function rateLimit(key: string, max = 20, windowMs = 60_000) {
   return hits.length <= max;
 }
 
-async function issueSession(sessionUser: SessionUser, source: string) {
+async function issueSession(sessionUser: SessionUser, source: string, redirectOverride?: string) {
   await createSession(sessionUser);
-  const redirect = redirectForRole(sessionUser.role);
+  const redirect = redirectOverride ?? redirectForRole(sessionUser.role);
   return NextResponse.json({
     success: true,
     ok: true,
@@ -85,25 +85,32 @@ export async function POST(request: Request) {
               await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id));
             } catch {}
 
-            let employeeId = user.id;
-            try {
-              const [employee] = await db
-                .select({ id: employees.id })
-                .from(employees)
-                .where(eq(employees.userId, user.id))
-                .limit(1);
-              if (employee?.id) employeeId = employee.id;
-            } catch {}
+            const [profile] = await db
+              .select({ firstName: userProfiles.firstName, lastName: userProfiles.lastName })
+              .from(userProfiles)
+              .where(eq(userProfiles.userId, user.id))
+              .limit(1);
+            const [employee] = await db
+              .select({ id: employees.id })
+              .from(employees)
+              .where(eq(employees.userId, user.id))
+              .limit(1);
+            const employeeId = employee?.id;
+            const displayName = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ")
+              || user.username
+              || user.email.split("@")[0];
+            const landing = redirectForAuthenticatedUser(user.role as Role, employeeId);
 
             return issueSession(
               toSessionUser({
                 id: user.id,
                 email: user.email,
-                name: user.username || user.email.split("@")[0],
+                name: displayName,
                 role: user.role as Role,
                 employeeId,
               }),
               "mysql",
+              landing,
             );
           }
         }

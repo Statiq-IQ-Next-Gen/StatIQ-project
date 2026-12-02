@@ -30,8 +30,6 @@ const DEPARTMENTS = [
 
 const ROLES = [
   { value: "learner", label: "Learner / Officer", desc: "Access assessments & learning paths", color: "#39ff14" },
-  { value: "trainer", label: "Trainer / Faculty", desc: "Manage courses & track learners", color: "#d05bff" },
-  { value: "admin", label: "Admin / HoD", desc: "Workforce analytics & reporting", color: "#55f2ff" },
 ];
 
 const PERKS = [
@@ -69,8 +67,8 @@ export default function SignupPage() {
       setError("Passwords do not match.");
       return;
     }
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (form.password.length < 12 || new TextEncoder().encode(form.password).length > 72) {
+      setError("Use a password of at least 12 characters and no more than 72 UTF-8 bytes.");
       return;
     }
     setPending(true);
@@ -89,11 +87,11 @@ export default function SignupPage() {
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       setPending(false);
 
       if (!response.ok) {
-        setError(data.error?.message || data.error || "Registration failed.");
+        setError(typeof data.error === "string" ? data.error : data.error?.message || "Registration failed.");
         return;
       }
 
@@ -101,7 +99,7 @@ export default function SignupPage() {
       
       // Redirect after showing the success screen for a brief moment
       setTimeout(() => {
-        window.location.href = data.redirect || "/learner";
+        window.location.href = data.redirect || "/login?registered=1";
       }, 1500);
 
     } catch (err) {
@@ -114,9 +112,9 @@ export default function SignupPage() {
   const passwordStrength =
     form.password.length === 0
       ? 0
-      : form.password.length < 6
+      : form.password.length < 12
       ? 1
-      : form.password.length < 10
+      : form.password.length < 16
       ? 2
       : 3;
 
@@ -131,11 +129,11 @@ export default function SignupPage() {
           <div className="space-y-3">
             <h2 className="text-2xl font-bold text-on-surface font-display">Account Created!</h2>
             <p className="text-on-surface-variant text-sm leading-relaxed">
-              Welcome to StatIQ AI, <strong className="text-on-surface">{form.name}</strong>. Your competency passport is being initialised.
+              Your learner account and starter profile have been saved. An organization administrator must link your account before organization-specific roles, assessments and recommendations are available.
             </p>
           </div>
           <Link
-            href="/login"
+            href="/login?registered=1"
             className="glow-button text-black font-bold py-3.5 px-8 rounded-xl font-label-caps text-label-caps tracking-widest inline-flex items-center gap-2"
           >
             SIGN IN NOW
@@ -231,12 +229,12 @@ export default function SignupPage() {
             </p>
           </div>
 
-          {/* Role selector */}
+          {/* Public registration only creates learner accounts. */}
           <div className="space-y-3">
             <label className="block text-sm font-medium text-on-surface-variant font-label-caps text-label-caps">
-              I am joining as
+              Account type
             </label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               {ROLES.map((r) => (
                 <button
                   key={r.value}
@@ -285,6 +283,7 @@ export default function SignupPage() {
                   type="text"
                   placeholder="Ananya Sharma"
                   autoComplete="name"
+                  maxLength={255}
                   required
                 />
               </div>
@@ -293,7 +292,7 @@ export default function SignupPage() {
             {/* Email */}
             <div className="space-y-1.5">
               <label className="block text-xs font-medium text-on-surface-variant font-label-caps text-label-caps">
-                Official Email
+                Email address
               </label>
               <div className="relative flex items-center">
                 <Mail className="absolute left-4 w-4 h-4 text-on-surface-variant/50 z-10 pointer-events-none" />
@@ -306,6 +305,7 @@ export default function SignupPage() {
                   type="email"
                   placeholder="officer@nic.in"
                   autoComplete="email"
+                  maxLength={255}
                   required
                 />
               </div>
@@ -314,7 +314,7 @@ export default function SignupPage() {
             {/* Department */}
             <div className="space-y-1.5">
               <label className="block text-xs font-medium text-on-surface-variant font-label-caps text-label-caps">
-                Department / Division
+                Department / Division (self-reported, optional)
               </label>
               <div className="relative flex items-center">
                 <Building2 className="absolute left-4 w-4 h-4 text-on-surface-variant/50 z-10 pointer-events-none" />
@@ -322,7 +322,6 @@ export default function SignupPage() {
                   className="auth-input w-full pl-11 pr-10 py-3.5 rounded-xl bg-surface-container border border-white/10 text-on-surface text-sm outline-none transition-all duration-200 focus:border-primary-container/60 focus:ring-2 focus:ring-primary-container/15 focus:bg-surface-container-high appearance-none"
                   value={form.department}
                   onChange={(e) => update("department", e.target.value)}
-                  required
                 >
                   <option value="" disabled>Select your department…</option>
                   {DEPARTMENTS.map((d) => (
@@ -345,8 +344,10 @@ export default function SignupPage() {
                   value={form.password}
                   onChange={(e) => update("password", e.target.value)}
                   type={showPassword ? "text" : "password"}
-                  placeholder="Min. 6 characters"
+                  placeholder="At least 12 characters"
                   autoComplete="new-password"
+                  minLength={12}
+                  maxLength={72}
                   required
                 />
                 <button
@@ -398,6 +399,7 @@ export default function SignupPage() {
                   type={showConfirm ? "text" : "password"}
                   placeholder="Re-enter password"
                   autoComplete="new-password"
+                  maxLength={72}
                   required
                 />
                 <button

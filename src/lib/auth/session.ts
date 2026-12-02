@@ -114,6 +114,11 @@ export function redirectForRole(role: Role) {
   return "/learner";
 }
 
+export function redirectForAuthenticatedUser(role: Role, employeeId?: string) {
+  if (role === "LEARNER" && !employeeId) return "/learner/onboarding";
+  return redirectForRole(role);
+}
+
 export function canAccess(role: Role, area: "learner" | "trainer" | "admin") {
   if (area === "admin") return role === "ORG_ADMIN" || role === "SUPER_ADMIN";
   if (area === "trainer")

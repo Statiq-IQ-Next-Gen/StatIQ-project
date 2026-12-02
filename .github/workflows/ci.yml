@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, fix/mysql-drizzle-railway-readiness]
   push:
-    branches: [main, fix/mysql-drizzle-railway-readiness, codex/qwen-real-inference-validation, codex/instabox-integration]
+    branches: [main, fix/mysql-drizzle-railway-readiness, codex/qwen-real-inference-validation, codex/instabox-integration, codex/auth-onboarding]
   schedule:
     - cron: '0 5 * * 1'
   workflow_dispatch:
