@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, fix/mysql-drizzle-railway-readiness, codex/qwen-real-inference-validation]
+    branches: [main, fix/mysql-drizzle-railway-readiness, codex/qwen-real-inference-validation, codex/instabox-integration]
   schedule:
     - cron: '0 5 * * 1'
   workflow_dispatch:
@@ -182,19 +182,19 @@ jobs:
         working-directory: nextgen-engine/llm
         run: go test -race -v ./...
       - name: Build pinned CPU inference image
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/qwen-real-inference-validation')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && contains(fromJSON('["refs/heads/codex/qwen-real-inference-validation","refs/heads/codex/instabox-integration"]'), github.ref))
         run: docker build -f nextgen-engine/llm/Dockerfile --tag statiq-llm:ci .
       - name: Build NextGen integration image
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/qwen-real-inference-validation')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && contains(fromJSON('["refs/heads/codex/qwen-real-inference-validation","refs/heads/codex/instabox-integration"]'), github.ref))
         run: docker build -f nextgen-engine/Dockerfile --tag statiq-nextgen:ci .
       - name: Restore cached Qwen model weights
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/qwen-real-inference-validation')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && contains(fromJSON('["refs/heads/codex/qwen-real-inference-validation","refs/heads/codex/instabox-integration"]'), github.ref))
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/statiq-qwen-models
           key: statiq-qwen3.5-0.8b-q8_0-ollama-0.40.18
       - name: Verify real Qwen request lifecycle and persistent weights
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/qwen-real-inference-validation')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && contains(fromJSON('["refs/heads/codex/qwen-real-inference-validation","refs/heads/codex/instabox-integration"]'), github.ref))
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/statiq-qwen-models"
