@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { hasDb } from "@/db/client";
 import { db } from "@/db/store";
 import { getSession } from "@/lib/auth/session";
 import { BACKEND_URL } from "@/lib/backend";
@@ -8,6 +9,7 @@ import { learnerSnapshot } from "@/lib/services/intelligence";
 import { SESSION_COOKIE } from "@/lib/auth/token";
 import { LearnerDashboardView } from "@/components/learner/learner-dashboard-view";
 import { enrichRecommendationWithExistingCourse } from "@/lib/nextgen-course-mapping";
+import { loadMySqlRecommendationData } from "@/lib/recommendations/mysql-live-data";
 
 export const dynamic = "force-dynamic";
 
@@ -255,7 +257,76 @@ export default async function LearnerHome() {
   if (!session) {
     redirect("/login");
   }
-  if (!session.employeeId) redirect("/learner/onboarding");
+  if (!session.employeeId && !hasDb()) redirect("/learner/onboarding");
+
+  if (hasDb()) {
+    try {
+      const data = await loadMySqlRecommendationData(session.id);
+      if (!data) {
+        return <LearnerDashboardUnavailable message="Your learner profile is not linked yet. Complete the account setup step to continue." />;
+      }
+      const nextGenRecommendations = data.targetRole && data.roleRequirementsConfigured
+        ? await loadNextGenRecommendations()
+        : [];
+      const courseById = new Map(data.catalog.map((course) => [course.id, course]));
+      const scored = data.competencies.filter((item) => item.assessed);
+      const gaps = data.competencies.flatMap((item) => {
+        if (!item.assessed || item.currentScore === null || item.gap === null || item.gap <= 0) return [];
+        return [{
+          competencyId: item.competencyId,
+          competencyName: item.competency,
+          currentScore: item.currentScore,
+          requiredLevel: item.requiredScore,
+          gap: item.gap,
+          isCritical: item.priority === 3,
+        }];
+      });
+      const goalMessage = !data.targetRole
+        ? "Choose a target role in your profile to see role-specific gaps and readiness."
+        : data.roleReadiness === null
+          ? "Complete a baseline assessment to calculate your role readiness."
+          : "Based on your saved target role and recorded assessment results.";
+
+      return (
+        <LearnerDashboardView
+          emp={{
+            id: data.employee.id,
+            name: data.employee.name,
+            designation: data.employee.designation,
+            department: null,
+            jobRoleId: data.targetRole?.id ?? null,
+            jobRole: data.targetRole?.title ?? null,
+            synthetic: false,
+            careerGoal: goalMessage,
+          }}
+          gaps={gaps}
+          readiness={data.roleReadiness ?? null}
+          competenciesScored={scored.length}
+          competenciesRequired={data.competencies.length}
+          unreadCount={0}
+          enrollments={data.history.map((item, index) => {
+            const course = courseById.get(item.course_id);
+            return {
+              id: `${data.employee.id}-${item.course_id}-${index}`,
+              courseId: item.course_id,
+              status: item.status.toLowerCase(),
+              learningHours: Number(item.learning_hours) || 0,
+              course: course ? {
+                id: course.id,
+                title: course.title,
+                provider: "INTERNAL",
+                durationHours: 0,
+              } : undefined,
+            };
+          })}
+          nextGenRecommendations={nextGenRecommendations}
+        />
+      );
+    } catch {
+      console.error("Failed to load MySQL learner dashboard data.");
+      return <LearnerDashboardUnavailable message="Your learner dashboard data is temporarily unavailable. Please try again shortly." />;
+    }
+  }
 
   /*
    * Load the Next Gen recommendations from the
@@ -430,5 +501,15 @@ export default async function LearnerHome() {
         nextGenRecommendations
       }
     />
+  );
+}
+
+function LearnerDashboardUnavailable({ message }: { message: string }) {
+  return (
+    <section className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-surface-container p-8 text-on-surface">
+      <h1 className="text-2xl font-semibold">Learner data unavailable</h1>
+      <p className="mt-3 text-on-surface-variant">{message}</p>
+      <a className="mt-6 inline-flex min-h-11 items-center rounded-xl border border-white/15 px-4" href="/learner/onboarding">Review learner setup</a>
+    </section>
   );
 }
