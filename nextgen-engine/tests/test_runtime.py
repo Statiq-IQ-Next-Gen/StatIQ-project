@@ -85,6 +85,9 @@ class NextGenRuntimeTests(unittest.TestCase):
             "NODE_ENV": "production",
             "LLM_SERVICE_TOKEN": "",
             "LLM_SERVICE_URL": "",
+            "LLM_TRANSPORT": "instabox_private",
+            "INSTABOX_PORT_TOKEN": "test-port-token",
+            "INSTABOX_ENDPOINT_HOSTNAME": "qwen.private.instabox.sh",
             "QWEN_MODEL": "",
         })
         self.environment_patch.start()
@@ -131,7 +134,10 @@ class NextGenRuntimeTests(unittest.TestCase):
                 self.assertIn("synthetic", response.json()["notice"].lower())
 
     def test_tutor_reports_missing_local_model_as_not_configured(self):
-        with patch.dict(os.environ, {"LLM_SERVICE_TOKEN": "", "LLM_SERVICE_URL": "", "QWEN_MODEL": ""}):
+        with patch.dict(os.environ, {"LLM_SERVICE_TOKEN": "", "LLM_SERVICE_URL": "",
+            "LLM_TRANSPORT": "instabox_private",
+            "INSTABOX_PORT_TOKEN": "test-port-token",
+            "INSTABOX_ENDPOINT_HOSTNAME": "qwen.private.instabox.sh", "QWEN_MODEL": ""}):
             response = self.client.post(
                 "/api/v1/tutor/chat",
                 headers={"Authorization": "Bearer test-engine-token", "X-StatIQ-User-Key": "a" * 64},
@@ -144,7 +150,7 @@ class NextGenRuntimeTests(unittest.TestCase):
     def test_tutor_validates_messages_before_local_model_call(self):
         with patch.dict(os.environ, {
             "LLM_SERVICE_TOKEN": "test-local-token",
-            "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080",
+            "LLM_SERVICE_URL": "https://qwen.private.instabox.sh",
             "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
         }):
             response = self.client.post(
@@ -164,7 +170,7 @@ class NextGenRuntimeTests(unittest.TestCase):
                 os.environ,
                 {
                     "LLM_SERVICE_TOKEN": "test-local-token",
-                    "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080/v1",
+                    "LLM_SERVICE_URL": "https://qwen.private.instabox.sh/v1",
                     "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
                 },
             ),
@@ -178,8 +184,9 @@ class NextGenRuntimeTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["choices"][0]["message"]["content"], "A verified answer.")
-        self.assertEqual(mock_client.request["url"], "http://statiq-llm.railway.internal:8080/v1/chat/completions")
-        self.assertEqual(mock_client.request["headers"]["Authorization"], "Bearer test-local-token")
+        self.assertEqual(mock_client.request["url"], "https://qwen.private.instabox.sh/v1/chat/completions")
+        self.assertEqual(mock_client.request["headers"]["Authorization"], "Bearer test-port-token")
+        self.assertEqual(mock_client.request["headers"]["X-StatIQ-LLM-Token"], "test-local-token")
         self.assertEqual(mock_client.request["headers"]["X-StatIQ-User-Key"], "a" * 64)
         self.assertEqual(mock_client.request["json"]["model"], "qwen3.5:0.8b-q8_0")
         self.assertFalse(async_client.call_args.kwargs["follow_redirects"])
@@ -187,7 +194,7 @@ class NextGenRuntimeTests(unittest.TestCase):
     def test_tutor_handles_local_model_timeout_and_oversized_response(self):
         with patch.dict(os.environ, {
             "LLM_SERVICE_TOKEN": "test-local-token",
-            "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080",
+            "LLM_SERVICE_URL": "https://qwen.private.instabox.sh",
             "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
         }):
             for mock_client in (
@@ -204,11 +211,11 @@ class NextGenRuntimeTests(unittest.TestCase):
 
     def test_local_model_url_rejects_public_hosts_and_url_credentials(self):
         for url in (
-            "https://statiq-llm.railway.internal:8080",
-            "http://example.com:8080",
-            "http://statiq-llm.railway.internal.evil.example:8080",
-            "http://user:secret@statiq-llm.railway.internal:8080",
-            "http://statiq-llm.railway.internal:8080/path",
+            "http://qwen.private.instabox.sh",
+            "https://example.com",
+            "https://qwen.private.instabox.sh.evil.example",
+            "https://user:secret@qwen.private.instabox.sh",
+            "https://qwen.private.instabox.sh/path",
         ):
             with self.subTest(url=url), patch.dict(os.environ, {
                 "LLM_SERVICE_TOKEN": "test-local-token",
@@ -218,8 +225,28 @@ class NextGenRuntimeTests(unittest.TestCase):
                 with self.assertRaises(main.HTTPException):
                     main.configured_local_llm_endpoint()
 
+    def test_ci_transport_is_only_accepted_inside_ci(self):
+        config = {
+            "LLM_TRANSPORT": "ci_local",
+            "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080",
+            "LLM_SERVICE_TOKEN": "test-local-token",
+            "INSTABOX_PORT_TOKEN": "test-port-token",
+            "QWEN_MODEL": "qwen3.5:0.8b-q4_0",
+        }
+        with patch.dict(os.environ, {**config, "CI": "false"}):
+            with self.assertRaises(main.HTTPException):
+                main.configured_local_llm_endpoint()
+        with patch.dict(os.environ, {**config, "CI": "true"}):
+            self.assertEqual(
+                main.configured_local_llm_endpoint()[0],
+                "http://statiq-llm.railway.internal:8080/v1/chat/completions",
+            )
+
     def test_model_status_is_authenticated_and_reports_missing_configuration(self):
-        with patch.dict(os.environ, {"LLM_SERVICE_TOKEN": "", "LLM_SERVICE_URL": "", "QWEN_MODEL": ""}):
+        with patch.dict(os.environ, {"LLM_SERVICE_TOKEN": "", "LLM_SERVICE_URL": "",
+            "LLM_TRANSPORT": "instabox_private",
+            "INSTABOX_PORT_TOKEN": "test-port-token",
+            "INSTABOX_ENDPOINT_HOSTNAME": "qwen.private.instabox.sh", "QWEN_MODEL": ""}):
             denied = self.client.get("/api/v1/model/status")
             allowed = self.client.get(
                 "/api/v1/model/status",
@@ -234,7 +261,7 @@ class NextGenRuntimeTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {
                 "LLM_SERVICE_TOKEN": "test-local-token",
-                "LLM_SERVICE_URL": "http://example.com:8080",
+                "LLM_SERVICE_URL": "https://example.com",
                 "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
             }),
             patch("main.httpx.AsyncClient") as async_client,
@@ -252,7 +279,7 @@ class NextGenRuntimeTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {
                 "LLM_SERVICE_TOKEN": "test-local-token",
-                "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080",
+                "LLM_SERVICE_URL": "https://qwen.private.instabox.sh",
                 "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
             }),
             patch("main.httpx.AsyncClient") as async_client,
@@ -267,7 +294,7 @@ class NextGenRuntimeTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {
                 "LLM_SERVICE_TOKEN": "test-local-token",
-                "LLM_SERVICE_URL": "http://statiq-llm.railway.internal:8080",
+                "LLM_SERVICE_URL": "https://qwen.private.instabox.sh",
                 "QWEN_MODEL": "qwen3.5:0.8b-q8_0",
             }),
             patch("main.httpx.AsyncClient") as async_client,

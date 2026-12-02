@@ -48,7 +48,7 @@ func TestCachedStatusDoesNotContactOllama(t *testing.T) {
 	defer server.Close()
 	a := &app{token: strings.Repeat("t", 48), model: "qwen3.5:0.8b-q8_0", ollamaURL: server.URL, client: server.Client()}
 	request := httptest.NewRequest(http.MethodGet, "/v1/model/status", nil)
-	request.Header.Set("Authorization", "Bearer "+a.token)
+	request.Header.Set("X-StatIQ-LLM-Token", a.token)
 	recorder := httptest.NewRecorder()
 	a.status(recorder, request)
 	if recorder.Code != http.StatusOK || requests != 0 || !strings.Contains(recorder.Body.String(), `"status":"unloaded"`) {
@@ -56,9 +56,10 @@ func TestCachedStatusDoesNotContactOllama(t *testing.T) {
 	}
 }
 
-func TestGatewayRequiresBearerToken(t *testing.T) {
+func TestGatewayRequiresSeparateInternalTokenHeader(t *testing.T) {
 	a := &app{token: strings.Repeat("t", 48), model: "qwen3.5:0.8b-q8_0"}
 	request := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(`{}`))
+	request.Header.Set("Authorization", "Bearer "+a.token)
 	recorder := httptest.NewRecorder()
 	a.chat(recorder, request)
 	if recorder.Code != http.StatusUnauthorized {
@@ -69,7 +70,7 @@ func TestGatewayRequiresBearerToken(t *testing.T) {
 func TestGatewayRejectsMissingUserContextBeforeOllamaAccess(t *testing.T) {
 	a := &app{token: strings.Repeat("t", 48), model: "qwen3.5:0.8b-q8_0", maxOutput: 128, maxInputChars: 1024, admission: make(chan struct{}, 2), inference: make(chan struct{}, 1)}
 	request := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(`{"model":"qwen3.5:0.8b-q8_0","messages":[{"role":"user","content":"Hello"}],"temperature":0.2,"max_tokens":10}`))
-	request.Header.Set("Authorization", "Bearer "+a.token)
+	request.Header.Set("X-StatIQ-LLM-Token", a.token)
 	recorder := httptest.NewRecorder()
 	a.chat(recorder, request)
 	if recorder.Code != http.StatusUnauthorized {
@@ -104,7 +105,7 @@ func TestGatewayMapsBoundedChatToOllamaAndBack(t *testing.T) {
 
 	a := &app{token: strings.Repeat("t", 48), model: "qwen3.5:0.8b-q8_0", keepAlive: "60s", ollamaURL: server.URL, client: server.Client(), admission: make(chan struct{}, 2), inference: make(chan struct{}, 1), contextLength: 4096, maxConcurrent: 1, maxOutput: 128, maxInputChars: 1024, maxDuration: 5 * time.Second, idleGrace: time.Minute, loaded: true, lastUse: time.Now(), ledgerPath: t.TempDir() + "/usage.json", maxPerMinute: 5, maxUserDaily: 20, maxGlobalDaily: 200, userMinute: make(map[string][]time.Time)}
 	request := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(`{"model":"qwen3.5:0.8b-q8_0","messages":[{"role":"user","content":"Explain a sample."}],"temperature":0.2,"max_tokens":120}`))
-	request.Header.Set("Authorization", "Bearer "+a.token)
+	request.Header.Set("X-StatIQ-LLM-Token", a.token)
 	request.Header.Set("X-StatIQ-User-Key", strings.Repeat("a", 64))
 	recorder := httptest.NewRecorder()
 	a.chat(recorder, request)
@@ -127,7 +128,7 @@ func TestGatewayMapsBoundedChatToOllamaAndBack(t *testing.T) {
 func TestGatewayRejectsUnexpectedInputFields(t *testing.T) {
 	a := &app{token: strings.Repeat("t", 48), model: "qwen3.5:0.8b-q8_0", admission: make(chan struct{}, 2), inference: make(chan struct{}, 1)}
 	request := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(`{"model":"qwen3.5:0.8b-q8_0","messages":[{"role":"user","content":"Hello"}],"temperature":0.2,"max_tokens":10,"tools":[{}]}`))
-	request.Header.Set("Authorization", "Bearer "+a.token)
+	request.Header.Set("X-StatIQ-LLM-Token", a.token)
 	request.Header.Set("X-StatIQ-User-Key", strings.Repeat("a", 64))
 	recorder := httptest.NewRecorder()
 	a.chat(recorder, request)
@@ -186,7 +187,7 @@ func TestGatewayRejectsRequestsWhenActiveAndQueueSlotsAreFull(t *testing.T) {
 	a.admission <- struct{}{}
 	a.admission <- struct{}{}
 	request := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(`{"model":"qwen3.5:0.8b-q8_0","messages":[{"role":"user","content":"Hello"}],"temperature":0.2,"max_tokens":10}`))
-	request.Header.Set("Authorization", "Bearer "+a.token)
+	request.Header.Set("X-StatIQ-LLM-Token", a.token)
 	request.Header.Set("X-StatIQ-User-Key", strings.Repeat("a", 64))
 	recorder := httptest.NewRecorder()
 	a.chat(recorder, request)
@@ -198,7 +199,7 @@ func TestGatewayRejectsRequestsWhenActiveAndQueueSlotsAreFull(t *testing.T) {
 func TestChatUsesRequestScopedOllamaKeepAliveAndAcceptsOnlyAuthenticatedUserContext(t *testing.T) {
 	a := &app{token: strings.Repeat("t", 48), model: "qwen3.5:0.8b-q8_0", maxOutput: 128, maxInputChars: 1024, admission: make(chan struct{}, 2), inference: make(chan struct{}, 1)}
 	request := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(`{"model":"qwen3.5:0.8b-q8_0","messages":[{"role":"user","content":"Hello"}],"temperature":0.2,"max_tokens":10}`))
-	request.Header.Set("Authorization", "Bearer "+a.token)
+	request.Header.Set("X-StatIQ-LLM-Token", a.token)
 	recorder := httptest.NewRecorder()
 	a.chat(recorder, request)
 	if recorder.Code != http.StatusUnauthorized {

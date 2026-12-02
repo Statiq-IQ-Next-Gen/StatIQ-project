@@ -1,0 +1,32 @@
+[Unit]
+Description=StatIQ authenticated local Qwen gateway
+After=network-online.target ollama.service
+Wants=network-online.target
+Requires=ollama.service
+
+[Service]
+Type=simple
+User=statiq-llm
+Group=statiq-llm
+EnvironmentFile=/data/statiq-models/gateway.env
+Environment=OLLAMA_EXTERNAL=true
+Environment=OLLAMA_MODELS=/data/statiq-models/ollama
+Environment=OLLAMA_HOST=127.0.0.1:11434
+WorkingDirectory=/data/statiq-models
+ExecStart=/usr/local/bin/statiq-llm
+Restart=on-failure
+RestartSec=3
+KillMode=control-group
+TimeoutStopSec=20
+UMask=0027
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectControlGroups=true
+PrivateTmp=true
+ReadWritePaths=/data/statiq-models
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

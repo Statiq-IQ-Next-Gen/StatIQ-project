@@ -126,11 +126,11 @@ func newApp() (*app, error) {
 	maxConcurrent := envInt("QWEN_MAX_CONCURRENT_REQUESTS", 1, 1, 4)
 	maxPending := envInt("QWEN_MAX_PENDING_REQUESTS", 1, 0, 8)
 	maxInputChars := envInt("QWEN_MAX_INPUT_CHARS", 32768, 256, 131072)
-	maxOutputTokens := envInt("QWEN_MAX_OUTPUT_TOKENS", 1024, 16, 2048)
+	maxOutputTokens := envInt("QWEN_MAX_OUTPUT_TOKENS", 256, 16, 256)
 	maxDurationSeconds := envInt("QWEN_MAX_INFERENCE_SECONDS", 120, 10, 120)
 	maxPerMinute := envInt("QWEN_USER_REQUESTS_PER_MINUTE", 5, 1, 60)
-	maxUserDaily := envInt("QWEN_USER_DAILY_LIMIT", 20, 1, 1000)
-	maxGlobalDaily := envInt("QWEN_GLOBAL_DAILY_LIMIT", 200, 1, 100000)
+	maxUserDaily := envInt("QWEN_USER_DAILY_LIMIT", 10, 1, 1000)
+	maxGlobalDaily := envInt("QWEN_GLOBAL_DAILY_LIMIT", 40, 1, 100000)
 	ledgerPath := os.Getenv("QWEN_USAGE_LEDGER_PATH")
 	if ledgerPath == "" {
 		ledgerPath = "/models/.statiq-usage.json"
@@ -173,12 +173,7 @@ func (a *app) routes() http.Handler {
 }
 
 func (a *app) authorized(r *http.Request) bool {
-	header := r.Header.Get("Authorization")
-	const prefix = "Bearer "
-	if !strings.HasPrefix(header, prefix) {
-		return false
-	}
-	provided := []byte(strings.TrimPrefix(header, prefix))
+	provided := []byte(r.Header.Get("X-StatIQ-LLM-Token"))
 	return len(provided) == len(a.token) && subtle.ConstantTimeCompare(provided, []byte(a.token)) == 1
 }
 
@@ -235,12 +230,7 @@ func (a *app) ensureModel(ctx context.Context) error {
 		return err
 	}
 	if !a.modelPresent(ctx) {
-		cmd := exec.CommandContext(ctx, "ollama", "pull", a.model)
-		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-		if err := cmd.Run(); err != nil {
-			log.Printf("on-demand model pull failed (%T)", err)
-			return err
-		}
+		return errors.New("configured local model is not installed")
 	}
 	return nil
 }
@@ -492,9 +482,16 @@ func (a *app) modelPresent(ctx context.Context) bool {
 }
 
 func startOllama(a *app) error {
+	if os.Getenv("OLLAMA_EXTERNAL") == "true" {
+		return nil
+	}
 	cmd := exec.Command("ollama", "serve")
+	modelsDir := os.Getenv("OLLAMA_MODELS")
+	if modelsDir == "" {
+		modelsDir = "/models"
+	}
 	cmd.Env = mergedEnvironment(map[string]string{
-		"OLLAMA_HOST": "127.0.0.1:11434", "OLLAMA_MODELS": "/models", "OLLAMA_KEEP_ALIVE": a.keepAlive,
+		"OLLAMA_HOST": "127.0.0.1:11434", "OLLAMA_MODELS": modelsDir, "OLLAMA_KEEP_ALIVE": a.keepAlive,
 		"OLLAMA_NO_CLOUD": "1", "OLLAMA_NUM_PARALLEL": strconv.Itoa(a.maxConcurrent), "OLLAMA_MAX_LOADED_MODELS": "1",
 	})
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr

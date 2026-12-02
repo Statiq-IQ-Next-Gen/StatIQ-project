@@ -43,7 +43,7 @@ def configured_int(name: str, default: int, minimum: int, maximum: int) -> int:
 
 MAX_CHAT_MESSAGE_CHARS = configured_int("QWEN_MAX_INPUT_CHARS", 32768, 256, 131072)
 MAX_CHAT_TOTAL_CHARS = MAX_CHAT_MESSAGE_CHARS
-MAX_CHAT_OUTPUT_TOKENS = configured_int("QWEN_MAX_OUTPUT_TOKENS", 1024, 16, 2048)
+MAX_CHAT_OUTPUT_TOKENS = configured_int("QWEN_MAX_OUTPUT_TOKENS", 256, 16, 256)
 MAX_LLM_RESPONSE_BYTES = 1024 * 1024
 MAX_LOCAL_LLM_CONCURRENT = configured_int("QWEN_MAX_CONCURRENT_REQUESTS", 1, 1, 4)
 MAX_LOCAL_LLM_PENDING = configured_int("QWEN_MAX_PENDING_REQUESTS", 1, 0, 8)
@@ -981,7 +981,7 @@ def research_status():
 
 
 def get_local_model_status() -> str:
-    required = ("LLM_SERVICE_URL", "LLM_SERVICE_TOKEN", "QWEN_MODEL")
+    required = ("LLM_TRANSPORT", "LLM_SERVICE_URL", "LLM_SERVICE_TOKEN", "INSTABOX_PORT_TOKEN", "INSTABOX_ENDPOINT_HOSTNAME", "QWEN_MODEL")
     return "configured_unverified" if all(os.environ.get(name, "").strip() for name in required) else "not_configured"
 
 
@@ -993,33 +993,51 @@ def bounded_setting(name: str, default: int, minimum: int, maximum: int) -> int:
     return max(minimum, min(maximum, value))
 
 
-def configured_local_llm_endpoint() -> tuple[str, str, str] | None:
+def configured_local_llm_endpoint() -> tuple[str, str, str, str] | None:
     service_token = os.environ.get("LLM_SERVICE_TOKEN", "").strip()
+    port_token = os.environ.get("INSTABOX_PORT_TOKEN", "").strip()
     service_url = os.environ.get("LLM_SERVICE_URL", "").strip().rstrip("/")
+    transport = os.environ.get("LLM_TRANSPORT", "").strip()
+    approved_host = os.environ.get("INSTABOX_ENDPOINT_HOSTNAME", "").strip().lower()
     model = os.environ.get("QWEN_MODEL", "").strip()
-    if not service_token or not service_url or not model:
+    if not all((service_token, port_token, service_url, transport, model)):
         return None
 
     try:
         parsed = urlsplit(service_url)
-        valid_url = (
-            parsed.scheme == "http"
+        instabox_url = (
+            transport == "instabox_private"
+            and bool(approved_host)
+            and parsed.scheme == "https"
             and parsed.hostname is not None
             and not parsed.username
             and not parsed.password
             and not parsed.query
             and not parsed.fragment
             and parsed.path in {"", "/v1"}
-            and parsed.port == 8080
-            and parsed.hostname.lower() == "statiq-llm.railway.internal"
+            and parsed.port is None
+            and parsed.hostname.lower() == approved_host
         )
+        ci_url = (
+            transport == "ci_local"
+            and os.environ.get("CI", "").lower() == "true"
+            and parsed.scheme == "http"
+            and parsed.hostname == "statiq-llm.railway.internal"
+            and parsed.port == 8080
+            and parsed.path in {"", "/v1"}
+            and not parsed.username
+            and not parsed.password
+            and not parsed.query
+            and not parsed.fragment
+        )
+        valid_url = instabox_url or ci_url
     except ValueError:
         valid_url = False
     if not valid_url:
         raise HTTPException(status_code=503, detail="Configured private model service URL is invalid.")
 
     endpoint = service_url if service_url.endswith("/v1") else f"{service_url}/v1"
-    return f"{endpoint}/chat/completions", service_token, model
+    return f"{endpoint}/chat/completions", port_token, service_token, model
 
 
 def validate_chat_payload(body: Any) -> dict[str, Any]:
@@ -1048,7 +1066,7 @@ def validate_chat_payload(body: Any) -> dict[str, Any]:
     if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or not 0 <= temperature <= 2:
         raise HTTPException(status_code=400, detail="temperature must be a number between 0 and 2.")
 
-    max_tokens = body.get("max_tokens", 1024)
+    max_tokens = body.get("max_tokens", 256)
     if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= MAX_CHAT_OUTPUT_TOKENS:
         raise HTTPException(status_code=400, detail=f"max_tokens must be an integer between 1 and {MAX_CHAT_OUTPUT_TOKENS}.")
 
@@ -1097,7 +1115,7 @@ async def tutor_chat(request: Request):
             detail="The local AI model is not configured or is unavailable.",
         )
 
-    endpoint, service_token, llm_model = llm_config
+    endpoint, port_token, service_token, llm_model = llm_config
     user_key = request.headers.get("x-statiq-user-key", "")
     if not re.fullmatch(r"[a-fA-F0-9]{64}", user_key):
         raise HTTPException(status_code=401, detail="An authenticated user context is required.")
@@ -1144,7 +1162,7 @@ async def tutor_chat(request: Request):
                 "POST",
                 endpoint,
                 json=payload,
-                headers={"Accept": "application/json", "Authorization": f"Bearer {service_token}", "X-StatIQ-User-Key": user_key},
+                headers={"Accept": "application/json", "Authorization": f"Bearer {port_token}", "X-StatIQ-LLM-Token": service_token, "X-StatIQ-User-Key": user_key},
             ) as response:
                 if response.status_code != 200:
                     logger.warning("Private model gateway returned HTTP %s", response.status_code)
@@ -1197,7 +1215,7 @@ async def model_status():
         return {"status": "unavailable", "model": None}
     if not llm_config:
         return {"status": "not_configured", "model": None}
-    _, _, model = llm_config
+    _, _, _, model = llm_config
     idle_seconds = bounded_setting("QWEN_IDLE_UNLOAD_SECONDS", 60, 10, 3600)
     if time.monotonic() - _qwen_last_activity >= idle_seconds:
         _qwen_status.update({"status": "unloaded", "loaded": False, "model": model})

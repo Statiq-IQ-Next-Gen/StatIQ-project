@@ -26,6 +26,8 @@ jobs:
           cache: npm
       - run: npm install --global npm@12.0.2
       - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run lint
       - run: npm run typecheck
@@ -48,6 +50,8 @@ jobs:
           cache-dependency-path: statiq-ai-backend/package-lock.json
       - run: npm install --global npm@10.9.9
       - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm run typecheck
       - run: npm run build
       - name: Validate Railway API image packaging
@@ -81,6 +85,8 @@ jobs:
           cache: npm
       - run: npm install --global npm@12.0.2
       - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm run db:health
       - run: npm run db:migrate
       - run: npm run db:validate
@@ -231,7 +237,11 @@ jobs:
             --network statiq-qwen-ci \
             --publish 127.0.0.1:8000:8000 \
             --env ENGINE_API_TOKEN="$ENGINE_TEST_TOKEN" \
-          --env LLM_SERVICE_URL=http://statiq-llm.railway.internal:8080 \
+          --env CI=true \
+            --env LLM_TRANSPORT=ci_local \
+            --env INSTABOX_ENDPOINT_HOSTNAME=statiq-llm.railway.internal \
+            --env INSTABOX_PORT_TOKEN="$LLM_TEST_TOKEN" \
+            --env LLM_SERVICE_URL=http://statiq-llm.railway.internal:8080 \
             --env LLM_SERVICE_TOKEN="$LLM_TEST_TOKEN" \
             --env QWEN_MODEL=qwen3.5:0.8b-q8_0 \
             --env LLM_TIMEOUT_SECONDS=120 \
@@ -245,7 +255,7 @@ jobs:
           engine_token = os.environ["ENGINE_TEST_TOKEN"]
           user_a = hashlib.sha256(b"statiq-ci-user-a").hexdigest()
           user_b = hashlib.sha256(b"statiq-ci-user-b").hexdigest()
-          auth = {"Authorization": f"Bearer {token}"}
+          auth = {"X-StatIQ-LLM-Token": token}
           def ollama_models():
               output = subprocess.check_output(["docker", "exec", "statiq-llm-ci", "curl", "-fsS", "http://127.0.0.1:11434/api/ps"], text=True)
               return json.loads(output).get("models", [])
@@ -410,7 +420,7 @@ jobs:
               except Exception:
                   if attempt == 59: raise
                   time.sleep(2)
-          headers = {"Authorization": f"Bearer {os.environ['LLM_TEST_TOKEN']}"}
+          headers = {"X-StatIQ-LLM-Token": os.environ["LLM_TEST_TOKEN"]}
           headers["X-StatIQ-User-Key"] = hashlib.sha256(b"statiq-ci-user-b").hexdigest()
           request = urllib.request.Request(
               "http://127.0.0.1:8080/v1/chat/completions",
@@ -464,7 +474,11 @@ jobs:
           cache-dependency-path: nextgen-engine/requirements-ingest.txt
       - run: npm install --global npm@12.0.2
       - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm ci --prefix nextgen-engine/rag --omit=dev
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: pip install -r nextgen-engine/requirements-ingest.txt
       - run: python -m pip install pip-audit==2.10.1
       - run: python -m pip_audit -r nextgen-engine/requirements-ingest.txt
