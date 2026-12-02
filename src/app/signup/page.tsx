@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 const ROLES = [
-  { value: "learner", label: "Learner / Officer", desc: "Access assessments & learning paths", color: "#39ff14" },
+  { value: "learner", label: "Independent learner", desc: "Browse courses and build your learning profile", color: "#39ff14" },
 ];
 
 const PERKS = [
