@@ -34,16 +34,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
-  if (
-    session.role === "LEARNER" &&
-    normalizedPath.startsWith("/learner") &&
-    normalizedPath !== "/learner/onboarding" &&
-    !session.employeeId
-  ) {
-    return NextResponse.redirect(new URL("/learner/onboarding", request.url));
-  }
-
   if (pathname.startsWith("/admin") && !["ORG_ADMIN", "SUPER_ADMIN"].includes(session.role)) {
     return NextResponse.redirect(new URL("/learner", request.url));
   }
