@@ -14,12 +14,15 @@ export function verifyPassword(password: string, stored: string) {
     const parts = stored.split(":");
     const salt = parts[1];
     const hash = parts[2];
-    if (!salt || !hash) return false;
-    const test = scryptSync(password, salt, KEYLEN).toString("hex");
-    if (test.length !== hash.length) return false;
-    return timingSafeEqual(Buffer.from(test, "hex"), Buffer.from(hash, "hex"));
+    if (parts.length !== 3 || !salt || !hash || !/^[a-f\d]{32}$/i.test(salt) || !/^[a-f\d]{128}$/i.test(hash)) return false;
+    try {
+      const test = scryptSync(password, salt, KEYLEN).toString("hex");
+      return timingSafeEqual(Buffer.from(test, "hex"), Buffer.from(hash, "hex"));
+    } catch {
+      return false;
+    }
   }
-  return stored === password;
+  return false;
 }
 
 export async function checkPassword(password: string, stored: string) {

@@ -15,30 +15,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-const demos = [
-  {
-    email: "learner@statiq.demo",
-    role: "Learner",
-    name: "Ananya Sharma",
-    dept: "Economic Statistics Division",
-    color: "#39ff14",
-  },
-  {
-    email: "trainer@statiq.demo",
-    role: "Trainer",
-    name: "Ravi Menon",
-    dept: "NSSTA Training Faculty",
-    color: "#d05bff",
-  },
-  {
-    email: "admin@statiq.demo",
-    role: "Admin",
-    name: "Kavita Iyer",
-    dept: "MoSPI IT Division",
-    color: "#55f2ff",
-  },
-];
-
 const STATS = [
   { icon: Activity, value: "200+", label: "Competency Domains" },
   { icon: BookOpen, value: "1,200+", label: "iGOT Courses" },
@@ -59,8 +35,8 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get("redirect");
-  const [email, setEmail] = useState("learner@statiq.demo");
-  const [password, setPassword] = useState("demo123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -75,34 +51,6 @@ function LoginForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
-      });
-      const data = await response.json().catch(() => ({}));
-      setPending(false);
-      if (!response.ok) {
-        const message =
-          typeof data.error === "string"
-            ? data.error
-            : data.error?.message ?? "Sign-in failed.";
-        setError(message);
-        return;
-      }
-      window.location.href = redirectUrl || ((data.redirect ?? data.data?.redirect ?? "/learner") as string);
-    } catch {
-      setPending(false);
-      setError("Could not reach the sign-in service. Is the app running?");
-    }
-  }
-
-  async function loginAsDemo(demoEmail: string) {
-    setEmail(demoEmail);
-    setPassword("demo123");
-    setPending(true);
-    setError("");
-    try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: demoEmail, password: "demo123" }),
       });
       const data = await response.json().catch(() => ({}));
       setPending(false);
@@ -218,14 +166,6 @@ function LoginForm() {
             </p>
           </div>
 
-          {/* Demo hint */}
-          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-primary-container/8 border border-primary-container/20">
-            <Zap className="w-4 h-4 text-primary-container mt-0.5 shrink-0" />
-            <p className="text-xs text-on-surface-variant leading-relaxed">
-              <span className="text-primary-container font-medium">Demo mode:</span> Click a role below to instantly log in with a pre-configured synthetic profile.
-            </p>
-          </div>
-
           {/* Form */}
           <form onSubmit={onSubmit} className="space-y-5">
             {/* Email field */}
@@ -321,59 +261,9 @@ function LoginForm() {
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="flex items-center gap-4">
-            <div className="flex-1 h-px bg-white/8" />
-            <span className="text-xs text-on-surface-variant/40 font-label-caps">OR SELECT DEMO ACCOUNT</span>
-            <div className="flex-1 h-px bg-white/8" />
-          </div>
-
-          {/* Demo account cards */}
-          <div className="space-y-2.5">
-            {demos.map((demo) => (
-              <button
-                type="button"
-                key={demo.email}
-                onClick={() => loginAsDemo(demo.email)}
-                className="w-full glass-panel glass-panel-interactive rounded-xl px-5 py-4 text-left flex items-center gap-4 group"
-                style={{
-                  borderColor: email === demo.email ? `${demo.color}40` : undefined,
-                  background: email === demo.email ? `${demo.color}08` : undefined,
-                }}
-              >
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold font-label-caps shrink-0 transition-all"
-                  style={{
-                    background: `${demo.color}18`,
-                    border: `1px solid ${demo.color}30`,
-                    color: demo.color,
-                  }}
-                >
-                  {demo.role.slice(0, 2).toUpperCase()}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-on-surface">{demo.name}</span>
-                    <span
-                      className="text-xs font-label-caps px-2 py-0.5 rounded-full"
-                      style={{ color: demo.color, background: `${demo.color}15`, border: `1px solid ${demo.color}25` }}
-                    >
-                      {demo.role}
-                    </span>
-                  </div>
-                  <div className="text-xs text-on-surface-variant mt-0.5">{demo.dept}</div>
-                  <div className="text-xs text-on-surface-variant/50 mt-0.5 font-label-caps">{demo.email}</div>
-                </div>
-                {email === demo.email && (
-                  <span style={{ color: demo.color }} className="text-xs font-label-caps shrink-0">SELECTED</span>
-                )}
-              </button>
-            ))}
-          </div>
-
           {/* Footer */}
           <p className="text-center text-xs text-on-surface-variant/40 font-label-caps pt-2">
-            SIH 2026 · MoSPI · SYNTHETIC DEMO DATA
+            Secure role-based access
           </p>
         </div>
       </div>

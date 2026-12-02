@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
-import { getSession } from "@/lib/auth/session";
+import { canAccess, getSession, redirectForRole } from "@/lib/auth/session";
 
 export default async function AdminLayout({
   children,
@@ -9,6 +9,7 @@ export default async function AdminLayout({
 }) {
   const session = await getSession();
   if (!session) redirect("/login");
+  if (!canAccess(session.role, "admin")) redirect(redirectForRole(session.role));
   return (
     <AppShell session={session} area="admin">
       {children}

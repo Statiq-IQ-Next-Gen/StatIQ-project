@@ -1,157 +1,87 @@
-import { NextResponse } from 'next/server';
-import { db } from '@/db/store';
-import { getSession } from '@/lib/auth/session';
-import { getNextgenEngineUrl } from '@/lib/nextgen-url';
+import { NextResponse } from "next/server";
+import { hasDb } from "@/db/client";
+import { getSession } from "@/lib/auth/session";
+import { getNextgenEngineUrl } from "@/lib/nextgen-url";
+import { loadMySqlRecommendationData, mapRecommendationsToAvailableCourses } from "@/lib/recommendations/mysql-live-data";
 
-const APPLICATION_TO_RESEARCH: Record<string, string> = {
-  'c-survey': 'STAT001',
-  'c-sampling': 'STAT002',
-  'c-na': 'STAT003',
-  'c-price': 'STAT004',
-  'c-labour': 'STAT005',
-  'c-quality': 'STAT006',
-  'c-python': 'TECH001',
-  'c-r': 'TECH002',
-  'c-sql': 'TECH003',
-  'c-viz': 'TECH004',
-  'c-aiml': 'TECH005',
-  'c-api': 'TECH006',
-  'c-cyber': 'DIG001',
-  'c-privacy': 'DIG002',
-  'c-dgov': 'DIG003',
-  'c-comm': 'BEH001',
-  'c-lead': 'BEH002',
-  'c-coord': 'BEH003',
-};
-
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const session = await getSession();
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (session.role !== "LEARNER") return NextResponse.json({ error: "Learner account required" }, { status: 403 });
+    if (!hasDb()) return NextResponse.json({ error: "Learner data is unavailable" }, { status: 503 });
 
-    const employee = db.resolveEmployeeForSession(session);
-    if (!employee) return NextResponse.json({ error: 'Employee not found' }, { status: 404 });
+    const data = await loadMySqlRecommendationData(session.id);
+    if (!data) return NextResponse.json({ error: "Learner profile is not linked to an employee record" }, { status: 404 });
+    if (!data.targetRole) return NextResponse.json({ error: "Choose a configured target role before viewing skill gaps" }, { status: 409 });
 
-    const competencies = db.listCompetencies();
-    const employeeCompetencies = db.listEmployeeCompetencies(employee.id);
-    const roleCompetencies = db.listRoleCompetencies(employee.targetRoleId);
-    const categories = db.listCategories();
-
-    const liveCompetencies = competencies.map((competency) => {
-      const current = employeeCompetencies.find(item => item.competencyId === competency.id);
-      const requirement = roleCompetencies.find(item => item.competencyId === competency.id);
-      const category = categories.find(c => c.id === competency.categoryId);
-
-      const currentScore = current?.score ?? 0;
-      const requiredScore = requirement?.requiredScore ?? 0;
-      const gap = Math.max(0, requiredScore - currentScore);
-
-      return {
-        competencyId: competency.id,
-        competency: competency.name,
-        domain: category?.name || 'Official Statistics',
-        currentScore,
-        requiredScore,
-        gap,
-        roleWeight: requirement?.weight ?? 0,
-        priorityScore: gap * (requirement?.weight ?? 0) * (competency.defaultTargetLevel / 100),
-        inTargetRole: Boolean(requirement),
-        researchCompetencyId: APPLICATION_TO_RESEARCH[competency.id] ?? null,
-      };
-    }).filter(item => item.inTargetRole);
-
-    let engineRecommendations = [];
-    try {
-      const enrollments = db.listEnrollments(employee.id);
-      const learningHistory = enrollments.map(e => ({
-        course_id: e.courseId,
-        status: e.status,
-        progress_percent: e.progressPercent,
-        learning_hours: e.learningHours,
-        enrolled_at: e.enrolledAt,
-        completed_at: e.completedAt ?? null,
-      }));
-
-      const engineResponse = await fetch(`${getNextgenEngineUrl()}/api/v1/live-recommendations`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          ...(process.env.NEXTGEN_ENGINE_TOKEN
-            ? { Authorization: `Bearer ${process.env.NEXTGEN_ENGINE_TOKEN}` }
-            : {}),
-        },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({
-          learner_id: employee.id,
-          role: employee.targetRoleId,
-          competencies: liveCompetencies,
-          learning_history: learningHistory,
-          limit: 10,
-        }),
-      });
-
-      if (engineResponse.ok) {
-        engineRecommendations = await engineResponse.json();
+    let recommendationList: Array<Record<string, unknown>> = [];
+    const token = process.env.NEXTGEN_ENGINE_TOKEN;
+    if (token) {
+      try {
+        const response = await fetch(`${getNextgenEngineUrl()}/api/v1/live-recommendations`, {
+          method: "POST",
+          headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          cache: "no-store",
+          signal: AbortSignal.timeout(15_000),
+          body: JSON.stringify({
+            learner_id: data.employee.id,
+            role: data.targetRole.id,
+            competencies: data.competencies,
+            learning_history: data.history,
+            assessment_history: data.assessmentHistory,
+            limit: 10,
+          }),
+        });
+        if (response.ok) {
+          const engineResult = await response.json();
+          const mapped = mapRecommendationsToAvailableCourses(engineResult, data.catalog, data.history) as { recommendations?: Array<Record<string, unknown>> };
+          recommendationList = mapped.recommendations ?? [];
+        }
+      } catch {
+        // Verified SQL gaps remain useful when the private research service is unavailable.
       }
-    } catch (err) {
-      console.error('Next Gen engine unavailable', err);
     }
 
-    const gaps = liveCompetencies.map(c => {
-      let rec = null;
-      if (c.gap > 0) {
-        const match = engineRecommendations.find((r: any) => 
-          r.application_competency_id === c.competencyId || 
-          r.research_competency_id === c.researchCompetencyId ||
-          r.competency.toLowerCase() === c.competency.toLowerCase()
-        );
-        if (match) rec = match;
-      }
-
-      let priority = 1;
-      if (c.gap > 0) {
-        priority = c.gap > 30 ? 3 : c.gap > 10 ? 2 : 1;
-      }
-
+    const gaps = data.competencies.map((competency) => {
+      const match = recommendationList.find((recommendation) =>
+        recommendation.application_competency_id === competency.competencyId
+        || recommendation.research_competency_id === competency.researchCompetencyId,
+      );
+      const gap = Math.max(0, competency.requiredScore - competency.currentScore);
       return {
-        competencyId: c.competencyId,
-        name: c.competency,
-        domain: c.domain,
-        currentScore: Math.round(c.currentScore),
-        targetScore: Math.round(c.requiredScore),
-        gap: Math.round(c.gap),
-        priority,
-        priorityScore: c.priorityScore,
-        recommendation: rec ? {
-          researchCourseId: rec.course_id,
-          researchCourseTitle: rec.course_title,
-          finalScore: rec.final_score,
-          reason: rec.reason || `Directly addresses the ${c.competency} competency gap.`,
-          originalRec: rec
-        } : null
+        competencyId: competency.competencyId,
+        name: competency.competency,
+        domain: "Role competency",
+        currentScore: Math.round(competency.currentScore),
+        targetScore: Math.round(competency.requiredScore),
+        gap: Math.round(gap),
+        priority: gap > 30 ? 3 : gap > 10 ? 2 : gap > 0 ? 1 : 0,
+        priorityScore: competency.priorityScore,
+        recommendation: match ? {
+          courseId: match.course_id,
+          courseTitle: match.course_title,
+          researchCourseId: match.research_course_id,
+          finalScore: match.final_score,
+          reason: match.recommendation_reason ?? match.reason,
+        } : null,
       };
     });
 
-    const topGaps = gaps.filter(g => g.gap > 0).sort((a,b) => b.gap - a.gap).slice(0, 3).map(g => g.name);
-    let explanation = `Your verified competency scores demonstrate strong alignment with your target role. Continue taking advanced microdata validations to maintain subject mastery.`;
-    if (topGaps.length > 0) {
-       explanation = `To advance toward ${db.getRole(employee.targetRoleId)?.name || 'your target role'}, prioritize addressing key gaps in: ${topGaps.join(', ')}. Completing recommended learning resources will directly elevate your verified role readiness.`;
-    }
+    const topGaps = gaps.filter((gap) => gap.gap > 0).sort((a, b) => b.gap - a.gap).slice(0, 3).map((gap) => gap.name);
+    const explanation = topGaps.length
+      ? `To advance toward ${data.targetRole.title}, prioritize addressing these competency gaps: ${topGaps.join(", ")}.`
+      : `Your MySQL competency scores currently meet the configured requirements for ${data.targetRole.title}.`;
 
     return NextResponse.json({
       success: true,
-      learner: {
-        id: employee.id,
-        name: employee.name,
-        designation: employee.designation,
-        targetRoleId: employee.targetRoleId
-      },
+      learner: { id: data.employee.id, name: data.employee.name, designation: data.employee.designation, targetRoleId: data.targetRole.id },
       gaps,
-      explanation
+      explanation,
+      metadata: { source: "MySQL learner profile and competency records", assessmentHistoryCount: data.assessmentHistory.length },
     });
-  } catch (error) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  } catch {
+    console.error("NextGen skill gap API failed");
+    return NextResponse.json({ error: "Could not load learner skill gaps" }, { status: 500 });
   }
 }

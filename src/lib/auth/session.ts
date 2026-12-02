@@ -4,6 +4,7 @@ import { users, sessions } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { SESSION_COOKIE, signSession, verifySessionToken } from "@/lib/auth/token";
 import type { Role, SessionUser } from "@/types/domain";
+import { isAccountActive } from "@/lib/auth/account-status";
 
 export async function createSession(user: SessionUser) {
   const token = await signSession(user);
@@ -76,12 +77,12 @@ export async function getSession(): Promise<SessionUser | null> {
       if (!activeSession || activeSession.userId !== sessionUser.id || activeSession.expiresAt <= new Date()) return null;
 
       const [account] = await db
-        .select({ role: users.role, status: users.status, email: users.email })
+        .select({ role: users.role, status: users.status, isActive: users.isActive, email: users.email })
         .from(users)
         .where(eq(users.id, sessionUser.id))
         .limit(1);
       const validRoles: Role[] = ["LEARNER", "TRAINER", "CONTENT_MANAGER", "ORG_ADMIN", "SUPER_ADMIN"];
-      if (!account || account.status !== "ACTIVE" || !validRoles.includes(account.role as Role)) return null;
+      if (!isAccountActive(account) || !validRoles.includes(account.role as Role)) return null;
       return { ...sessionUser, email: account.email, role: account.role as Role };
     } catch {
       return null;
@@ -122,7 +123,7 @@ export function canAccess(role: Role, area: "learner" | "trainer" | "admin") {
       role === "ORG_ADMIN" ||
       role === "SUPER_ADMIN"
     );
-  return true;
+  return role === "LEARNER";
 }
 
 export async function requireSession() {

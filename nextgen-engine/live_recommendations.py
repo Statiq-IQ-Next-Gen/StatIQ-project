@@ -329,11 +329,17 @@ def generate_live_recommendations(
         if not application_id:
             continue
 
-        research_id = APPLICATION_TO_RESEARCH.get(
+        requested_research_id = str(
+            item.get("researchCompetencyId", "")
+        ).strip()
+        research_id = requested_research_id or APPLICATION_TO_RESEARCH.get(
             application_id
         )
 
-        if not research_id:
+        # Production MySQL competency IDs may be UUIDs rather than the demo
+        # application's c-* IDs. Accept only IDs present in the checked-in
+        # research metadata so the application mapping remains bounded.
+        if not research_id or research_id not in metadata:
             continue
 
         try:

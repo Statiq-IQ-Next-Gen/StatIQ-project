@@ -1,6 +1,6 @@
 import { getDb, hasDb } from "@/db/client";
 import { tutorConversations, tutorMessages } from "@/db/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, inArray } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface StoredMessage {
@@ -33,29 +33,33 @@ export const tutorStore = globalForTutor.__statiq_tutor_store || new Map<string,
 globalForTutor.__statiq_tutor_store = tutorStore;
 
 export async function getConversationsForUser(userId: string = "default"): Promise<StoredConversation[]> {
-  // If memory store is empty and MySQL is available, hydrate from MySQL
-  if (tutorStore.size === 0 && hasDb()) {
+  if (hasDb()) {
     try {
       const db = getDb();
       const rows = await db
         .select()
         .from(tutorConversations)
-        .orderBy(desc(tutorConversations.updatedAt));
+        .where(eq(tutorConversations.userId, userId))
+        .orderBy(desc(tutorConversations.updatedAt))
+        .limit(50);
 
-      for (const row of rows) {
-        const msgs = await db
-          .select()
-          .from(tutorMessages)
-          .where(eq(tutorMessages.conversationId, row.id))
-          .orderBy(tutorMessages.createdAt);
-
+      const messages = rows.length ? await db.select().from(tutorMessages)
+        .where(inArray(tutorMessages.conversationId, rows.map((row) => row.id)))
+        .orderBy(tutorMessages.createdAt) : [];
+      const messagesByConversation = new Map<string, typeof messages>();
+      for (const message of messages) {
+        const existing = messagesByConversation.get(message.conversationId) ?? [];
+        existing.push(message);
+        messagesByConversation.set(message.conversationId, existing);
+      }
+      const conversations = rows.map((row) => {
         const conv: StoredConversation = {
           id: row.id,
           userId: row.userId,
           title: row.title,
           createdAt: row.createdAt ? new Date(row.createdAt).toISOString() : new Date().toISOString(),
           updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : new Date().toISOString(),
-          messages: msgs.map((m) => {
+          messages: (messagesByConversation.get(row.id) ?? []).map((m) => {
             const meta = (m.metadata as any) || {};
             return {
               id: m.id,
@@ -71,8 +75,11 @@ export async function getConversationsForUser(userId: string = "default"): Promi
           }),
         };
         tutorStore.set(row.id, conv);
-      }
+        return conv;
+      });
+      return conversations;
     } catch (err) {
+      if (process.env.NODE_ENV === "production") throw new Error("TUTOR_STORE_UNAVAILABLE");
       console.error("Hydrating tutor store from MySQL error:", err);
     }
   }
@@ -89,7 +96,8 @@ export async function getConversationsForUser(userId: string = "default"): Promi
 export async function getConversationById(id: string, userId?: string): Promise<StoredConversation | null> {
   const inMemory = tutorStore.get(id);
   if (inMemory) {
-    return !userId || inMemory.userId === userId ? inMemory : null;
+    if (userId && inMemory.userId !== userId) return null;
+    if (!hasDb() || process.env.NODE_ENV !== "production") return inMemory;
   }
 
   if (hasDb()) {
@@ -98,7 +106,9 @@ export async function getConversationById(id: string, userId?: string): Promise<
       const [row] = await db
         .select()
         .from(tutorConversations)
-        .where(eq(tutorConversations.id, id))
+        .where(userId
+          ? and(eq(tutorConversations.id, id), eq(tutorConversations.userId, userId))
+          : eq(tutorConversations.id, id))
         .limit(1);
 
       if (row) {
@@ -134,6 +144,7 @@ export async function getConversationById(id: string, userId?: string): Promise<
         return conv;
       }
     } catch (err) {
+      if (process.env.NODE_ENV === "production") throw new Error("TUTOR_STORE_UNAVAILABLE");
       console.error("Fetching tutor conversation from MySQL error:", err);
     }
   }
@@ -141,7 +152,8 @@ export async function getConversationById(id: string, userId?: string): Promise<
   return null;
 }
 
-export function createConversation(id: string, title: string = "New Conversation", userId: string = "default"): StoredConversation {
+export async function createConversation(id: string, title: string = "New Conversation", userId: string = "default"): Promise<StoredConversation> {
+  if (process.env.NODE_ENV === "production" && !hasDb()) throw new Error("TUTOR_STORE_UNAVAILABLE");
   const existing = tutorStore.get(id);
   if (existing) return existing;
 
@@ -153,24 +165,24 @@ export function createConversation(id: string, title: string = "New Conversation
     updatedAt: new Date().toISOString(),
     messages: [],
   };
-  tutorStore.set(id, newConv);
-
   if (hasDb()) {
-    getDb()
-      .insert(tutorConversations)
-      .values({
+    try {
+      await getDb().insert(tutorConversations).values({
         id,
         userId,
         title,
         createdAt: new Date(),
         updatedAt: new Date(),
-      })
-      .onDuplicateKeyUpdate({
+      }).onDuplicateKeyUpdate({
         set: { title, updatedAt: new Date() },
       })
-      .catch((err) => console.error("MySQL createConversation error:", err));
+    } catch (err) {
+      if (process.env.NODE_ENV === "production") throw new Error("TUTOR_STORE_UNAVAILABLE");
+      console.error("MySQL createConversation error:", err);
+    }
   }
 
+  tutorStore.set(id, newConv);
   return newConv;
 }
 
@@ -185,60 +197,53 @@ export async function addMessageToConversation(
   }
   if (!conv) {
     const title = message.role === "user" ? (message.content.length > 40 ? message.content.slice(0, 37) + "..." : message.content) : "New Conversation";
-    conv = createConversation(conversationId, title, userId);
+    conv = await createConversation(conversationId, title, userId);
   }
 
-  // Update title if it's the first user message
-  if (message.role === "user" && (conv.title === "New Conversation" || conv.messages.length === 0)) {
-    conv.title = message.content.length > 40 ? message.content.slice(0, 37) + "..." : message.content;
-  }
+  const nextTitle = message.role === "user" && (conv.title === "New Conversation" || conv.messages.length === 0)
+    ? (message.content.length > 40 ? message.content.slice(0, 37) + "..." : message.content)
+    : conv.title;
 
   const fullMsg: StoredMessage = {
     ...message,
     createdAt: message.createdAt || new Date().toISOString(),
   };
 
-  conv.messages.push(fullMsg);
-  conv.updatedAt = new Date().toISOString();
-  tutorStore.set(conversationId, conv);
-
   if (hasDb()) {
     try {
       const db = getDb();
-      await db
-        .insert(tutorConversations)
-        .values({
+      await db.transaction(async (transaction) => {
+        await transaction.insert(tutorConversations).values({
           id: conversationId,
           userId,
-          title: conv.title,
+          title: nextTitle,
           updatedAt: new Date(),
-        })
-        .onDuplicateKeyUpdate({
-          set: {
-            title: conv.title,
-            updatedAt: new Date(),
+        }).onDuplicateKeyUpdate({ set: { title: nextTitle, updatedAt: new Date() } });
+        await transaction.insert(tutorMessages).values({
+          id: message.id || randomUUID(),
+          conversationId,
+          role: message.role,
+          content: message.content,
+          metadata: {
+            sources: message.sources,
+            engineLabel: message.engineLabel,
+            provider: message.provider,
+            failoverOccurred: message.failoverOccurred,
+            failoverReason: message.failoverReason,
           },
+          createdAt: new Date(),
         });
-
-      await db.insert(tutorMessages).values({
-        id: message.id || randomUUID(),
-        conversationId,
-        role: message.role,
-        content: message.content,
-        metadata: {
-          sources: message.sources,
-          engineLabel: message.engineLabel,
-          provider: message.provider,
-          failoverOccurred: message.failoverOccurred,
-          failoverReason: message.failoverReason,
-        },
-        createdAt: new Date(),
       });
     } catch (err) {
+      if (process.env.NODE_ENV === "production") throw new Error("TUTOR_STORE_UNAVAILABLE");
       console.error("Failed to persist tutor message to MySQL:", err);
     }
   }
 
+  conv.title = nextTitle;
+  conv.messages.push(fullMsg);
+  conv.updatedAt = new Date().toISOString();
+  tutorStore.set(conversationId, conv);
   return conv;
 }
 

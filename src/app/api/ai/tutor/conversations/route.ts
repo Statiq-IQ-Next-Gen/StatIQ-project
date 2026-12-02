@@ -12,6 +12,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (session.role !== "LEARNER") return NextResponse.json({ error: "Learner account required" }, { status: 403 });
 
   const userId = session.id || session.email;
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -32,13 +33,14 @@ export async function POST(req: Request) {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (session.role !== "LEARNER") return NextResponse.json({ error: "Learner account required" }, { status: 403 });
 
   const userId = session.id || session.email;
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const id = randomUUID();
   const title = "New Conversation";
 
-  const conversation = createConversation(id, title, userId);
+  const conversation = await createConversation(id, title, userId);
 
   return NextResponse.json({
     conversation: {
@@ -54,6 +56,7 @@ export async function DELETE() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (session.role !== "LEARNER") return NextResponse.json({ error: "Learner account required" }, { status: 403 });
 
   const userId = session.id || session.email;
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

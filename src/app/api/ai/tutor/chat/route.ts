@@ -10,6 +10,7 @@ export async function POST(request: Request) {
   const session = await getSession();
   const userId = session?.id || session?.email;
   if (!session || !userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (session.role !== "LEARNER") return NextResponse.json({ error: "Learner account required" }, { status: 403 });
   const limit = consumeRateLimit(`tutor:${userId}`, 10, 60_000);
   if (!limit.allowed) return NextResponse.json({ error: "Please wait before sending another tutor question." }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
 
@@ -31,7 +32,12 @@ export async function POST(request: Request) {
   if (conversationId.length > 64 || !/^[A-Za-z0-9_-]+$/.test(conversationId)) {
     return NextResponse.json({ error: "Invalid conversation identifier." }, { status: 400 });
   }
-  const existing = await getConversationById(conversationId);
+  let existing;
+  try {
+    existing = await getConversationById(conversationId, userId);
+  } catch {
+    return NextResponse.json({ status: "unavailable", error: "Conversation storage is temporarily unavailable." }, { status: 503 });
+  }
   if (existing && existing.userId !== userId) {
     return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
   }
