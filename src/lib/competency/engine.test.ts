@@ -44,11 +44,11 @@ describe("competency engine", () => {
   it("updates competency with configurable evidence weight", () => {
     expect(
       updateCompetencyScore({
-        oldScore: 60,
+        oldScore: 50,
         assessmentScore: 80,
         assessmentWeight: 0.4,
       }),
-    ).toBeCloseTo(68);
+    ).toBeCloseTo(62);
   });
 
   it("adapts question difficulty", () => {

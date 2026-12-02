@@ -6,6 +6,17 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from live_recommendations import generate_live_recommendations
+from research.algorithms.gap_detection import build_current_competencies
+
+
+class ResearchGapBaselineTests(unittest.TestCase):
+    def test_current_score_averages_pre_assessment_scores(self):
+        result = build_current_competencies([
+            {"assessment_type": "PRE", "learner_id": "learner-1", "competency_id": "STAT001", "score": 40},
+            {"assessment_type": "pre", "learner_id": "learner-1", "competency_id": "STAT001", "score": 60},
+            {"assessment_type": "POST", "learner_id": "learner-1", "competency_id": "STAT001", "score": 95},
+        ])
+        self.assertEqual(result["learner-1"]["STAT001"], 50)
 
 
 class LiveRecommendationMappingTests(unittest.TestCase):
