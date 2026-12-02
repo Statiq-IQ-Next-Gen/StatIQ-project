@@ -14,6 +14,8 @@ export function TargetRoleForm({
   const router = useRouter();
   const [value, setValue] = useState(currentId);
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
 
   return (
     <form
@@ -21,13 +23,23 @@ export function TargetRoleForm({
       onSubmit={async (event) => {
         event.preventDefault();
         setPending(true);
-        await fetch("/api/employees/me", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ targetRoleId: value }),
-        });
-        setPending(false);
-        router.refresh();
+        setError("");
+        setSaved(false);
+        try {
+          const response = await fetch("/api/employees/me", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ targetRoleId: value }),
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || "Could not save your target role.");
+          setSaved(true);
+          router.refresh();
+        } catch (reason) {
+          setError(reason instanceof Error ? reason.message : "Could not save your target role.");
+        } finally {
+          setPending(false);
+        }
       }}
     >
       <div className="relative flex-1 w-full">
@@ -62,6 +74,8 @@ export function TargetRoleForm({
           </>
         )}
       </button>
+      {error && <p className="text-sm text-error" role="alert">{error}</p>}
+      {saved && <p className="text-sm text-primary-container" role="status">Target role saved. Skill gaps have been recalculated.</p>}
     </form>
   );
 }

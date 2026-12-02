@@ -11,10 +11,12 @@ interface GapItem {
   competencyId: string;
   name: string;
   domain: string;
-  currentScore: number;
+  currentScore: number | null;
   targetScore: number;
-  gap: number;
-  priority: number;
+  gap: number | null;
+  assessed: boolean;
+  priority: number | null;
+  priorityScore: number | null;
   recommendation?: {
     researchCourseId: string;
     researchCourseTitle: string;
@@ -30,6 +32,7 @@ interface LearnerGapsViewProps {
   roles: Array<{ id: string; name: string }>;
   gaps: GapItem[];
   explanation: string;
+  roleReadiness?: number | null;
 }
 
 export function LearnerGapsView({
@@ -38,11 +41,13 @@ export function LearnerGapsView({
   roles,
   gaps,
   explanation,
+  roleReadiness = null,
 }: LearnerGapsViewProps) {
   const { t, tEntity } = useTranslation();
 
-  const highPriority = gaps.filter((g) => g.gap > 0).sort((a, b) => b.priority - a.priority);
-  const strengths = gaps.filter((g) => g.gap === 0);
+  const highPriority = gaps.filter((g) => g.assessed && g.gap !== null && g.gap > 0).sort((a, b) => (b.priorityScore ?? 0) - (a.priorityScore ?? 0));
+  const strengths = gaps.filter((g) => g.assessed && g.gap === 0);
+  const unassessed = gaps.filter((g) => !g.assessed);
 
   return (
     <div className="space-y-8 animate-fade-up pb-24">
@@ -89,7 +94,7 @@ export function LearnerGapsView({
             </div>
             <div>
               <h2 className="font-display text-xl font-bold text-on-surface mb-2">
-                {t("gaps.aiExplanation", "AI Gap Explanation")}
+                {t("gaps.aiExplanation", "Competency Summary")}
               </h2>
               <p className="text-on-surface-variant leading-relaxed text-sm md:text-base whitespace-pre-wrap">
                 {explanation || "Calculating..."}
@@ -98,13 +103,18 @@ export function LearnerGapsView({
           </div>
         </div>
       </div>
+      <section className="glass-panel rounded-2xl p-5" aria-label="Role readiness">
+        <p className="text-xs font-label-caps text-on-surface-variant uppercase tracking-widest">Role readiness</p>
+        <p className="mt-2 text-3xl font-bold text-on-surface">{roleReadiness === null ? "Awaiting assessments" : `${Math.round(roleReadiness)}%`}</p>
+        <p className="mt-1 text-sm text-on-surface-variant">Calculated from assessed required competencies and their configured role weights.</p>
+      </section>
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="glass-panel rounded-2xl p-6 border-t-[3px] border-t-error">
           <div className="flex items-center gap-2 mb-6 text-error">
             <AlertTriangle className="w-5 h-5" />
             <h3 className="font-display text-xl font-bold text-on-surface">
-              {t("gaps.criticalGaps", "Critical Gaps")} ({highPriority.length})
+              {t("gaps.criticalGaps", "Skill Gaps")} ({highPriority.length})
             </h3>
           </div>
           <div className="space-y-4">
@@ -122,11 +132,11 @@ export function LearnerGapsView({
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-on-surface text-lg">{tEntity(g.name)}</span>
                     <span className="text-xs font-label-caps px-2 py-0.5 rounded bg-error/10 text-error font-bold tracking-wider">
-                      HIGH PRIORITY
+                      {g.priority === null ? "PRIORITY UNAVAILABLE" : g.priority === 3 ? "HIGH PRIORITY" : g.priority === 2 ? "MEDIUM PRIORITY" : "LOW PRIORITY"}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm text-on-surface-variant">
-                    <span>{t("gaps.current", "Current")}: <span className="font-bold text-on-surface">{g.currentScore}</span></span>
+                    <span>{t("gaps.current", "Current")}: <span className="font-bold text-on-surface">{g.currentScore ?? "Not assessed"}</span></span>
                     <span>{t("gaps.required", "Required")}: <span className="font-bold text-on-surface">{g.targetScore}</span></span>
                     <span>{t("gaps.gap", "Gap")}: <span className="font-bold text-error">{g.gap}</span></span>
                   </div>
@@ -176,13 +186,20 @@ export function LearnerGapsView({
                 </div>
                 <div className="flex justify-between text-xs text-on-surface-variant">
                   <span>{t("gaps.current", "Current")}: {g.currentScore}</span>
-                  <span>{t("common.score", "Mastery")}: 100%</span>
+                  <span>{t("common.score", "Attainment")}: {g.currentScore === null ? "—" : `${Math.round((g.currentScore / Math.max(1, g.targetScore)) * 100)}%`}</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
       </div>
+      {unassessed.length > 0 && (
+        <section className="glass-panel rounded-2xl p-6" aria-label="Unassessed competencies">
+          <h3 className="font-display text-xl font-bold text-on-surface">Assessment needed ({unassessed.length})</h3>
+          <p className="mt-2 text-sm text-on-surface-variant">These required competencies have no recorded assessment baseline yet. Complete an assessment to calculate a gap.</p>
+          <ul className="mt-4 flex flex-wrap gap-2">{unassessed.map((item) => <li key={item.competencyId} className="rounded-lg bg-surface-container px-3 py-2 text-sm">{tEntity(item.name)} · required {item.targetScore}</li>)}</ul>
+        </section>
+      )}
       <div className="glass-panel rounded-2xl p-6 mt-8 border-t-[3px] border-t-primary relative overflow-hidden">
         <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
            <BrainCircuit className="w-32 h-32 text-primary" />

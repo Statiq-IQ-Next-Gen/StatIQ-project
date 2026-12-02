@@ -476,16 +476,16 @@ export default async function NextGenPage() {
 
           <p className="mt-3 text-sm leading-6 text-slate-600">
             The StatIQ AI Next Gen Engine could not be reached.
-            Make sure the Python service is running on port 8001.
+            Make sure the Python service is running on port 8000.
           </p>
 
           <div className="mt-5 rounded-lg bg-slate-950 p-4 font-mono text-xs text-slate-300">
-            python -m uvicorn main:app --reload --host 127.0.0.1 --port 8001
+            python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
           </div>
 
           <p className="mt-4 text-xs text-slate-500">
             Expected engine:
-            http://127.0.0.1:8001
+            http://127.0.0.1:8000
           </p>
         </div>
       </main>

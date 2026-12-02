@@ -1,15 +1,10 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { getAppBaseUrl } from "@/lib/app-base-url";
-import { db } from "@/db/store";
 import { getSession } from "@/lib/auth/session";
+import { getLiveRecommendationsForLearner } from "@/lib/recommendations/live-service";
 import {
   enrichRecommendationsWithExistingCourses,
   type NextGenRecommendation,
 } from "@/lib/nextgen-course-mapping";
-
-const NEXTGEN_RECOMMENDATIONS_API =
-  "/api/nextgen/recommendations?limit=5";
 
 interface LiveRecommendationResponse {
   success: boolean;
@@ -46,66 +41,6 @@ interface LiveRecommendationResponse {
     learningHistoryCount: number;
     generatedAt: string;
   };
-}
-
-/**
- * Fetch live recommendations through the authenticated
- * Next.js API route.
- *
- * Important:
- * The browser session cookie must be forwarded because
- * /api/nextgen/recommendations is an authenticated endpoint.
- */
-async function getLiveRecommendations(): Promise<
-  LiveRecommendationResponse | null
-> {
-  const baseUrl = getAppBaseUrl();
-
-  try {
-    const requestHeaders = await headers();
-
-    const cookie = requestHeaders.get("cookie");
-
-    const response = await fetch(
-      `${baseUrl}${NEXTGEN_RECOMMENDATIONS_API}`,
-      {
-        method: "GET",
-
-        headers: {
-          Accept: "application/json",
-
-          ...(cookie
-            ? {
-                Cookie: cookie,
-              }
-            : {}),
-        },
-
-        cache: "no-store",
-      }
-    );
-
-    if (!response.ok) {
-      const errorText = await response.text();
-
-      console.error(
-        "Live recommendation request failed:",
-        response.status,
-        errorText
-      );
-
-      return null;
-    }
-
-    return (await response.json()) as LiveRecommendationResponse;
-  } catch (error) {
-    console.error(
-      "Failed to load live recommendations:",
-      error
-    );
-
-    return null;
-  }
 }
 
 function formatScore(
@@ -206,36 +141,9 @@ export default async function NextGenRecommendationsPage() {
   // 2. Resolve the real application employee
   // ----------------------------------------------------------
 
-  const employee =
-    db.resolveEmployeeForSession(session);
+  const result = await getLiveRecommendationsForLearner(session.id, 5);
 
-  if (!employee) {
-    return (
-      <div className="space-y-8 animate-fade-up pb-24">
-        <div className="mx-auto max-w-5xl">
-          <div className="rounded-2xl border border-red-200 bg-white p-8 shadow-sm">
-            <h1 className="text-2xl font-bold text-slate-900">
-              Learner Profile Not Found
-            </h1>
-
-            <p className="mt-3 text-slate-600">
-              Your account is not currently linked to a
-              learner profile.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ----------------------------------------------------------
-  // 3. Get LIVE recommendations
-  // ----------------------------------------------------------
-
-  const liveData =
-    await getLiveRecommendations();
-
-  if (!liveData) {
+  if (!result.ok) {
     return (
       <div className="space-y-8 animate-fade-up pb-24">
         <div className="mx-auto max-w-6xl">
@@ -251,10 +159,7 @@ export default async function NextGenRecommendationsPage() {
                 </h1>
 
                 <p className="mt-3 max-w-2xl text-slate-600">
-                  The live recommendation request could not
-                  be completed. Please make sure you are
-                  logged in and that the Next Gen Python
-                  engine is running on port 8001.
+                  {result.error}. Your account data and the recommendation service are checked separately; opening this page does not start model inference.
                 </p>
               </div>
 
@@ -275,6 +180,7 @@ export default async function NextGenRecommendationsPage() {
   // 4. Map live research recommendations to real courses
   // ----------------------------------------------------------
 
+  const liveData = result.data as unknown as LiveRecommendationResponse;
   const rawRecommendations =
     liveData.recommendations?.recommendations ??
     [];
@@ -357,9 +263,6 @@ export default async function NextGenRecommendationsPage() {
                 {liveData.learner.name}
               </p>
 
-              <p className="mt-1 text-xs text-slate-500">
-                {liveData.learner.id}
-              </p>
             </div>
 
             <div className="rounded-2xl bg-slate-50 p-4">

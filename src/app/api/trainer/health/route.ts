@@ -49,11 +49,16 @@ export async function GET() {
     lastChecked: new Date().toISOString(),
   };
 
-  // 2. NextGen FastAPI (Port 8001)
-  const fastapiProbe = await probeService("http://127.0.0.1:8001/health");
+  // 2. NextGen FastAPI uses the existing private Railway service URL.
+  let fastapiProbe = { connected: false, statusText: "Not configured", latencyMs: 0 };
+  try {
+    fastapiProbe = await probeService(`${getNextgenEngineUrl()}/health`);
+  } catch {
+    // Leave the health status degraded when the private service is not configured.
+  }
   const fastapiStatus = {
     name: "NextGen FastAPI Intelligence Engine",
-    port: 8001,
+    port: 8000,
     status: fastapiProbe.connected ? ("CONNECTED" as const) : ("DISCONNECTED" as const),
     details: fastapiProbe.connected ? "Operational (FRAC & Recommendations active)" : "Service offline (run Terminal 4)",
     latencyMs: fastapiProbe.latencyMs,

@@ -33,11 +33,32 @@ const NAME_TO_RESEARCH: Record<string, string> = {
   communication: "BEH001", leadership: "BEH002", "project management": "BEH003",
 };
 
+// Importance values come from the checked-in research competency metadata.
+// Required proficiency levels and defaultTargetLevel are not importance scores.
+const RESEARCH_IMPORTANCE: Record<string, number> = {
+  STAT001: 5, STAT002: 5, STAT003: 4, STAT004: 4, STAT005: 4, STAT006: 5,
+  TECH001: 5, TECH002: 4, TECH003: 5, TECH004: 4, TECH005: 3, TECH006: 3,
+  DIG001: 4, DIG002: 5, DIG003: 4, BEH001: 4, BEH002: 3, BEH003: 4, BEH004: 4,
+};
+
 const normalized = (value: string | null | undefined) => (value ?? "").trim().toLocaleLowerCase("en");
 const numeric = (value: unknown, fallback = 0) => {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
 };
+
+export function calculateResearchGapPriority(input: {
+  currentScore: number | null;
+  requiredScore: number;
+  roleWeight: number;
+  importance: number | null;
+}) {
+  if (input.currentScore === null || input.importance === null) return { gap: null, priorityScore: null, priority: null };
+  const gap = Math.max(0, input.requiredScore - input.currentScore);
+  const priorityScore = gap * input.roleWeight * input.importance;
+  const priority = priorityScore >= 80 ? 3 : priorityScore >= 40 ? 2 : priorityScore > 0 ? 1 : 0;
+  return { gap, priorityScore, priority };
+}
 
 export async function loadMySqlRecommendationData(userId: string) {
   const database = getDb();
@@ -65,16 +86,18 @@ export async function loadMySqlRecommendationData(userId: string) {
     title: jobRoles.title,
   }).from(jobRoles).where(eq(jobRoles.organizationId, employee.organizationId));
   const requestedRole = careerGoal?.targetRole?.trim() || employee.careerGoal?.trim() || "";
-  const careerGoalRole = requestedRole
-    ? organizationRoles.find((role) => normalized(role.title) === normalized(requestedRole))
-    : undefined;
+  const matchingTargetRoles = requestedRole
+    ? organizationRoles.filter((role) => normalized(role.title) === normalized(requestedRole))
+    : [];
+  const careerGoalRole = matchingTargetRoles.length === 1 ? matchingTargetRoles[0] : undefined;
   const targetRole = requestedRole
     ? careerGoalRole
     : organizationRoles.find((role) => role.id === employee.jobRoleId);
-  if (!targetRole) return { employee, targetRole: null, competencies: [], history: [], assessmentHistory: [], catalog: [] };
+  const currentRole = organizationRoles.find((role) => role.id === employee.jobRoleId) ?? null;
+  if (!targetRole) return { employee, currentRole, targetRole: null, roles: organizationRoles, roleRequirementsConfigured: false, competencies: [], history: [], assessmentHistory: [], catalog: [] };
 
   const [competencyRows, employeeScores, requirements, enrollmentRows, attempts, catalog] = await Promise.all([
-    database.select({ id: competencies.id, name: competencies.name, defaultTargetLevel: competencies.defaultTargetLevel })
+    database.select({ id: competencies.id, name: competencies.name })
       .from(competencies),
     database.select({ competencyId: employeeCompetencies.competencyId, score: employeeCompetencies.currentScore,
       targetLevel: employeeCompetencies.targetLevel, confidence: employeeCompetencies.confidenceScore,
@@ -104,28 +127,49 @@ export async function loadMySqlRecommendationData(userId: string) {
     const requirement = requirementsById.get(competency.id);
     if (!requirement) return [];
     const current = scoresById.get(competency.id);
-    const currentScore = current?.score ?? 0;
+    const assessed = Boolean(current?.lastAssessedAt);
+    const currentScore = assessed && current ? numeric(current.score, 0) : null;
     const requiredScore = requirement.requiredLevel;
     const researchCompetencyId = APPLICATION_TO_RESEARCH[competency.id] ?? NAME_TO_RESEARCH[normalized(competency.name)];
+    const importance = researchCompetencyId ? RESEARCH_IMPORTANCE[researchCompetencyId] ?? null : null;
+    const { gap, priorityScore, priority } = calculateResearchGapPriority({
+      currentScore,
+      requiredScore,
+      roleWeight: numeric(requirement.weight, 1),
+      importance,
+    });
     return [{
       competencyId: competency.id,
       competency: competency.name,
       currentScore,
       requiredScore,
-      gap: Math.max(0, requiredScore - currentScore),
+      gap,
+      assessed,
       roleWeight: numeric(requirement.weight, 1),
-      priorityScore: Math.max(0, requiredScore - currentScore) * numeric(requirement.weight, 1) * (competency.defaultTargetLevel / 100),
+      importance,
+      priorityScore,
+      priority,
       confidence: numeric(current?.confidence, 0),
       lastAssessedAt: current?.lastAssessedAt?.toISOString() ?? null,
-      targetLevel: current?.targetLevel ?? competency.defaultTargetLevel,
+      targetLevel: current?.targetLevel ?? requirement.requiredLevel,
       inTargetRole: true,
       researchCompetencyId: researchCompetencyId ?? null,
     }];
   });
+  const assessedRoleWeight = liveCompetencies
+    .filter((item) => item.assessed)
+    .reduce((sum, item) => sum + item.roleWeight, 0);
+  const roleReadiness = liveCompetencies.length > 0 && liveCompetencies.every((item) => item.assessed) && assessedRoleWeight > 0
+    ? liveCompetencies.reduce((sum, item) => sum + Math.min((item.currentScore ?? 0) / Math.max(item.requiredScore, 1), 1) * item.roleWeight, 0) / assessedRoleWeight * 100
+    : null;
 
   return {
     employee,
+    currentRole,
     targetRole,
+    roles: organizationRoles,
+    roleRequirementsConfigured: requirements.length > 0,
+    roleReadiness,
     competencies: liveCompetencies,
     history: enrollmentRows.map((row) => ({
       course_id: row.courseId,
