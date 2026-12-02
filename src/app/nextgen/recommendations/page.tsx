@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth/session";
 import { getLiveRecommendationsForLearner } from "@/lib/recommendations/live-service";
-import {
-  enrichRecommendationsWithExistingCourses,
-  type NextGenRecommendation,
-} from "@/lib/nextgen-course-mapping";
+import type { NextGenRecommendation } from "@/lib/nextgen-course-mapping";
 
 interface LiveRecommendationResponse {
   success: boolean;
@@ -164,10 +161,10 @@ export default async function NextGenRecommendationsPage() {
               </div>
 
               <Link
-                href="/learner/courses"
-                className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                href={result.error.toLocaleLowerCase("en").includes("target role") ? "/learner/onboarding" : result.error.toLocaleLowerCase("en").includes("assessment") ? "/learner/assessments" : "/learner/courses"}
+                className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
               >
-                Browse Courses
+                {result.error.toLocaleLowerCase("en").includes("target role") ? "Choose a target role" : result.error.toLocaleLowerCase("en").includes("assessment") ? "Check assessments" : "Browse courses"}
               </Link>
             </div>
           </div>
@@ -185,20 +182,20 @@ export default async function NextGenRecommendationsPage() {
     liveData.recommendations?.recommendations ??
     [];
 
-  const recommendations =
-    enrichRecommendationsWithExistingCourses(
-      rawRecommendations
-    );
+  // The authenticated live service has already joined each research result
+  // to an available MySQL course. Preserve that real application course ID.
+  const recommendations = rawRecommendations.map((item) => ({
+    ...item,
+    existingCourseId: item.existingCourseId ?? item.course_id,
+    availableInCatalogue: true,
+  }));
 
   const availableRecommendations =
     recommendations.filter(
       (item) => item.existingCourseId
     );
 
-  const unavailableRecommendations =
-    recommendations.filter(
-      (item) => !item.existingCourseId
-    );
+  const unavailableRecommendations: NextGenRecommendation[] = [];
 
   return (
       <div className="space-y-8 animate-fade-up pb-24">

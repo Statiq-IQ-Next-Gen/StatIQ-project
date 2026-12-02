@@ -2,11 +2,79 @@ import { db } from "@/db/store";
 import { getSession } from "@/lib/auth/session";
 import { Notice } from "@/components/app-shell";
 import { LearnerAssessmentsView } from "@/components/learner/learner-assessments-view";
+import { redirect } from "next/navigation";
+import { getDb, hasDb } from "@/db/client";
+import { LearnerWorkspaceState } from "@/components/learner/learner-workspace-state";
+import { ProductionAssessmentCatalogue, type ProductionAssessment } from "@/components/learner/production-assessment-catalogue";
+import { assessmentQuestions, assessments, competencies as competencyTable, employees, questions } from "@/db/schema";
+import { and, eq, isNull, or } from "drizzle-orm";
+import { alias } from "drizzle-orm/mysql-core";
+import { loadMySqlRecommendationData } from "@/lib/recommendations/mysql-live-data";
 
 export const dynamic = "force-dynamic";
 
 export default async function AssessmentsIndex() {
   const session = await getSession();
+  if (!session) redirect("/login");
+  if (session.role !== "LEARNER") redirect("/unauthorized");
+  if (hasDb()) {
+    try {
+      const learner = await loadMySqlRecommendationData(session.id);
+      if (!learner) return <LearnerWorkspaceState title="Learner profile unavailable" description="Your learner profile is not linked to a MySQL employee record, so assessments cannot be scoped safely." />;
+      const db = getDb();
+      const assessmentCreator = alias(employees, "assessment_creator");
+      const rows = await db.select({
+        id: assessments.id,
+        title: assessments.title,
+        description: assessments.description,
+        competencyId: assessments.competencyId,
+        competencyName: competencyTable.name,
+        timeLimitMinutes: assessments.timeLimitMinutes,
+        questionId: questions.id,
+        prompt: questions.prompt,
+        options: questions.options,
+        correctOptionId: questions.correctOptionId,
+      }).from(assessments)
+        .innerJoin(assessmentQuestions, eq(assessmentQuestions.assessmentId, assessments.id))
+        .innerJoin(questions, eq(questions.id, assessmentQuestions.questionId))
+        .innerJoin(competencyTable, eq(competencyTable.id, questions.competencyId))
+        .leftJoin(assessmentCreator, eq(assessmentCreator.id, assessments.createdByEmployeeId))
+        .where(and(
+          eq(questions.reviewStatus, "APPROVED"),
+          eq(questions.competencyId, assessments.competencyId),
+          or(isNull(assessments.createdByEmployeeId), eq(assessmentCreator.organizationId, learner.employee.organizationId)),
+        ));
+      const targetCompetencies = new Set(learner.competencies.map((item) => item.competencyId));
+      const grouped = new Map<string, ProductionAssessment & { validQuestionIds: Set<string> }>();
+      for (const row of rows) {
+        if (learner.targetRole && !targetCompetencies.has(row.competencyId ?? "")) continue;
+        let options: unknown = row.options;
+        if (typeof options === "string") {
+          try { options = JSON.parse(options); } catch { continue; }
+        }
+        const answerIndex = /^\d+$/.test(row.correctOptionId) ? Number(row.correctOptionId) : -1;
+        if (!row.prompt.trim() || !Array.isArray(options) || options.length < 2 || !options.every((option) => typeof option === "string" && option.trim()) || answerIndex < 0 || answerIndex >= options.length) continue;
+        const entry = grouped.get(row.id) ?? {
+          id: row.id,
+          title: row.title,
+          description: row.description,
+          questionCount: 0,
+          timeLimitMinutes: row.timeLimitMinutes,
+          competencyName: row.competencyName,
+          validQuestionIds: new Set<string>(),
+        };
+        entry.validQuestionIds.add(row.questionId);
+        grouped.set(row.id, entry);
+      }
+      const available: ProductionAssessment[] = [...grouped.values()]
+        .filter((item) => item.validQuestionIds.size >= 5)
+        .map(({ validQuestionIds, ...item }) => ({ ...item, questionCount: Math.min(validQuestionIds.size, 10) }));
+      return <ProductionAssessmentCatalogue assessments={available} />;
+    } catch {
+      console.error("Failed to load reviewed learner assessments.");
+      return <LearnerWorkspaceState title="Assessments temporarily unavailable" description="The reviewed assessment catalogue could not be loaded. Your results have not been changed." />;
+    }
+  }
   const employee = session ? db.resolveEmployeeForSession(session) : null;
   const enrollments = employee ? db.listEnrollments(employee.id) : [];
   const allAssessments = db.listAssessments();

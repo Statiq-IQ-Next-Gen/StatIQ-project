@@ -12,7 +12,7 @@ export default async function OnboardingPage() {
 
   return (
     <main className="mx-auto min-h-[calc(100vh-5rem)] w-full max-w-4xl px-4 py-8 text-on-surface sm:px-6 lg:py-12">
-      <section className="rounded-3xl border border-white/10 bg-surface-container p-5 sm:p-8 lg:p-10">
+      <section className="rounded-3xl border border-outline-variant bg-surface-container p-5 sm:p-8 lg:p-10">
         <p className="text-xs font-label-caps tracking-widest text-primary-container">LEARNER ONBOARDING</p>
         <h1 className="mt-3 text-3xl font-bold">Welcome, {session.name}</h1>
         <p className="mt-3 max-w-2xl leading-7 text-on-surface-variant">Set up your learner profile and career preferences. You can skip any optional step and continue to your dashboard.</p>

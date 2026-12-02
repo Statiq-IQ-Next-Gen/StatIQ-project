@@ -12,7 +12,9 @@ export function ProfileEditor({ currentEmail }: { currentEmail: string }) {
   const [profile, setProfile] = useState<any>({});
   const [skills, setSkills] = useState<any[]>([]);
   const [careerGoal, setCareerGoal] = useState<any>({});
+  const [roles, setRoles] = useState<Array<{ id: string; title: string }>>([]);
   const [preferences, setPreferences] = useState<any>({});
+  const [error, setError] = useState("");
   
   const [newSkill, setNewSkill] = useState({ name: "", category: "TECHNICAL", rating: "BEGINNER" });
 
@@ -24,6 +26,7 @@ export function ProfileEditor({ currentEmail }: { currentEmail: string }) {
         if (data.profile) setProfile(data.profile);
         if (data.skills) setSkills(data.skills);
         if (data.careerGoal) setCareerGoal(data.careerGoal);
+        if (Array.isArray(data.roles)) setRoles(data.roles);
         if (data.learningPreferences) setPreferences(data.learningPreferences);
       } catch (err) {
         console.error("Failed to load profile", err);
@@ -38,15 +41,27 @@ export function ProfileEditor({ currentEmail }: { currentEmail: string }) {
     e.preventDefault();
     setSaving(true);
     try {
-      await fetch("/api/learner/profile", {
+      const response = await fetch("/api/learner/profile", {
         method: "PUT",
-        body: JSON.stringify(profile),
+        body: JSON.stringify({
+          fullName: profile.fullName,
+          phone: profile.phone,
+          designation: profile.designation,
+          yearsExperience: profile.yearsExperience,
+          highestQualification: profile.highestQualification,
+          specialization: profile.specialization,
+          currentResponsibilities: profile.currentResponsibilities,
+          state: profile.state,
+        }),
         headers: { "Content-Type": "application/json" }
       });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not update your profile.");
       setSuccess(true);
+      setError("");
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      console.error(err);
+      setError(err instanceof Error ? err.message : "Could not update your profile.");
     } finally {
       setSaving(false);
     }
@@ -56,15 +71,18 @@ export function ProfileEditor({ currentEmail }: { currentEmail: string }) {
     e.preventDefault();
     setSaving(true);
     try {
-      await fetch("/api/learner/career-goals", {
+      const response = await fetch("/api/learner/career-goals", {
         method: "PUT",
-        body: JSON.stringify(careerGoal),
+        body: JSON.stringify({ targetRoleId: careerGoal.targetRoleId || null, goalDescription: careerGoal.goalDescription || "" }),
         headers: { "Content-Type": "application/json" }
       });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not save your career goal.");
       setSuccess(true);
+      setError("");
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      console.error(err);
+      setError(err instanceof Error ? err.message : "Could not save your career goal.");
     } finally {
       setSaving(false);
     }
@@ -131,6 +149,7 @@ export function ProfileEditor({ currentEmail }: { currentEmail: string }) {
           <p className="text-sm font-medium">Your profile has been successfully updated.</p>
         </div>
       )}
+      {error && <p role="alert" className="mb-6 rounded-xl border border-error/30 bg-error/10 p-4 text-sm text-error">{error}</p>}
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 mb-8 border-b border-white/10 pb-4">
@@ -327,14 +346,17 @@ export function ProfileEditor({ currentEmail }: { currentEmail: string }) {
           <form onSubmit={handleSaveGoal} className="space-y-6 animate-fade-up">
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-label-caps text-on-surface-variant/70 mb-2">Target Role / Position</label>
-                <input
-                  type="text"
-                  className="auth-input w-full rounded-xl px-4 py-3"
-                  value={careerGoal.targetRole || ""}
-                  onChange={(e) => setCareerGoal({...careerGoal, targetRole: e.target.value})}
-                  placeholder="e.g. Deputy Director (Data Science)"
-                />
+                <label className="block text-xs font-label-caps text-on-surface-variant/70 mb-2" htmlFor="profile-target-role">Target Role / Position</label>
+                <select
+                  id="profile-target-role"
+                  className="auth-input min-h-11 w-full rounded-xl px-4 py-3"
+                  value={careerGoal.targetRoleId || ""}
+                  onChange={(e) => setCareerGoal({...careerGoal, targetRoleId: e.target.value})}
+                >
+                  <option value="">Choose a target role</option>
+                  {roles.map((role) => <option key={role.id} value={role.id}>{role.title}</option>)}
+                </select>
+                {roles.length === 0 && <p className="mt-2 text-sm text-on-surface-variant">No roles are configured for your organization yet.</p>}
               </div>
               <div>
                 <label className="block text-xs font-label-caps text-on-surface-variant/70 mb-2">Goal Description</label>

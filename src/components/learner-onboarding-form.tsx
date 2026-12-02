@@ -17,6 +17,7 @@ type OnboardingData = {
     preferredLanguage: string;
   };
   targetRole: string | null;
+  targetRoleId?: string | null;
   roles: Array<{ id: string; title: string; description: string | null; level: string | null }>;
 };
 
@@ -60,7 +61,7 @@ export function LearnerOnboardingForm() {
         setExperience(result.profile?.yearsExperience == null ? "" : String(result.profile.yearsExperience));
         setResponsibilities(result.profile?.currentResponsibilities ?? "");
         setLanguage(result.profile?.preferredLanguage ?? "en");
-        setTargetRoleId(result.roles.find((role) => role.title === result.targetRole)?.id ?? "");
+        setTargetRoleId(result.targetRoleId ?? result.roles.find((role) => role.title === result.targetRole)?.id ?? "");
       })
       .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Onboarding information could not be loaded."); })
       .finally(() => { if (active) setLoading(false); });
@@ -102,7 +103,7 @@ export function LearnerOnboardingForm() {
     <div className="mt-8 space-y-8">
       <ol aria-label="Onboarding progress" className="grid grid-cols-3 gap-2 text-sm sm:grid-cols-5">
         {["Account", "Profile", "Career goal", "Baseline", "Dashboard"].map((label, index) => (
-          <li key={label} aria-current={currentStep === index ? "step" : undefined} className={`rounded-xl border px-3 py-2 ${stepComplete[index] ? "border-primary/30 bg-primary/10 text-primary" : currentStep === index ? "border-primary/40 text-on-surface" : "border-white/10 text-on-surface-variant"}`}>
+          <li key={label} aria-current={currentStep === index ? "step" : undefined} className={`rounded-xl border px-3 py-2 ${stepComplete[index] ? "border-primary/30 bg-primary/10 text-primary" : currentStep === index ? "border-primary/40 text-on-surface" : "border-outline-variant text-on-surface-variant"}`}>
             <span className="mr-2 font-semibold">{stepComplete[index] ? "✓" : index + 1}</span>{label}
           </li>
         ))}
@@ -120,7 +121,7 @@ export function LearnerOnboardingForm() {
           </p>
         </div>
         {needsPublicRecovery && (
-          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-white/10 p-4 text-sm">
+          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-outline-variant p-4 text-sm">
             <input className="mt-1 size-4" type="checkbox" checked={independentLearner} onChange={(event) => setIndependentLearner(event.target.checked)} />
             <span>I am joining as an independent learner, not through a school, university, government agency, or other institution.</span>
           </label>
@@ -134,22 +135,22 @@ export function LearnerOnboardingForm() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm">Full name
-            <input required maxLength={255} value={fullName} onChange={(event) => setFullName(event.target.value)} className="min-h-11 w-full rounded-xl border border-white/15 bg-surface-container-low px-3" />
+            <input required maxLength={255} value={fullName} onChange={(event) => setFullName(event.target.value)} className="min-h-11 w-full rounded-xl border border-outline bg-surface-container-low px-3 text-on-surface focus-visible:outline-2 focus-visible:outline-primary" />
           </label>
           <label className="space-y-1 text-sm">Highest qualification (optional)
-            <input maxLength={255} value={qualification} onChange={(event) => setQualification(event.target.value)} className="min-h-11 w-full rounded-xl border border-white/15 bg-surface-container-low px-3" />
+            <input maxLength={255} value={qualification} onChange={(event) => setQualification(event.target.value)} className="min-h-11 w-full rounded-xl border border-outline bg-surface-container-low px-3 text-on-surface focus-visible:outline-2 focus-visible:outline-primary" />
           </label>
           <label className="space-y-1 text-sm">Years of experience (optional)
-            <input type="number" min={0} max={80} value={experience} onChange={(event) => setExperience(event.target.value)} className="min-h-11 w-full rounded-xl border border-white/15 bg-surface-container-low px-3" />
+            <input type="number" min={0} max={80} value={experience} onChange={(event) => setExperience(event.target.value)} className="min-h-11 w-full rounded-xl border border-outline bg-surface-container-low px-3 text-on-surface focus-visible:outline-2 focus-visible:outline-primary" />
           </label>
           <label className="space-y-1 text-sm">Preferred language
-            <select value={language} onChange={(event) => setLanguage(event.target.value)} className="min-h-11 w-full rounded-xl border border-white/15 bg-surface-container-low px-3">
+            <select value={language} onChange={(event) => setLanguage(event.target.value)} className="min-h-11 w-full rounded-xl border border-outline bg-surface-container-low px-3 text-on-surface focus-visible:outline-2 focus-visible:outline-primary">
               <option value="en">English</option><option value="hi">Hindi</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="bn">Bengali</option>
             </select>
           </label>
         </div>
         <label className="block space-y-1 text-sm">Learning or professional interests (optional)
-          <textarea maxLength={2000} rows={3} value={responsibilities} onChange={(event) => setResponsibilities(event.target.value)} className="w-full rounded-xl border border-white/15 bg-surface-container-low p-3" />
+          <textarea maxLength={2000} rows={3} value={responsibilities} onChange={(event) => setResponsibilities(event.target.value)} className="w-full rounded-xl border border-outline bg-surface-container-low p-3 text-on-surface focus-visible:outline-2 focus-visible:outline-primary" />
         </label>
       </section>
 
@@ -160,7 +161,7 @@ export function LearnerOnboardingForm() {
         </div>
         {data?.roles.length ? (
           <label className="block space-y-1 text-sm">Target role
-            <select value={targetRoleId} onChange={(event) => setTargetRoleId(event.target.value)} className="min-h-11 w-full rounded-xl border border-white/15 bg-surface-container-low px-3">
+            <select value={targetRoleId} onChange={(event) => setTargetRoleId(event.target.value)} className="min-h-11 w-full rounded-xl border border-outline bg-surface-container-low px-3 text-on-surface focus-visible:outline-2 focus-visible:outline-primary">
               <option value="">Choose later</option>
               {data.roles.map((role) => <option key={role.id} value={role.id}>{role.title}{role.level ? ` · ${role.level}` : ""}</option>)}
             </select>
@@ -168,17 +169,17 @@ export function LearnerOnboardingForm() {
         ) : <p className="rounded-xl bg-surface-container-low p-4 text-sm text-on-surface-variant">No target roles are configured for this organization yet. You can continue to courses and assessments, and choose a role when one becomes available.</p>}
       </section>
 
-      <section className="rounded-xl border border-white/10 p-4" aria-labelledby="baseline-heading">
+      <section className="rounded-xl border border-outline-variant p-4" aria-labelledby="baseline-heading">
         <h2 id="baseline-heading" className="font-semibold">Baseline assessment</h2>
         <p className="mt-1 text-sm text-on-surface-variant">Your skills stay unassessed until you complete an assessment. No scores or readiness results are created during setup.</p>
-        <Link href="/learner/assessments" className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-white/15 px-4 text-sm">Browse assessments</Link>
+        <Link href="/learner/assessments" className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-outline px-4 text-sm text-on-surface">Browse assessments</Link>
       </section>
 
-      {error && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
+      {error && <p role="alert" className="rounded-xl border border-error/30 bg-error/10 p-3 text-sm text-error">{error}</p>}
       {saved && <p role="status" className="text-sm text-primary">Your onboarding details are saved.</p>}
       <div className="flex flex-wrap justify-between gap-3">
-        <Link href="/learner" className="inline-flex min-h-11 items-center rounded-xl border border-white/15 px-4">Skip for now</Link>
-        <button type="button" disabled={saving || Boolean(needsInstitutionReview) || Boolean(needsPublicRecovery && !independentLearner)} onClick={() => save()} className="min-h-11 rounded-xl bg-primary px-6 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50">
+        <Link href="/learner" className="inline-flex min-h-11 items-center rounded-xl border border-outline px-4 text-on-surface">Skip for now</Link>
+        <button type="button" disabled={saving || Boolean(needsInstitutionReview) || Boolean(needsPublicRecovery && !independentLearner)} onClick={() => save()} className="min-h-11 rounded-xl bg-primary px-6 font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50">
           {saving ? "Saving…" : "Save and continue"}
         </button>
       </div>

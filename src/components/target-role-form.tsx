@@ -19,7 +19,7 @@ export function TargetRoleForm({
 
   return (
     <form
-      className="flex flex-col sm:flex-row items-start sm:items-stretch gap-3 w-full max-w-lg"
+      className="flex w-full max-w-2xl flex-col items-stretch gap-3 sm:flex-row sm:items-center"
       onSubmit={async (event) => {
         event.preventDefault();
         setPending(true);
@@ -44,23 +44,24 @@ export function TargetRoleForm({
     >
       <div className="relative flex-1 w-full">
         <select
-          className="auth-input w-full pl-4 pr-10 py-3 rounded-xl bg-surface-container border border-white/10 text-on-surface text-sm outline-none transition-all duration-200 focus:border-primary-container/60 focus:ring-2 focus:ring-primary-container/15 focus:bg-surface-container-high appearance-none cursor-pointer"
+          className="auth-input min-h-11 w-full appearance-none rounded-xl border border-outline bg-surface-container-low py-3 pl-4 pr-10 text-sm text-on-surface outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          disabled={pending}
+          disabled={pending || roles.length === 0}
         >
+          {!value && <option value="">No target roles are configured</option>}
           {roles.map((role) => (
             <option key={role.id} value={role.id} className="bg-surface-container-high">
               {role.name}
             </option>
           ))}
         </select>
-        <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant/50 pointer-events-none z-10" />
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-on-surface-variant" />
       </div>
       
       <button 
         className="glow-button-secondary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-label-caps text-label-caps tracking-widest font-bold whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed" 
-        disabled={pending}
+        disabled={pending || roles.length === 0 || !value}
       >
         {pending ? (
           <>
@@ -74,8 +75,7 @@ export function TargetRoleForm({
           </>
         )}
       </button>
-      {error && <p className="text-sm text-error" role="alert">{error}</p>}
-      {saved && <p className="text-sm text-primary-container" role="status">Target role saved. Skill gaps have been recalculated.</p>}
+      {(error || saved) && <p className="text-sm sm:basis-full" role={error ? "alert" : "status"} aria-live={error ? "assertive" : "polite"}>{error || "Target role saved. Skill gaps have been recalculated."}</p>}
     </form>
   );
 }

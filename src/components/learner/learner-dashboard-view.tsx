@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Stat } from "@/components/app-shell";
 import { EnrollButton } from "@/components/enroll-button";
 import { getCourseThumbnail } from "@/lib/course-images";
 import { useTranslation } from "@/components/language/language-provider";
@@ -14,6 +13,8 @@ interface LearnerDashboardViewProps {
     department: string | null;
     jobRoleId: string | null;
     jobRole: string | null;
+    currentRole?: string | null;
+    organizationName?: string | null;
     synthetic?: boolean;
     careerGoal?: string;
   };
@@ -29,6 +30,7 @@ interface LearnerDashboardViewProps {
   }>;
 
   readiness: number | null;
+  profileCompleted?: boolean;
 
   competenciesScored?: number;
 
@@ -41,6 +43,7 @@ interface LearnerDashboardViewProps {
     courseId: string;
     status: string;
     learningHours: number;
+    progressPercent?: number | null;
     course?: {
       id: string;
       title: string;
@@ -92,6 +95,7 @@ export function LearnerDashboardView({
   emp,
   gaps,
   readiness,
+  profileCompleted = false,
   competenciesScored,
   competenciesRequired,
   unreadCount = 0,
@@ -103,201 +107,77 @@ export function LearnerDashboardView({
   const { t, tEntity } =
     useTranslation();
 
-  const critical =
-    gaps.filter(
-      (g) =>
-        g.isCritical ||
-        g.severity === "critical" ||
-        g.gap >= 25
-    );
+  const critical = gaps.filter((gap) => gap.isCritical || gap.severity === "critical");
   const scoredCount = competenciesScored ?? gaps.length;
   const hasAssessmentEvidence = scoredCount > 0;
+  const setupSteps = [
+    { label: "Account and organization linked", complete: Boolean(emp.organizationName) },
+    { label: "Profile completed", complete: profileCompleted },
+    { label: "Target role selected", complete: Boolean(emp.jobRoleId) },
+    { label: "Baseline assessment completed", complete: hasAssessmentEvidence },
+  ];
+  const completedSetupSteps = setupSteps.filter((step) => step.complete).length;
+  const nextSetupAction = !profileCompleted
+    ? { label: "Complete profile", href: "/learner/onboarding" }
+    : !emp.jobRoleId
+      ? { label: "Select target role", href: "/learner/onboarding" }
+        : !hasAssessmentEvidence
+          ? { label: "Check assessments", href: "/learner/assessments" }
+          : { label: "View learning path", href: "/nextgen/recommendations" };
 
   return (
     <div className="space-y-8 animate-fade-up">
 
       {/* ================================================== */}
-      {/* COHORT BANNER */}
-      {/* ================================================== */}
-
-      {emp.synthetic && <div className="bg-primary-container/10 border border-primary-container/20 rounded-xl p-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-
-          <div className="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container">
-            🔥
-          </div>
-
-          <div>
-            <p className="text-sm font-bold text-on-surface">
-              {t(
-                "learner.welcomeBack",
-                "Your cohort is active!"
-              )}
-            </p>
-
-            <p className="text-xs text-on-surface-variant">
-              {t(
-                "learner.cohortDesc",
-                "Your department completed 12 courses this week. Keep up the momentum."
-              )}
-            </p>
-          </div>
-
-        </div>
-
-        <div className="text-right hidden sm:block">
-          <p className="text-lg font-display font-bold text-primary-container">
-            3{" "}
-            {t(
-              "common.day",
-              "Day"
-            )}
-          </p>
-
-          <p className="text-[10px] font-label-caps text-on-surface-variant">
-            {t(
-              "learner.learningStreak",
-              "LEARNING STREAK"
-            )}
-          </p>
-        </div>
-      </div>}
-
-      {/* ================================================== */}
       {/* HEADER */}
       {/* ================================================== */}
 
-      <header className="space-y-4">
-
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary-container/30 bg-primary-container/10 font-label-caps text-label-caps text-primary-container">
-
-          <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
-
-          {t(
-            "learner.title",
-            "Learner Workspace"
-          )}
-
-          {" · "}
-
-          {emp.synthetic
-            ? t(
-                "common.demoData",
-                "DEMO DATA"
-              )
-            : t(
-                "common.live",
-                "LIVE"
-              )}
+      <header className="flex flex-col gap-4 border-b border-outline-variant pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-on-surface-variant">{t("learner.title", "Learner workspace")}</p>
+          <h1 className="mt-1 break-words font-display text-2xl font-semibold tracking-tight text-on-surface sm:text-3xl">
+            {t("common.welcome", "Welcome")}, {emp.name}
+          </h1>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-on-surface-variant">
+            <span>{emp.organizationName ?? "Organization link needs review"}</span>
+            {emp.currentRole && <span>Current role: {tEntity(emp.currentRole)}</span>}
+            <span>Target role: {emp.jobRole ? tEntity(emp.jobRole) : "Choose a target role"}</span>
+          </div>
         </div>
-
-        <h1 className="font-display text-4xl md:text-5xl font-bold text-on-surface tracking-tight flex items-center gap-4">
-
-          {emp.name}
-
-          {unreadCount > 0 && (
-            <Link
-              href="/learner/notifications"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high border border-white/10 text-sm font-medium hover:bg-white/10 transition-colors"
-            >
-              <span className="w-2 h-2 rounded-full bg-secondary-container animate-pulse" />
-
-              <span>
-                {unreadCount}{" "}
-                {t(
-                  "nav.notifications",
-                  "new"
-                )}
-              </span>
-            </Link>
-          )}
-
-        </h1>
-
-        <p className="max-w-2xl text-on-surface-variant text-lg">
-
-          {[emp.designation, emp.department].filter(Boolean).map((value, index) => (
-            <span key={`${value}-${index}`}>
-              {index > 0 ? " · " : ""}{tEntity(value)}
-            </span>
-          ))}
-
-          <br />
-
-          <span className="text-on-surface font-medium mt-1 inline-block">
-            {t(
-              "learner.targetRole",
-              "Target Role"
-            )}
-            :{" "}
-          {emp.jobRole ? tEntity(emp.jobRole) : t("learner.noTargetRole", "Not selected")}
-          </span>
-
-          <span className="block text-xs text-on-surface-variant mt-0.5">
-            {emp.careerGoal
-              ? tEntity(
-                  emp.careerGoal,
-                  emp.careerGoal
-                )
-              : t(
-                  "learner.progressSynthetic",
-                  "Progress against the selected target role (synthetic)."
-                )}
-          </span>
-
-        </p>
-
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link href="/learner/onboarding" className="inline-flex min-h-11 items-center rounded-xl border border-outline px-4 text-sm font-medium text-on-surface hover:bg-surface-container-high">Edit profile and career goal</Link>
+          {unreadCount > 0 && <Link href="/learner/notifications" className="inline-flex min-h-11 items-center rounded-xl border border-outline px-4 text-sm font-medium text-on-surface hover:bg-surface-container-high">{unreadCount} new notifications</Link>}
+        </div>
       </header>
+
+      {completedSetupSteps < setupSteps.length && (
+        <section aria-labelledby="learner-setup-heading" className="rounded-2xl border border-outline-variant bg-surface-container-low p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Your next steps</p>
+              <h2 id="learner-setup-heading" className="mt-1 text-lg font-semibold text-on-surface">Build your learning profile</h2>
+              <p className="mt-1 text-sm text-on-surface-variant">{completedSetupSteps} of {setupSteps.length} setup steps complete. Your competency results remain unassessed until you complete an assessment.</p>
+            </div>
+            <Link href={nextSetupAction.href} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary hover:opacity-90">{nextSetupAction.label}</Link>
+          </div>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-surface-container-highest" role="progressbar" aria-label="Learner setup progress" aria-valuemin={0} aria-valuemax={setupSteps.length} aria-valuenow={completedSetupSteps}>
+            <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${completedSetupSteps / setupSteps.length * 100}%` }} />
+          </div>
+          <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {setupSteps.map((step) => <li key={step.label} className="flex items-center gap-2 text-on-surface-variant"><span aria-hidden="true" className={step.complete ? "text-primary" : "text-outline"}>{step.complete ? "✓" : "○"}</span><span>{step.label}</span></li>)}
+          </ul>
+        </section>
+      )}
 
       {/* ================================================== */}
       {/* METRICS */}
       {/* ================================================== */}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
-        <Stat
-          label={t(
-            "learner.readinessScore",
-            "Role readiness"
-          )}
-          value={readiness === null ? t("learner.notAssessed", "Not assessed") : `${readiness.toFixed(0)}%`}
-          hint={
-            readiness === null
-              ? (emp.jobRole ? t("learner.completeBaseline", "Complete a baseline assessment") : t("learner.selectTargetRole", "Select a target role to begin"))
-              : (tEntity(emp.jobRole) || "")
-          }
-        />
-
-        <Stat
-          label={t(
-            "learner.activeGaps",
-            "Skill gaps"
-          )}
-          value={hasAssessmentEvidence
-            ? String(gaps.filter((g) => g.gap > 0).length)
-            : t("learner.notAssessed", "Not assessed")}
-          hint={!hasAssessmentEvidence ? t("learner.completeBaseline", "Complete a baseline assessment") : undefined}
-        />
-
-        <Stat
-          label={t(
-            "admin.criticalRisks",
-            "Critical gaps"
-          )}
-          value={hasAssessmentEvidence ? String(critical.length) : t("learner.notAssessed", "Not assessed")}
-          hint={hasAssessmentEvidence ? t("learner.criticalGapsHint", "Required minus current ≥ 25") : undefined}
-        />
-
-        <Stat
-          label={t(
-            "passport.verifiedSkills",
-            "Competencies scored"
-          )}
-          value={String(
-            scoredCount
-          )}
-        />
-
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard label="Role readiness" value={readiness === null ? "Not assessed" : `${readiness.toFixed(0)}%`} detail={readiness === null ? (emp.jobRole ? "Complete an assessment to establish a baseline." : "Choose a target role to begin.") : tEntity(emp.jobRole) || "Based on recorded assessment results."} />
+        <MetricCard label="Assessed competencies" value={String(scoredCount)} detail={competenciesRequired ? `of ${competenciesRequired} role requirements` : "No configured requirements"} />
+        <MetricCard label="Identified gaps" value={hasAssessmentEvidence ? String(gaps.filter((gap) => gap.gap > 0).length) : "Not assessed"} detail={hasAssessmentEvidence ? "Calculated from assessed competencies." : "No scores are assumed."} />
+        <MetricCard label="High-priority gaps" value={hasAssessmentEvidence ? String(critical.length) : "Not assessed"} detail="Uses the research priority classification." />
       </div>
 
       {/* ================================================== */}
@@ -339,22 +219,14 @@ export function LearnerDashboardView({
                   if (!course)
                     return null;
 
-                  const progress =
-                    Math.min(
-                      80,
-                      Math.max(
-                        10,
-                        course.id.length *
-                          5
-                      )
-                    );
+                  const progress = enrollment.progressPercent;
 
                   return (
                     <div
                       key={
                         enrollment.id
                       }
-                      className="glass-panel p-5 rounded-2xl flex flex-col gap-4 border border-white/5 hover:border-primary-container/30 transition-colors"
+                      className="rounded-2xl border border-outline-variant bg-surface-container p-5 flex flex-col gap-4 hover:border-primary/50 transition-colors"
                     >
 
                       <div className="flex gap-4">
@@ -385,16 +257,12 @@ export function LearnerDashboardView({
 
                       </div>
 
-                      <div className="mt-auto pt-4 border-t border-white/5 space-y-2">
+                      <div className="mt-auto pt-4 border-t border-outline-variant space-y-2">
 
                         <div className="flex justify-between items-center text-xs">
 
                           <span className="text-on-surface-variant">
-                            {progress}%{" "}
-                            {t(
-                              "common.completed",
-                              "Complete"
-                            )}
+                            {progress === null || progress === undefined ? "Progress not recorded" : `${progress}% ${t("common.completed", "complete")}`}
                           </span>
 
                           <span className="text-on-surface-variant">
@@ -409,7 +277,7 @@ export function LearnerDashboardView({
 
                         </div>
 
-                        <div
+                        {progress !== null && progress !== undefined && <div
                           className="h-1.5 rounded-full bg-surface-container-high overflow-hidden mb-4"
                           dir="ltr"
                         >
@@ -419,11 +287,11 @@ export function LearnerDashboardView({
                               width: `${progress}%`,
                             }}
                           />
-                        </div>
+                        </div>}
 
                         <Link
                           href={`/learner/courses/${course.id}/play`}
-                          className="glow-button w-full py-2 rounded-full font-label-caps tracking-widest text-[10px] font-bold block text-center mt-2 text-black"
+                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary mt-2"
                         >
                           {t(
                             "learner.resumeCourse",
@@ -477,7 +345,7 @@ export function LearnerDashboardView({
                     key={
                       gap.competencyId
                     }
-                    className="flex justify-between items-center border-b border-white/5 py-4 last:border-0 hover:bg-white/5 px-4 -mx-4 rounded-xl transition-colors group"
+                    className="flex items-center justify-between gap-4 rounded-xl border-b border-outline-variant px-3 py-4 last:border-0 hover:bg-surface-container-low sm:-mx-4 sm:px-4 transition-colors group"
                   >
 
                     <span className="text-sm font-medium text-on-surface group-hover:text-primary-container transition-colors">
@@ -517,7 +385,7 @@ export function LearnerDashboardView({
           </ul>
 
           {gaps.length === 0 && (
-            <p className="rounded-xl border border-white/10 p-4 text-sm text-on-surface-variant" role="status">
+            <p className="rounded-xl border border-outline-variant p-4 text-sm text-on-surface-variant" role="status">
               {!emp.jobRole
                 ? t("learner.selectTargetRole", "Select a target role to begin")
                 : !hasAssessmentEvidence
@@ -632,7 +500,11 @@ export function LearnerDashboardView({
 
           </article>
         ) : (
-          <div />
+          <article className="rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
+            <h2 className="font-display text-xl font-semibold text-on-surface">Competency domains</h2>
+            <p className="mt-2 text-sm leading-6 text-on-surface-variant">Domain summaries will appear after relevant assessments create recorded competency evidence.</p>
+            <Link href="/learner/assessments" className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-outline px-4 text-sm font-medium text-on-surface">Check assessments</Link>
+          </article>
         )}
 
       </section>
@@ -652,7 +524,7 @@ export function LearnerDashboardView({
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-container/10 border border-primary-container/20 text-primary-container text-[10px] font-label-caps font-bold tracking-widest">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
 
-                NEXT GEN AI
+                PERSONALIZED LEARNING
               </div>
 
               <h2 className="font-display text-2xl md:text-3xl text-on-surface font-bold tracking-tight mt-3">
@@ -682,11 +554,11 @@ export function LearnerDashboardView({
               (rec) => {
 
                 const gapSeverity =
-                  rec.gap >= 40
+                  rec.priorityScore >= 80
                     ? "HIGH GAP"
-                    : rec.gap >= 20
+                    : rec.priorityScore >= 40
                       ? "MEDIUM GAP"
-                      : rec.gap > 0
+                      : rec.priorityScore > 0
                         ? "LOW GAP"
                         : "NO GAP";
 
@@ -791,12 +663,12 @@ export function LearnerDashboardView({
 
                       {/* Recommendation score */}
 
-                      <div className="mt-4 pt-3 border-t border-white/5">
+                      <div className="mt-4 border-t border-outline-variant pt-3">
 
                         <div className="flex items-center justify-between text-[10px] font-label-caps tracking-widest">
 
                           <span className="text-on-surface-variant">
-                            AI MATCH
+                            RESEARCH MATCH SCORE
                           </span>
 
                           <span className="font-bold text-primary-container">
@@ -969,5 +841,15 @@ export function LearnerDashboardView({
         )}
 
     </div>
+  );
+}
+
+function MetricCard({ label, value, detail }: { label: string; value: string; detail: string }) {
+  return (
+    <article className="min-w-0 rounded-2xl border border-outline-variant bg-surface-container p-4 sm:p-5">
+      <p className="text-sm font-medium text-on-surface-variant">{label}</p>
+      <p className="mt-2 break-words text-2xl font-semibold tracking-tight text-on-surface">{value}</p>
+      <p className="mt-1 text-xs leading-5 text-on-surface-variant">{detail}</p>
+    </article>
   );
 }

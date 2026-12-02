@@ -53,9 +53,9 @@ export async function PATCH(request: Request) {
     if (!profile) return NextResponse.json({ error: "Learner profile setup is incomplete" }, { status: 409 });
     const [existingGoal] = await database.select({ id: careerGoals.id }).from(careerGoals).where(eq(careerGoals.learnerProfileId, profile.id)).limit(1);
     if (existingGoal) {
-      await database.update(careerGoals).set({ targetRole: role.title, updatedAt: new Date() }).where(eq(careerGoals.id, existingGoal.id));
+      await database.update(careerGoals).set({ targetRole: role.id, updatedAt: new Date() }).where(eq(careerGoals.id, existingGoal.id));
     } else {
-      await database.insert(careerGoals).values({ id: crypto.randomUUID(), learnerProfileId: profile.id, targetRole: role.title });
+      await database.insert(careerGoals).values({ id: crypto.randomUUID(), learnerProfileId: profile.id, targetRole: role.id });
     }
     return NextResponse.json({ success: true, targetRole: role });
   } catch {

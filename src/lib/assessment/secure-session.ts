@@ -1,6 +1,7 @@
 import { getDb, hasDb } from "@/db/client";
 import {
   assessments,
+  assessmentQuestions,
   questions,
   assessmentAttempts,
   assessmentAnswers,
@@ -10,7 +11,7 @@ import {
   employees,
 } from "@/db/schema";
 import { db } from "@/db/store";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, asc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { updateCompetencyScore } from "@/lib/competency/engine";
 import { learnerSnapshot } from "@/lib/services/intelligence";
@@ -148,28 +149,27 @@ export async function startSecureAttempt(
   let competencyId = "c-sql";
 
   if (hasDb()) {
-    try {
-      const mysqlDb = getDb();
-      const [asm] = await mysqlDb
-        .select()
-        .from(assessments)
-        .where(eq(assessments.id, assessmentId))
-        .limit(1);
-
-      if (asm) {
-        assessmentTitle = asm.title;
-        timeLimitMinutes = asm.timeLimitMinutes || 15;
-        if (asm.competencyId) competencyId = asm.competencyId;
-      }
-    } catch (err) {
-      console.error("Error fetching assessment from MySQL:", err);
+    const mysqlDb = getDb();
+    const [learner] = await mysqlDb.select({ organizationId: employees.organizationId })
+      .from(employees).where(and(eq(employees.id, employeeId), eq(employees.isSynthetic, false))).limit(1);
+    if (!learner) throw new Error("Learner profile is not available for this assessment.");
+    const [asm] = await mysqlDb.select().from(assessments)
+      .where(eq(assessments.id, assessmentId)).limit(1);
+    if (!asm) throw new Error("Assessment not found.");
+    if (asm.createdByEmployeeId) {
+      const [creator] = await mysqlDb.select({ organizationId: employees.organizationId }).from(employees)
+        .where(eq(employees.id, asm.createdByEmployeeId)).limit(1);
+      if (!creator || creator.organizationId !== learner.organizationId) throw new Error("This assessment is not available to your organization.");
     }
-  }
-
-  const fallbackAsm = db.getAssessment(assessmentId);
-  if (fallbackAsm) {
-    assessmentTitle = fallbackAsm.title;
-    competencyId = fallbackAsm.competencyId;
+    assessmentTitle = asm.title;
+    timeLimitMinutes = asm.timeLimitMinutes || 15;
+    if (asm.competencyId) competencyId = asm.competencyId;
+  } else {
+    const fallbackAsm = db.getAssessment(assessmentId);
+    if (fallbackAsm) {
+      assessmentTitle = fallbackAsm.title;
+      competencyId = fallbackAsm.competencyId;
+    }
   }
 
   // 2. Check for active unsubmitted attempt in memory cache first
@@ -301,32 +301,44 @@ export async function startSecureAttempt(
     try {
       const mysqlDb = getDb();
       const qRows = await mysqlDb
-        .select()
-        .from(questions)
-        .where(eq(questions.competencyId, competencyId))
+        .select({ question: questions })
+        .from(assessmentQuestions)
+        .innerJoin(questions, eq(questions.id, assessmentQuestions.questionId))
+        .where(and(
+          eq(assessmentQuestions.assessmentId, assessmentId),
+          eq(questions.competencyId, competencyId),
+          eq(questions.reviewStatus, "APPROVED"),
+        ))
+        .orderBy(asc(assessmentQuestions.orderIndex))
         .limit(10);
 
       if (qRows.length > 0) {
-        rawQuestions = qRows.map((q) => {
-          let opts: string[] = [];
+        rawQuestions = qRows.flatMap(({ question: q }) => {
+          let opts: unknown = [];
           try {
-            opts = typeof q.options === "string" ? JSON.parse(q.options) : (q.options as string[]);
+            opts = typeof q.options === "string" ? JSON.parse(q.options) : q.options;
           } catch {
-            opts = ["Option A", "Option B", "Option C", "Option D"];
+            return [];
           }
-          return {
+          const correctIndex = /^\d+$/.test(q.correctOptionId) ? Number(q.correctOptionId) : -1;
+          if (!q.prompt.trim() || !Array.isArray(opts) || opts.length < 2 || !opts.every((option) => typeof option === "string" && option.trim()) || correctIndex < 0 || correctIndex >= opts.length) return [];
+          return [{
             id: q.id,
             prompt: q.prompt,
-            options: opts,
-            correctIndex: parseInt(q.correctOptionId, 10) || 0,
+            options: opts as string[],
+            correctIndex,
             difficulty: q.difficulty || "INTERMEDIATE",
             explanation: q.explanation || "",
-          };
+          }];
         });
       }
     } catch (err) {
       console.error("Error fetching questions from MySQL:", err);
     }
+  }
+
+  if (hasDb() && rawQuestions.length < 5) {
+    throw new Error("This assessment needs at least five reviewed questions with valid answer keys before learners can start it.");
   }
 
   if (rawQuestions.length === 0) {

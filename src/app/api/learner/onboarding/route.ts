@@ -5,6 +5,7 @@ import { getDb, hasDb } from "@/db/client";
 import { careerGoals, employees, jobRoles, learnerProfiles, userProfiles, users } from "@/db/schema";
 import { getSession } from "@/lib/auth/session";
 import { PUBLIC_LEARNER_ORGANIZATION, recoverPublicLearnerAccount } from "@/lib/auth/public-learner";
+import { ensurePublicLearningCatalogue } from "@/lib/recommendations/public-learning-catalogue";
 
 const onboardingSchema = z.object({
   independentLearner: z.boolean().optional(),
@@ -44,6 +45,9 @@ export async function GET() {
     const [employee] = await database.select({ id: employees.id, organizationId: employees.organizationId })
       .from(employees).where(eq(employees.userId, auth.session.id)).limit(1);
     const organizationId = employee?.organizationId ?? user?.organizationId ?? null;
+    if (organizationId === PUBLIC_LEARNER_ORGANIZATION.id) {
+      await database.transaction((tx) => ensurePublicLearningCatalogue(tx, organizationId));
+    }
     const [profile] = await database.select().from(learnerProfiles)
       .where(eq(learnerProfiles.userId, auth.session.id)).limit(1);
     const [userProfile] = await database.select({ firstName: userProfiles.firstName, lastName: userProfiles.lastName, languagePreference: userProfiles.languagePreference })
@@ -56,6 +60,12 @@ export async function GET() {
       ? await database.select({ id: jobRoles.id, title: jobRoles.title, description: jobRoles.description, level: jobRoles.level })
         .from(jobRoles).where(eq(jobRoles.organizationId, organizationId))
       : [];
+    const selectedRole = goal?.targetRole
+      ? roles.find((role) => role.id === goal.targetRole)
+        ?? (roles.filter((role) => role.title.trim().toLocaleLowerCase("en") === goal.targetRole?.trim().toLocaleLowerCase("en")).length === 1
+          ? roles.find((role) => role.title.trim().toLocaleLowerCase("en") === goal.targetRole?.trim().toLocaleLowerCase("en"))
+          : undefined)
+      : undefined;
 
     return NextResponse.json({
       organizationLinked: organizationId !== null,
@@ -69,7 +79,8 @@ export async function GET() {
         profileCompleted: profile.profileCompleted,
         preferredLanguage: userProfile?.languagePreference ?? "en",
       } : null,
-      targetRole: goal?.targetRole ?? null,
+      targetRole: selectedRole?.title ?? null,
+      targetRoleId: selectedRole?.id ?? null,
       roles,
     });
   } catch {
@@ -141,13 +152,13 @@ export async function PATCH(request: Request) {
       } else if (parsed.data.preferredLanguage) {
         await tx.update(userProfiles).set({ languagePreference: parsed.data.preferredLanguage }).where(eq(userProfiles.userId, auth.session.id));
       }
-      if (targetRole) {
+      if (targetRole || parsed.data.targetRoleId === null) {
         const [existingGoal] = await tx.select({ id: careerGoals.id }).from(careerGoals)
           .where(eq(careerGoals.learnerProfileId, profile.id)).limit(1);
         if (existingGoal) {
-          await tx.update(careerGoals).set({ targetRole: targetRole.title, updatedAt: new Date() }).where(eq(careerGoals.id, existingGoal.id));
+          await tx.update(careerGoals).set({ targetRole: targetRole?.id ?? null, updatedAt: new Date() }).where(eq(careerGoals.id, existingGoal.id));
         } else {
-          await tx.insert(careerGoals).values({ id: crypto.randomUUID(), learnerProfileId: profile.id, targetRole: targetRole.title });
+          await tx.insert(careerGoals).values({ id: crypto.randomUUID(), learnerProfileId: profile.id, targetRole: targetRole?.id ?? null });
         }
       }
     });

@@ -74,7 +74,7 @@ export async function loadMySqlRecommendationData(userId: string) {
 
   if (!employee) return null;
 
-  const [profile] = await database.select({ id: learnerProfiles.id })
+  const [profile] = await database.select({ id: learnerProfiles.id, profileCompleted: learnerProfiles.profileCompleted })
     .from(learnerProfiles).where(eq(learnerProfiles.userId, userId)).limit(1);
   const [careerGoal] = profile
     ? await database.select({ targetRole: careerGoals.targetRole }).from(careerGoals)
@@ -85,14 +85,14 @@ export async function loadMySqlRecommendationData(userId: string) {
     id: jobRoles.id,
     title: jobRoles.title,
   }).from(jobRoles).where(eq(jobRoles.organizationId, employee.organizationId));
-  const requestedRole = careerGoal?.targetRole?.trim() || employee.careerGoal?.trim() || "";
-  const matchingTargetRoles = requestedRole
-    ? organizationRoles.filter((role) => normalized(role.title) === normalized(requestedRole))
+  const savedTarget = careerGoal?.targetRole?.trim() || employee.careerGoal?.trim() || "";
+  const targetById = savedTarget ? organizationRoles.find((role) => role.id === savedTarget) : undefined;
+  const legacyTitleMatches = savedTarget && !targetById
+    ? organizationRoles.filter((role) => normalized(role.title) === normalized(savedTarget))
     : [];
-  const careerGoalRole = matchingTargetRoles.length === 1 ? matchingTargetRoles[0] : undefined;
-  const targetRole = requestedRole
-    ? careerGoalRole
-    : organizationRoles.find((role) => role.id === employee.jobRoleId);
+  const targetRole = targetById
+    ?? (legacyTitleMatches.length === 1 ? legacyTitleMatches[0] : undefined)
+    ?? (!savedTarget ? organizationRoles.find((role) => role.id === employee.jobRoleId) : undefined);
   const currentRole = organizationRoles.find((role) => role.id === employee.jobRoleId) ?? null;
   if (!targetRole) return { employee, currentRole, targetRole: null, roles: organizationRoles, roleRequirementsConfigured: false, competencies: [], history: [], assessmentHistory: [], catalog: [] };
 
@@ -165,6 +165,7 @@ export async function loadMySqlRecommendationData(userId: string) {
 
   return {
     employee,
+    profileCompleted: profile?.profileCompleted ?? false,
     currentRole,
     targetRole,
     roles: organizationRoles,

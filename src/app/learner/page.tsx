@@ -4,12 +4,12 @@ import { hasDb } from "@/db/client";
 import { db } from "@/db/store";
 import { getSession } from "@/lib/auth/session";
 import { BACKEND_URL } from "@/lib/backend";
-import { getAppBaseUrl } from "@/lib/app-base-url";
 import { learnerSnapshot } from "@/lib/services/intelligence";
 import { SESSION_COOKIE } from "@/lib/auth/token";
 import { LearnerDashboardView } from "@/components/learner/learner-dashboard-view";
-import { enrichRecommendationWithExistingCourse } from "@/lib/nextgen-course-mapping";
 import { loadMySqlRecommendationData } from "@/lib/recommendations/mysql-live-data";
+import { getLiveRecommendationsForLearner } from "@/lib/recommendations/live-service";
+import { PUBLIC_LEARNER_ORGANIZATION } from "@/lib/auth/public-learner";
 
 export const dynamic = "force-dynamic";
 
@@ -35,26 +35,6 @@ export type NextGenDashboardRecommendation = {
   finalScore: number;
   recommendationReason: string;
   existingCourseId: string;
-};
-
-type NextGenApiRecommendation = {
-  course_id: string;
-  course_title: string;
-  competency: string;
-  current_score: number | null;
-  required_score: number | null;
-  gap_score: number | null;
-  gap_priority_score: number | null;
-  final_score: number | null;
-  recommendation_reason?: string;
-  rank: number;
-};
-
-type NextGenApiResponse = {
-  success: boolean;
-  recommendations?: {
-    recommendations?: NextGenApiRecommendation[];
-  };
 };
 
 async function loadPostgresLearner(token: string) {
@@ -131,122 +111,32 @@ async function loadPostgresLearner(token: string) {
   };
 }
 
-/**
- * Loads the live Next Gen recommendations through
- * the authenticated Next.js API route.
- *
- * The browser session cookie is forwarded because this
- * function runs on the server.
- */
-async function loadNextGenRecommendations(): Promise<
-  NextGenDashboardRecommendation[]
-> {
+/** Calls the authenticated deterministic recommendation service without a request back through the public web host. */
+async function loadNextGenRecommendations(userId: string): Promise<NextGenDashboardRecommendation[]> {
   try {
-    const requestHeaders = await headers();
-
-    const cookie =
-      requestHeaders.get("cookie");
-
-    const baseUrl = getAppBaseUrl();
-
-    const response = await fetch(
-      `${baseUrl}/api/nextgen/recommendations?limit=5`,
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-
-          ...(cookie
-            ? {
-                Cookie: cookie,
-              }
-            : {}),
-        },
-        cache: "no-store",
-      }
-    );
-
-    if (!response.ok) {
-      console.error(
-        "Next Gen dashboard recommendation request failed:",
-        response.status,
-        await response.text()
-      );
-
-      return [];
-    }
-
-    const data =
-      (await response.json()) as NextGenApiResponse;
-
-    const rawRecommendations =
-      data.recommendations?.recommendations ?? [];
-
-    return rawRecommendations
-      .map((recommendation) => {
-        const enriched = enrichRecommendationWithExistingCourse(recommendation as any);
-
-        if (!enriched.existingCourseId) {
-          return null;
-        }
-
-        return {
-          rank: recommendation.rank,
-
-          researchCourseId:
-            recommendation.course_id,
-
-          researchCourseTitle:
-            recommendation.course_title,
-
-          competency:
-            recommendation.competency,
-
-          currentScore:
-            Number(
-              recommendation.current_score ?? 0
-            ),
-
-          requiredScore:
-            Number(
-              recommendation.required_score ?? 0
-            ),
-
-          gap:
-            Number(
-              recommendation.gap_score ?? 0
-            ),
-
-          priorityScore:
-            Number(
-              recommendation.gap_priority_score ?? 0
-            ),
-
-          finalScore:
-            Number(
-              recommendation.final_score ?? 0
-            ),
-
-          recommendationReason:
-            recommendation.recommendation_reason ??
-            "This course directly addresses a competency gap identified for your target role.",
-
-          existingCourseId: enriched.existingCourseId,
-        };
-      })
-      .filter(
-        (
-          item
-        ): item is NextGenDashboardRecommendation =>
-          item !== null
-      )
-      .slice(0, 3);
-  } catch (error) {
-    console.error(
-      "Failed to load Next Gen dashboard recommendations:",
-      error
-    );
-
+    const result = await getLiveRecommendationsForLearner(userId, 5);
+    if (!result.ok) return [];
+    const payload = result.data.recommendations as { recommendations?: Array<Record<string, unknown>> } | undefined;
+    return (payload?.recommendations ?? []).slice(0, 3).flatMap((item) => {
+      const courseId = typeof item.course_id === "string" ? item.course_id : "";
+      const courseTitle = typeof item.course_title === "string" ? item.course_title : "";
+      if (!courseId || !courseTitle) return [];
+      return [{
+        rank: Number(item.rank ?? 0),
+        researchCourseId: String(item.research_course_id ?? item.course_id),
+        researchCourseTitle: courseTitle,
+        competency: String(item.competency ?? "Related competency"),
+        currentScore: Number(item.current_score ?? 0),
+        requiredScore: Number(item.required_score ?? 0),
+        gap: Number(item.gap_score ?? 0),
+        priorityScore: Number(item.gap_priority_score ?? 0),
+        finalScore: Number(item.final_score ?? 0),
+        recommendationReason: String(item.recommendation_reason ?? "Selected from your recorded competency gaps."),
+        existingCourseId: courseId,
+      }];
+    });
+  } catch {
+    console.error("Failed to load learner dashboard recommendations.");
     return [];
   }
 }
@@ -266,7 +156,7 @@ export default async function LearnerHome() {
         return <LearnerDashboardUnavailable message="Your learner profile is not linked yet. Complete the account setup step to continue." />;
       }
       const nextGenRecommendations = data.targetRole && data.roleRequirementsConfigured
-        ? await loadNextGenRecommendations()
+        ? await loadNextGenRecommendations(session.id)
         : [];
       const courseById = new Map(data.catalog.map((course) => [course.id, course]));
       const scored = data.competencies.filter((item) => item.assessed);
@@ -296,9 +186,12 @@ export default async function LearnerHome() {
             department: null,
             jobRoleId: data.targetRole?.id ?? null,
             jobRole: data.targetRole?.title ?? null,
+            currentRole: data.currentRole?.title ?? null,
+            organizationName: data.employee.organizationId === PUBLIC_LEARNER_ORGANIZATION.id ? PUBLIC_LEARNER_ORGANIZATION.name : "Organization linked",
             synthetic: false,
             careerGoal: goalMessage,
           }}
+          profileCompleted={data.profileCompleted}
           gaps={gaps}
           readiness={data.roleReadiness ?? null}
           competenciesScored={scored.length}
@@ -311,6 +204,7 @@ export default async function LearnerHome() {
               courseId: item.course_id,
               status: item.status.toLowerCase(),
               learningHours: Number(item.learning_hours) || 0,
+              progressPercent: item.progress_percent,
               course: course ? {
                 id: course.id,
                 title: course.title,
@@ -333,7 +227,7 @@ export default async function LearnerHome() {
    * actual logged-in learner state.
    */
   const nextGenRecommendations =
-    await loadNextGenRecommendations();
+    await loadNextGenRecommendations(session.id);
 
   const token =
     (await cookies()).get(
