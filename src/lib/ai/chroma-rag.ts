@@ -18,6 +18,10 @@ export interface RetrievedDocument {
 export interface RagResponse {
   answer: string;
   grounded: boolean;
+  sourceStatus: "general" | "grounded" | "retrieved_unverified";
+  completionStatus: "complete" | "incomplete" | "unknown";
+  finishReason: string;
+  continuationDepth?: number;
   sources: Array<{
     id: string;
     name: string;
@@ -36,7 +40,10 @@ const CHROMA_PORT = Number(process.env.CHROMA_PORT || 8000);
 const MAX_QUERY_CHARS = 1000;
 const MAX_RESULTS = 5;
 const MAX_DISTANCE = Number(process.env.CHROMA_MAX_DISTANCE || 1.0);
-const MAX_CHUNK_CHARS = 1400;
+const MAX_CHUNK_CHARS = 1000;
+const MAX_HISTORY_MESSAGES = 6;
+const MAX_HISTORY_CHARS = 2500;
+export const DEFAULT_TUTOR_OUTPUT_TOKENS = 768;
 const CHROMA_REQUEST_TIMEOUT_MS = 8_000;
 
 let embeddingFunction: InstanceType<typeof import("@chroma-core/default-embed").DefaultEmbeddingFunction> | null = null;
@@ -173,14 +180,27 @@ export async function generateRagTutorResponse(
     return {
       answer: "The knowledge base does not contain enough source material to answer this question with verified evidence.",
       grounded: false,
+      sourceStatus: "general",
+      completionStatus: "unknown",
+      finishReason: "not_generated",
       sources: [],
     };
   }
 
+  let remainingHistoryChars = MAX_HISTORY_CHARS;
   const boundedHistory = history
     .filter((item) => (item.role === "user" || item.role === "assistant") && typeof item.content === "string")
-    .slice(-6)
-    .map((item) => ({ role: item.role, content: item.content.slice(0, 1500) }));
+    .slice(-MAX_HISTORY_MESSAGES)
+    .reverse()
+    .map((item) => {
+      const content = remainingHistoryChars > 0
+        ? item.content.slice(-Math.min(1500, remainingHistoryChars))
+        : "";
+      remainingHistoryChars -= content.length;
+      return { role: item.role, content };
+    })
+    .filter((item) => item.content.length > 0)
+    .reverse();
   const context = documents.map((document, index) => ({
     reference: `S${index + 1}`,
     title: document.title,
@@ -199,10 +219,11 @@ export async function generateRagTutorResponse(
         "Do not invent statistics, units, reference periods, publication details, or citations. Separate documented facts from interpretation.",
         "Cite supporting excerpts using their [S#] reference. Preserve units and reference periods exactly when present.",
       ].join(" ") : [
-        "You are StatIQ's general statistical learning tutor.",
-        "No approved source excerpts matched this question. Give a helpful general explanation only when you can do so reliably.",
-        "Do not present current or official statistics as verified, invent source citations, or imply that you consulted the knowledge base.",
-        "State uncertainty plainly and recommend checking an authoritative source for current or official figures.",
+        "You are StatIQ AI, a helpful statistics and programming tutor. Answer the learner's question directly; do not lead with a source disclaimer for general education.",
+        "For code questions, use the requested language and library, with one minimal example and standard APIs. Do not add unrelated tools or invented package and dataset names.",
+        "For Pandas row filters, use boolean indexing and parenthesize each condition when combining it with & or |.",
+        "Keep placeholder names consistent and label them as examples. Never invent official facts, dataset details, or citations.",
+        "General guidance is allowed without retrieved documents. Be concise and finish the requested explanation.",
       ].join(" "),
     },
     ...boundedHistory,
@@ -234,7 +255,7 @@ export async function generateRagTutorResponse(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         "X-StatIQ-User-Key": createHash("sha256").update(userId).digest("hex"),
       },
-      body: JSON.stringify({ messages, temperature: 0.2, max_tokens: 256 }),
+      body: JSON.stringify({ messages, temperature: 0.2, max_tokens: DEFAULT_TUTOR_OUTPUT_TOKENS }),
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(125_000),
@@ -246,9 +267,14 @@ export async function generateRagTutorResponse(
     if (response.status === 503) throw new Error("LOCAL_MODEL_UNAVAILABLE");
     throw new Error("NEXTGEN_REQUEST_FAILED");
   }
-  const body = await response.json().catch(() => null) as { choices?: Array<{ message?: { content?: unknown } }> } | null;
+  const body = await response.json().catch(() => null) as {
+    choices?: Array<{ finish_reason?: unknown; message?: { content?: unknown } }>;
+    usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+  } | null;
   const answer = body?.choices?.[0]?.message?.content;
   if (typeof answer !== "string" || !answer.trim()) throw new Error("LOCAL_MODEL_EMPTY_RESPONSE");
+  const finishReason = body?.choices?.[0]?.finish_reason;
+  const normalizedFinishReason = typeof finishReason === "string" ? finishReason : "unknown";
   const allowedReferences = new Set(documents.map((_, index) => `S${index + 1}`));
   const citations = [...answer.matchAll(/\[S(\d+)\]/g)].map((match) => `S${match[1]}`);
   const citedReferences = new Set(citations.filter((reference) => allowedReferences.has(reference)));
@@ -263,6 +289,9 @@ export async function generateRagTutorResponse(
         ? answerWithVerifiedMarkers
         : `No approved document evidence matched this question, so this is a general, unverified answer. ${answer.trim()}`,
     grounded,
+    sourceStatus: documents.length ? (grounded ? "grounded" : "retrieved_unverified") : "general",
+    finishReason: normalizedFinishReason,
+    completionStatus: normalizedFinishReason === "stop" ? "complete" : normalizedFinishReason === "length" ? "incomplete" : "unknown",
     sources: makeSources(documents.filter((_, index) => citedReferences.has(`S${index + 1}`))),
   };
 }

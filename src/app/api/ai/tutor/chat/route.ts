@@ -6,6 +6,9 @@ import { addMessageToConversation, getConversationById } from "@/lib/tutor-store
 import { readJsonBody } from "@/lib/http/read-json-body";
 import { consumeRateLimit } from "@/lib/http/rate-limit";
 
+const MAX_TUTOR_CONTINUATION_DEPTH = 2;
+const CONTINUE_TUTOR_MESSAGE = "Continue your previous answer from exactly where it stopped. Do not repeat the content already written. Finish the remaining explanation and code example.";
+
 export async function POST(request: Request) {
   const session = await getSession();
   const userId = session?.id || session?.email;
@@ -17,8 +20,9 @@ export async function POST(request: Request) {
   const parsed = await readJsonBody(request, 16 * 1024);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
   const body = parsed.value;
+  const continueResponse = body.continueResponse === true;
   const message = typeof body.message === "string" ? body.message.trim() : "";
-  if (!message || message.length > 1000) {
+  if (!continueResponse && (!message || message.length > 1000)) {
     return NextResponse.json({ error: "Message must contain 1 to 1000 characters." }, { status: 400 });
   }
 
@@ -41,16 +45,32 @@ export async function POST(request: Request) {
   if (existing && existing.userId !== userId) {
     return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
   }
+  const previousMessage = existing?.messages.at(-1);
+  if (continueResponse && (
+    !previousMessage ||
+    previousMessage.role !== "assistant" ||
+    previousMessage.completionStatus !== "incomplete" ||
+    (previousMessage.continuationDepth ?? 0) >= MAX_TUTOR_CONTINUATION_DEPTH
+  )) {
+    return NextResponse.json({ error: "This response cannot be continued. Send a new question instead." }, { status: 409 });
+  }
   const history = (existing?.messages ?? [])
     .filter((item) => item.role === "user" || item.role === "assistant")
     .slice(-6)
-    .map((item) => ({ role: item.role as "user" | "assistant", content: item.content.slice(0, 1500) }));
+    .map((item) => ({ role: item.role as "user" | "assistant", content: item.content.slice(-1500) }));
 
   try {
-    await addMessageToConversation(conversationId, {
-      id: randomUUID(), role: "user", content: message,
-    }, userId);
-    const tutorResult = await askLocalTutor(message, userId, history);
+    if (!continueResponse) {
+      await addMessageToConversation(conversationId, {
+        id: randomUUID(), role: "user", content: message,
+      }, userId);
+    }
+    const tutorResult = await askLocalTutor(
+      continueResponse ? CONTINUE_TUTOR_MESSAGE : message,
+      userId,
+      history,
+      continueResponse ? (previousMessage?.continuationDepth ?? 0) + 1 : 0,
+    );
     const assistantMsg = {
       id: randomUUID(),
       role: "assistant" as const,
@@ -61,6 +81,12 @@ export async function POST(request: Request) {
       failoverOccurred: tutorResult.failoverOccurred,
       failoverReason: tutorResult.failoverReason,
       sources: tutorResult.sources,
+      grounded: tutorResult.grounded,
+      sourceStatus: tutorResult.sourceStatus,
+      completionStatus: tutorResult.completionStatus,
+      finishReason: tutorResult.finishReason,
+      continuationDepth: tutorResult.continuationDepth,
+      isContinuation: continueResponse,
       createdAt: new Date().toISOString(),
     };
     await addMessageToConversation(conversationId, assistantMsg, userId);

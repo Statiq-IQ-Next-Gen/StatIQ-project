@@ -14,6 +14,11 @@ type Message = {
   provider?: string;
   failoverOccurred?: boolean;
   failoverReason?: string;
+  grounded?: boolean;
+  sourceStatus?: "general" | "grounded" | "retrieved_unverified";
+  completionStatus?: "complete" | "incomplete" | "unknown";
+  continuationDepth?: number;
+  isContinuation?: boolean;
 };
 
 type Conversation = {
@@ -448,13 +453,13 @@ export function TutorChat() {
     } catch {}
   }
 
-  async function ask(e?: React.FormEvent, presetQuestion?: string) {
+  async function ask(e?: React.FormEvent, presetQuestion?: string, continueResponse = false) {
     if (e) e.preventDefault();
-    const q = presetQuestion || input;
-    if (!q.trim()) return;
+    const q = continueResponse ? "Continue the previous response" : (presetQuestion || input);
+    if (!continueResponse && !q.trim()) return;
 
     const tempUserMsg: Message = { id: `usr-${Date.now()}`, role: "user", content: q };
-    const currentMsgs = [...messages, tempUserMsg];
+    const currentMsgs = continueResponse ? messages : [...messages, tempUserMsg];
     setMessages(currentMsgs);
     setInput("");
     setPending(true);
@@ -479,6 +484,7 @@ export function TutorChat() {
         body: JSON.stringify({ 
           conversationId: currentConvId, 
           message: q,
+          continueResponse,
           history: historyPayload
         }),
       });
@@ -498,7 +504,7 @@ export function TutorChat() {
           failoverOccurred: data.message.failoverOccurred,
           failoverReason: data.message.failoverReason,
         };
-        const finalMessages = [...messages, tempUserMsg, assistantMsg];
+        const finalMessages = [...messages, ...(continueResponse ? [] : [tempUserMsg]), assistantMsg];
         setMessages(finalMessages);
 
         // Update localStorage
@@ -713,6 +719,19 @@ export function TutorChat() {
                           {msg.engineLabel}
                         </span>
                       )}
+                      {msg.sourceStatus && (
+                        <span className="text-[10px] px-2 py-0.5 rounded-full border border-outline-variant/30 bg-surface-container-high text-on-surface-variant">
+                          {msg.sourceStatus === "grounded" ? "Grounded in retrieved documents" : msg.sourceStatus === "retrieved_unverified" ? "Retrieved context not verified" : "General educational guidance"}
+                        </span>
+                      )}
+                      {msg.completionStatus === "unknown" && (
+                        <span className="text-[10px] px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 text-on-surface-variant">
+                          Completion status not verified
+                        </span>
+                      )}
+                      {msg.isContinuation && (
+                        <span className="text-[10px] px-2 py-0.5 rounded-full border border-outline-variant/30 bg-surface-container-high text-on-surface-variant">Continuation</span>
+                      )}
                     </div>
 
                     <button
@@ -728,6 +747,17 @@ export function TutorChat() {
                   <div className="font-sans leading-relaxed text-on-surface w-full">
                     {renderMarkdown(msg.content)}
                   </div>
+
+                  {msg.completionStatus === "incomplete" && (
+                    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-on-surface">
+                      <span role="status">This answer reached the generation limit and may be incomplete.</span>
+                      {(msg.continuationDepth ?? 0) < 2 && (
+                        <button type="button" disabled={pending} onClick={() => ask(undefined, undefined, true)} className="rounded-lg border border-amber-500/50 px-3 py-1.5 font-semibold hover:bg-amber-500/10 disabled:opacity-50">
+                          Continue generating
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   {msg.sources && msg.sources.length > 0 && (
                     <div className="mt-5 pt-4 border-t border-outline-variant/20 space-y-2">

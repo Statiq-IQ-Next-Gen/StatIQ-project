@@ -48,6 +48,9 @@ type ollamaRequest struct {
 	Format    string    `json:"format,omitempty"`
 	Options   struct {
 		Temperature float64 `json:"temperature"`
+		TopP        float64 `json:"top_p"`
+		RepeatPenalty float64 `json:"repeat_penalty"`
+		RepeatLastN   int     `json:"repeat_last_n"`
 		NumPredict  int     `json:"num_predict"`
 		NumCtx      int     `json:"num_ctx"`
 	} `json:"options"`
@@ -57,9 +60,13 @@ type ollamaResponse struct {
 	Model           string  `json:"model"`
 	Message         message `json:"message"`
 	Thinking        string  `json:"thinking"`
+	Done            bool    `json:"done"`
 	DoneReason      string  `json:"done_reason"`
 	PromptEvalCount int     `json:"prompt_eval_count"`
 	EvalCount       int     `json:"eval_count"`
+	TotalDuration   int64   `json:"total_duration"`
+	LoadDuration    int64   `json:"load_duration"`
+	EvalDuration    int64   `json:"eval_duration"`
 }
 
 type app struct {
@@ -126,7 +133,7 @@ func newApp() (*app, error) {
 	maxConcurrent := envInt("QWEN_MAX_CONCURRENT_REQUESTS", 1, 1, 4)
 	maxPending := envInt("QWEN_MAX_PENDING_REQUESTS", 1, 0, 8)
 	maxInputChars := envInt("QWEN_MAX_INPUT_CHARS", 32768, 256, 131072)
-	maxOutputTokens := envInt("QWEN_MAX_OUTPUT_TOKENS", 256, 16, 256)
+	maxOutputTokens := envInt("QWEN_MAX_OUTPUT_TOKENS", 1024, 16, 1024)
 	maxDurationSeconds := envInt("QWEN_MAX_INFERENCE_SECONDS", 120, 10, 120)
 	maxPerMinute := envInt("QWEN_USER_REQUESTS_PER_MINUTE", 5, 1, 60)
 	maxUserDaily := envInt("QWEN_USER_DAILY_LIMIT", 10, 1, 1000)
@@ -341,6 +348,9 @@ func (a *app) chat(w http.ResponseWriter, r *http.Request) {
 		ollamaBody.Format = "json"
 	}
 	ollamaBody.Options.Temperature = input.Temperature
+	ollamaBody.Options.TopP = 0.9
+	ollamaBody.Options.RepeatPenalty = 1.1
+	ollamaBody.Options.RepeatLastN = 128
 	ollamaBody.Options.NumPredict = input.MaxTokens
 	ollamaBody.Options.NumCtx = a.contextLength
 	encoded, _ := json.Marshal(ollamaBody)
@@ -365,12 +375,13 @@ func (a *app) chat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var generated ollamaResponse
-	if err := json.Unmarshal(generatedBytes, &generated); err != nil || len(generated.Message.Content) == 0 {
-		log.Printf("Ollama returned no usable assistant content: decode_failed=%t content_bytes=%d thinking_bytes=%d done_reason=%q eval_count=%d", err != nil, len(generated.Message.Content), len(generated.Thinking), generated.DoneReason, generated.EvalCount)
+	if err := json.Unmarshal(generatedBytes, &generated); err != nil || len(generated.Message.Content) == 0 || !generated.Done {
+		log.Printf("Ollama returned no complete response: decode_failed=%t done=%t content_bytes=%d thinking_bytes=%d done_reason=%q eval_count=%d", err != nil, generated.Done, len(generated.Message.Content), len(generated.Thinking), generated.DoneReason, generated.EvalCount)
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"detail": "The local model returned an invalid response"})
 		a.finishGeneration(true)
 		return
 	}
+	log.Printf("Qwen generation complete: done_reason=%q prompt_tokens=%d output_tokens=%d total_ms=%d load_ms=%d generation_ms=%d", generated.DoneReason, generated.PromptEvalCount, generated.EvalCount, generated.TotalDuration/1e6, generated.LoadDuration/1e6, generated.EvalDuration/1e6)
 	finishReason := generated.DoneReason
 	if finishReason == "" {
 		finishReason = "stop"

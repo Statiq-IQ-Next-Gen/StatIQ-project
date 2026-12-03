@@ -12,6 +12,12 @@ export interface StoredMessage {
   provider?: string;
   failoverOccurred?: boolean;
   failoverReason?: string;
+  grounded?: boolean;
+  sourceStatus?: "general" | "grounded" | "retrieved_unverified";
+  completionStatus?: "complete" | "incomplete" | "unknown";
+  finishReason?: string;
+  continuationDepth?: number;
+  isContinuation?: boolean;
   createdAt: string;
 }
 
@@ -70,6 +76,12 @@ export async function getConversationsForUser(userId: string = "default"): Promi
               provider: meta.provider,
               failoverOccurred: meta.failoverOccurred,
               failoverReason: meta.failoverReason,
+              grounded: meta.grounded,
+              sourceStatus: meta.sourceStatus,
+              completionStatus: meta.completionStatus,
+              finishReason: meta.finishReason,
+              continuationDepth: meta.continuationDepth,
+              isContinuation: meta.isContinuation,
               createdAt: m.createdAt ? new Date(m.createdAt).toISOString() : new Date().toISOString(),
             };
           }),
@@ -136,6 +148,12 @@ export async function getConversationById(id: string, userId?: string): Promise<
               provider: meta.provider,
               failoverOccurred: meta.failoverOccurred,
               failoverReason: meta.failoverReason,
+              grounded: meta.grounded,
+              sourceStatus: meta.sourceStatus,
+              completionStatus: meta.completionStatus,
+              finishReason: meta.finishReason,
+              continuationDepth: meta.continuationDepth,
+              isContinuation: meta.isContinuation,
               createdAt: m.createdAt ? new Date(m.createdAt).toISOString() : new Date().toISOString(),
             };
           }),
@@ -230,6 +248,12 @@ export async function addMessageToConversation(
             provider: message.provider,
             failoverOccurred: message.failoverOccurred,
             failoverReason: message.failoverReason,
+            grounded: message.grounded,
+            sourceStatus: message.sourceStatus,
+            completionStatus: message.completionStatus,
+            finishReason: message.finishReason,
+            continuationDepth: message.continuationDepth,
+            isContinuation: message.isContinuation,
           },
           createdAt: new Date(),
         });

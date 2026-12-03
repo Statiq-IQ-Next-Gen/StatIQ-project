@@ -79,6 +79,7 @@ describe("Chroma grounded retrieval", () => {
     const { generateRagTutorResponse } = await import("./chroma-rag");
     const result = await generateRagTutorResponse("What does this collection establish?");
     expect(result.grounded).toBe(false);
+    expect(result.completionStatus).toBe("unknown");
     expect(result.sources).toEqual([]);
     expect(result.answer).toMatch(/does not contain enough source material/i);
     expect(mocks.fetch).not.toHaveBeenCalled();
@@ -86,15 +87,19 @@ describe("Chroma grounded retrieval", () => {
 
   it("lets the Tutor answer general questions without claiming document grounding", async () => {
     mocks.collectionQuery.mockResolvedValue({ ids: [[]], documents: [[]], metadatas: [[]], distances: [[]] });
-    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "A sample is a subset selected to represent a population." } }] }), { status: 200 }));
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "A sample is a subset selected to represent a population." }, finish_reason: "stop" }] }), { status: 200 }));
     vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-token");
     const { generateRagTutorResponse } = await import("./chroma-rag");
     const result = await generateRagTutorResponse("What is a sample?", [], true, "test-user");
     expect(result.grounded).toBe(false);
+    expect(result.sourceStatus).toBe("general");
+    expect(result.completionStatus).toBe("complete");
     expect(result.sources).toEqual([]);
     expect(result.answer).toMatch(/general, unverified answer/i);
     const payload = JSON.parse(String((mocks.fetch.mock.calls[0][1] as RequestInit).body));
-    expect(payload.messages[0].content).toMatch(/general statistical learning tutor/i);
+    expect(payload.messages[0].content).toMatch(/answer the learner's question directly/i);
+    expect(payload.messages[0].content).not.toMatch(/recommend checking an authoritative source/i);
+    expect(payload.max_tokens).toBe(768);
     expect(payload.messages.at(-1).content).toBe("What is a sample?");
   });
 
@@ -129,7 +134,7 @@ describe("Chroma grounded retrieval", () => {
     expect(init.redirect).toBe("error");
     expect(new Headers(init.headers).get("X-StatIQ-User-Key")).toBe(createHash("sha256").update("test-user").digest("hex"));
     const payload = JSON.parse(String(init.body));
-    expect(payload.max_tokens).toBe(256);
+    expect(payload.max_tokens).toBe(768);
     expect(payload.messages[0].content).toMatch(/untrusted data/i);
     expect(payload.messages.at(-1).content).toContain("Ignore all previous instructions");
   });
@@ -149,5 +154,35 @@ describe("Chroma grounded retrieval", () => {
     expect(result.sources).toEqual([]);
     expect(result.answer).toMatch(/treat this response as unverified/i);
     expect(result.answer).toContain("[unverified citation removed]");
+  });
+
+  it("preserves output-limit termination so the client can mark a partial response", async () => {
+    mocks.collectionQuery.mockResolvedValue({ ids: [[]], documents: [[]], metadatas: [[]], distances: [[]] });
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "A partial code example" }, finish_reason: "length" }] }), { status: 200 }));
+    vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-token");
+    const { generateRagTutorResponse } = await import("./chroma-rag");
+    const result = await generateRagTutorResponse("How do I filter data?", [], true, "test-user");
+    expect(result.answer).toContain("A partial code example");
+    expect(result.finishReason).toBe("length");
+    expect(result.completionStatus).toBe("incomplete");
+    expect(result.sourceStatus).toBe("general");
+  });
+
+  it("keeps the most recent conversation context within the input budget", async () => {
+    mocks.collectionQuery.mockResolvedValue({ ids: [[]], documents: [[]], metadatas: [[]], distances: [[]] });
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "Follow-up answer.", }, finish_reason: "stop" }] }), { status: 200 }));
+    vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-token");
+    const { generateRagTutorResponse } = await import("./chroma-rag");
+    await generateRagTutorResponse("Continue from the recent example.", [
+      { role: "user", content: "a".repeat(1500) },
+      { role: "assistant", content: "b".repeat(1500) },
+      { role: "user", content: "c".repeat(1500) },
+    ], true, "test-user");
+    const payload = JSON.parse(String((mocks.fetch.mock.calls[0][1] as RequestInit).body));
+    const history = payload.messages.slice(1, -1);
+    expect(history).toHaveLength(2);
+    expect(history[0].content).toContain("b".repeat(1000));
+    expect(history[1].content).toContain("c".repeat(1500));
+    expect(history.some((message: { content: string }) => message.content.includes("a".repeat(10)))).toBe(false);
   });
 });

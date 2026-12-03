@@ -52,7 +52,8 @@ def configured_int(name: str, default: int, minimum: int, maximum: int) -> int:
 
 MAX_CHAT_MESSAGE_CHARS = configured_int("QWEN_MAX_INPUT_CHARS", 32768, 256, 131072)
 MAX_CHAT_TOTAL_CHARS = MAX_CHAT_MESSAGE_CHARS
-MAX_CHAT_OUTPUT_TOKENS = configured_int("QWEN_MAX_OUTPUT_TOKENS", 256, 16, 256)
+MAX_CHAT_OUTPUT_TOKENS = configured_int("QWEN_MAX_OUTPUT_TOKENS", 1024, 16, 1024)
+DEFAULT_CHAT_OUTPUT_TOKENS = 768
 MAX_LLM_RESPONSE_BYTES = 1024 * 1024
 MAX_LOCAL_LLM_CONCURRENT = configured_int("QWEN_MAX_CONCURRENT_REQUESTS", 1, 1, 4)
 MAX_LOCAL_LLM_PENDING = configured_int("QWEN_MAX_PENDING_REQUESTS", 1, 0, 8)
@@ -1243,7 +1244,7 @@ def validate_chat_payload(body: Any) -> dict[str, Any]:
     if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or not 0 <= temperature <= 2:
         raise HTTPException(status_code=400, detail="temperature must be a number between 0 and 2.")
 
-    max_tokens = body.get("max_tokens", 256)
+    max_tokens = body.get("max_tokens", DEFAULT_CHAT_OUTPUT_TOKENS)
     if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= MAX_CHAT_OUTPUT_TOKENS:
         raise HTTPException(status_code=400, detail=f"max_tokens must be an integer between 1 and {MAX_CHAT_OUTPUT_TOKENS}.")
 

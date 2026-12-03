@@ -200,8 +200,21 @@ class NextGenRuntimeTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
 
+    def test_tutor_output_defaults_to_768_and_allows_a_bounded_1024_maximum(self):
+        body = {"messages": [{"role": "user", "content": "Explain filtering."}]}
+        with patch.object(main, "MAX_CHAT_OUTPUT_TOKENS", 1024):
+            self.assertEqual(main.validate_chat_payload(body)["max_tokens"], 768)
+            self.assertEqual(main.validate_chat_payload({**body, "max_tokens": 768})["max_tokens"], 768)
+            self.assertEqual(main.validate_chat_payload({**body, "max_tokens": 1024})["max_tokens"], 1024)
+            with self.assertRaises(main.HTTPException):
+                main.validate_chat_payload({**body, "max_tokens": 1025})
+        with patch.object(main, "MAX_CHAT_OUTPUT_TOKENS", 768):
+            self.assertEqual(main.validate_chat_payload(body)["max_tokens"], 768)
+            with self.assertRaises(main.HTTPException):
+                main.validate_chat_payload({**body, "max_tokens": 769})
+
     def test_tutor_calls_private_qwen_gateway_with_service_auth(self):
-        provider_response = {"model": "test-model", "choices": [{"message": {"content": "A verified answer."}}]}
+        provider_response = {"model": "test-model", "choices": [{"message": {"content": "A verified answer."}, "finish_reason": "length"}], "usage": {"prompt_tokens": 10, "completion_tokens": 768, "total_tokens": 778}}
         mock_client = MockModelClient(json.dumps(provider_response).encode("utf-8"))
 
         with (
@@ -223,6 +236,8 @@ class NextGenRuntimeTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["choices"][0]["message"]["content"], "A verified answer.")
+        self.assertEqual(response.json()["choices"][0]["finish_reason"], "length")
+        self.assertEqual(response.json()["usage"]["completion_tokens"], 768)
         self.assertEqual(mock_client.request["url"], "https://qwen.private.instabox.sh/v1/chat/completions")
         self.assertEqual(mock_client.request["headers"]["Authorization"], "Bearer test-port-token")
         self.assertEqual(mock_client.request["headers"]["X-StatIQ-LLM-Token"], "test-local-token")
