@@ -4,6 +4,7 @@ import {
   nextAdaptiveDifficulty,
   proficiencyFromScore,
   roleReadiness,
+  scoreFromAssessment,
   skillGap,
   updateCompetencyScore,
 } from "@/lib/competency/engine";
@@ -49,6 +50,11 @@ describe("competency engine", () => {
         assessmentWeight: 0.4,
       }),
     ).toBeCloseTo(62);
+  });
+
+  it("uses the actual assessment score as the first observed baseline", () => {
+    expect(scoreFromAssessment({ currentScore: null, assessmentScore: 75 })).toBe(75);
+    expect(scoreFromAssessment({ currentScore: 50, assessmentScore: 80, assessmentWeight: 0.4 })).toBe(62);
   });
 
   it("adapts question difficulty", () => {

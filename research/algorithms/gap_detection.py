@@ -423,6 +423,93 @@ def get_priority_level(priority_score):
     return "No Gap"
 
 
+def calculate_live_gaps(learner_id, target_role_id, role_name, competencies):
+    """Calculate gaps from validated production inputs using the research formulas.
+
+    Production inputs are supplied by the authenticated application. Unlike the
+    synthetic research batch calculation, missing current scores remain
+    unassessed and are not converted to zero.
+    """
+    if not learner_id or not target_role_id:
+        raise ValueError("learner_id and target_role_id are required")
+    if not isinstance(competencies, list) or not competencies:
+        raise ValueError("competencies must be a non-empty list")
+
+    rows = []
+    assessed_count = 0
+    weighted_coverage = 0.0
+    total_weight = 0.0
+
+    for item in competencies:
+        competency_id = str(item.get("competency_id", "")).strip()
+        name = str(item.get("name", "")).strip()
+        if not competency_id or not name:
+            raise ValueError("each competency requires competency_id and name")
+
+        required = float(item["required_score"])
+        role_weight = float(item["role_weight"])
+        importance = float(item["importance"])
+        current_raw = item.get("current_score")
+        assessed = current_raw is not None
+        current = clamp(float(current_raw)) if assessed else None
+
+        if not 0 <= required <= 100 or role_weight < 0 or importance < 0:
+            raise ValueError("competency requirements and weights are out of range")
+
+        if not assessed:
+            gap = priority_score = None
+            priority_level = None
+        else:
+            assessed_count += 1
+            gap = calculate_gap(required, current)
+            priority_score = calculate_priority(gap, role_weight, importance)
+            priority_level = get_priority_level(priority_score)
+            if required > 0:
+                weighted_coverage += min(current / required, 1.0) * role_weight
+                total_weight += role_weight
+            elif role_weight > 0:
+                weighted_coverage += role_weight
+                total_weight += role_weight
+
+        rows.append({
+            "competency_id": competency_id,
+            "research_competency_id": item.get("research_competency_id"),
+            "name": name,
+            "domain": item.get("domain"),
+            "current_score": round(current, 2) if current is not None else None,
+            "required_score": round(required, 2),
+            "gap": round(gap, 2) if gap is not None else None,
+            "role_weight": round(role_weight, 4),
+            "importance": round(importance, 4),
+            "priority_score": round(priority_score, 2) if priority_score is not None else None,
+            "priority_level": priority_level,
+            "assessed": assessed,
+            "assessment_evidence": item.get("assessment_evidence", []),
+        })
+
+    rows.sort(key=lambda row: (
+        row["priority_score"] is None,
+        -(row["priority_score"] or 0),
+        row["name"].casefold(),
+    ))
+    total = len(rows)
+    return {
+        "learner_id": learner_id,
+        "target_role_id": target_role_id,
+        "target_role": role_name,
+        "gaps": rows,
+        "assessment_coverage": {
+            "assessed": assessed_count,
+            "unassessed": total - assessed_count,
+            "total": total,
+            "percentage": round(assessed_count / total * 100, 2),
+        },
+        "role_readiness": round(weighted_coverage / total_weight * 100, 2)
+        if assessed_count == total and total_weight > 0 else None,
+        "source": "MySQL learner assessment evidence + original StatIQ research gap methodology",
+    }
+
+
 # ---------------------------------------------------------
 # MAIN GAP DETECTION
 # ---------------------------------------------------------

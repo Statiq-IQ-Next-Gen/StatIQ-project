@@ -13,7 +13,7 @@ import {
   overallCompetencyScore,
   proficiencyFromScore,
   roleReadiness,
-  updateCompetencyScore,
+  scoreFromAssessment,
 } from "@/lib/competency/engine";
 import { analyzeGaps, recommendCourses } from "@/lib/recommendations/engine";
 import type { Employee } from "@/types/domain";
@@ -128,9 +128,10 @@ export async function recordAssessmentResult(input: {
     .listEmployeeCompetencies(input.employeeId)
     .find((item) => item.competencyId === assessment.competencyId);
 
-  const oldScore = existing?.score ?? 40;
-  const newScore = updateCompetencyScore({
-    oldScore,
+  const hasPriorScore = Boolean(existing?.lastAssessedAt);
+  const oldScore = hasPriorScore ? existing!.score : 0;
+  const newScore = scoreFromAssessment({
+    currentScore: hasPriorScore ? oldScore : null,
     assessmentScore,
     assessmentWeight: 0.4,
   });

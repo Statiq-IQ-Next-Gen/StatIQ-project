@@ -6,7 +6,9 @@ import os
 import hmac
 import math
 import re
+import sys
 import time
+from pathlib import Path
 from urllib.parse import urlsplit
 from typing import Any
 
@@ -15,8 +17,15 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
 
 from live_recommendations import generate_live_recommendations
+
+# The deployed image packages this exact original research algorithm module.
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+from research.algorithms.gap_detection import calculate_live_gaps
 
 logger = logging.getLogger("statiq.nextgen")
 ENGINE_API_TOKEN = os.environ.get("ENGINE_API_TOKEN", "")
@@ -846,6 +855,42 @@ def get_recommendations(
 # ============================================================
 # LIVE PERSONALIZED RECOMMENDATIONS
 # ============================================================
+
+class LiveSkillGapCompetency(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    competency_id: str = Field(min_length=1, max_length=128)
+    research_competency_id: str | None = Field(default=None, max_length=32)
+    name: str = Field(min_length=1, max_length=200)
+    domain: str | None = Field(default=None, max_length=100)
+    current_score: float | None = Field(default=None, ge=0, le=100)
+    required_score: float = Field(ge=0, le=100)
+    role_weight: float = Field(ge=0, le=10)
+    importance: float = Field(ge=0, le=10)
+    assessment_evidence: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+
+
+class LiveSkillGapRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    learner_id: str = Field(min_length=1, max_length=128)
+    target_role_id: str = Field(min_length=1, max_length=128)
+    target_role: str = Field(min_length=1, max_length=200)
+    competencies: list[LiveSkillGapCompetency] = Field(min_length=1, max_length=200)
+
+
+@app.post("/api/v1/live-skill-gaps")
+def get_live_skill_gaps(payload: LiveSkillGapRequest):
+    """Run the original gap formula on authenticated MySQL-derived inputs."""
+    try:
+        return calculate_live_gaps(
+            learner_id=payload.learner_id,
+            target_role_id=payload.target_role_id,
+            role_name=payload.target_role,
+            competencies=[item.model_dump() for item in payload.competencies],
+        )
+    except (TypeError, ValueError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 @app.post("/api/v1/live-recommendations")
 def get_live_recommendations(payload: dict[str, Any]):

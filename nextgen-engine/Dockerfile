@@ -13,13 +13,16 @@ RUN pip install --no-cache-dir -r requirements.txt \
 WORKDIR /app/nextgen-engine
 COPY --chown=10001:10001 nextgen-engine/main.py ./main.py
 COPY --chown=10001:10001 nextgen-engine/live_recommendations.py ./live_recommendations.py
+COPY --chown=10001:10001 research/algorithms/__init__.py /app/research/algorithms/__init__.py
+COPY --chown=10001:10001 research/algorithms/gap_detection.py /app/research/algorithms/gap_detection.py
 COPY --chown=10001:10001 research/data/learners.csv /app/research/data/learners.csv
 COPY --chown=10001:10001 research/data/competencies.csv /app/research/data/competencies.csv
 COPY --chown=10001:10001 research/data/assessments.csv /app/research/data/assessments.csv
+COPY --chown=10001:10001 research/data/role_competencies.csv /app/research/data/role_competencies.csv
 COPY --chown=10001:10001 research/data/gap_results.csv /app/research/data/gap_results.csv
 COPY --chown=10001:10001 research/data/courses.csv /app/research/data/courses.csv
 COPY --chown=10001:10001 research/data/recommendation_results.csv /app/research/data/recommendation_results.csv
-RUN python -c "from pathlib import Path; names=['learners.csv','competencies.csv','assessments.csv','gap_results.csv','courses.csv','recommendation_results.csv']; root=Path('/app/research/data'); missing=[name for name in names if not (root/name).is_file()]; assert not missing, f'Missing runtime data files: {missing}'" \
+RUN python -c "from pathlib import Path; names=['learners.csv','competencies.csv','assessments.csv','role_competencies.csv','gap_results.csv','courses.csv','recommendation_results.csv']; root=Path('/app/research/data'); missing=[name for name in names if not (root/name).is_file()]; assert not missing, f'Missing runtime data files: {missing}'; assert Path('/app/research/algorithms/gap_detection.py').is_file(), 'Missing original live gap algorithm'" \
     && chown -R 10001:10001 /app/research
 
 USER 10001:10001

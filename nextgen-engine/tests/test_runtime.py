@@ -133,6 +133,45 @@ class NextGenRuntimeTests(unittest.TestCase):
                 self.assertEqual(response.json()["data_provenance"], "synthetic_research_prototype")
                 self.assertIn("synthetic", response.json()["notice"].lower())
 
+    def test_live_skill_gaps_require_internal_authentication(self):
+        payload = {
+            "learner_id": "employee-test",
+            "target_role_id": "role-test",
+            "target_role": "Data Analyst",
+            "competencies": [{
+                "competency_id": "app-survey",
+                "research_competency_id": "STAT001",
+                "name": "Survey Design",
+                "current_score": 45,
+                "required_score": 80,
+                "role_weight": 1,
+                "importance": 5,
+                "assessment_evidence": [{"reference": "controlled-diagnostic"}],
+            }],
+        }
+        denied = self.client.post("/api/v1/live-skill-gaps", json=payload)
+        allowed = self.client.post(
+            "/api/v1/live-skill-gaps",
+            headers={"Authorization": "Bearer test-engine-token"},
+            json=payload,
+        )
+        self.assertEqual(denied.status_code, 401)
+        self.assertEqual(allowed.status_code, 200)
+        result = allowed.json()
+        self.assertEqual(result["gaps"][0]["gap"], 35)
+        self.assertEqual(result["gaps"][0]["priority_score"], 175)
+        self.assertEqual(result["gaps"][0]["priority_level"], "High")
+
+    def test_live_skill_gaps_reject_invalid_or_extra_input(self):
+        headers = {"Authorization": "Bearer test-engine-token"}
+        invalid = self.client.post("/api/v1/live-skill-gaps", headers=headers, json={
+            "learner_id": "employee-test", "target_role_id": "role-test",
+            "target_role": "Data Analyst", "untrusted_employee_id": "other",
+            "competencies": [{"competency_id": "c1", "name": "SQL", "current_score": 101,
+                "required_score": 80, "role_weight": 1, "importance": 5}],
+        })
+        self.assertEqual(invalid.status_code, 422)
+
     def test_tutor_reports_missing_local_model_as_not_configured(self):
         with patch.dict(os.environ, {"LLM_SERVICE_TOKEN": "", "LLM_SERVICE_URL": "",
             "LLM_TRANSPORT": "instabox_private",

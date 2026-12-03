@@ -31,6 +31,7 @@ const NAME_TO_RESEARCH: Record<string, string> = {
   "machine learning": "TECH005", apis: "TECH006", cybersecurity: "DIG001",
   "data privacy": "DIG002", "digital public infrastructure": "DIG003",
   communication: "BEH001", leadership: "BEH002", "project management": "BEH003",
+  "decision making": "BEH004",
 };
 
 // Importance values come from the checked-in research competency metadata.

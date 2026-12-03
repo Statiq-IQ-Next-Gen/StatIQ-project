@@ -71,6 +71,20 @@ export function updateCompetencyScore(input: {
   return clampScore(input.oldScore * retained + input.assessmentScore * weight);
 }
 
+/** A first recorded assessment is the learner's observed baseline; later attempts use the 0.4 update rule. */
+export function scoreFromAssessment(input: {
+  currentScore: number | null;
+  assessmentScore: number;
+  assessmentWeight?: number;
+}): number {
+  if (input.currentScore === null) return clampScore(input.assessmentScore);
+  return updateCompetencyScore({
+    oldScore: input.currentScore,
+    assessmentScore: input.assessmentScore,
+    assessmentWeight: input.assessmentWeight,
+  });
+}
+
 export function nextAdaptiveDifficulty(
   current: Difficulty,
   consecutiveCorrect: number,

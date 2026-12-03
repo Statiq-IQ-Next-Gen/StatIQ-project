@@ -13,7 +13,7 @@ import {
 import { db } from "@/db/store";
 import { eq, and, desc, asc } from "drizzle-orm";
 import { randomUUID } from "crypto";
-import { updateCompetencyScore } from "@/lib/competency/engine";
+import { scoreFromAssessment } from "@/lib/competency/engine";
 import { learnerSnapshot } from "@/lib/services/intelligence";
 
 export interface SecureQuestion {
@@ -721,7 +721,8 @@ export async function submitSecureAttempt(
   }
 
   // Load existing competency score
-  let oldScore = 40;
+  let oldScore = 0;
+  let hasPriorScore = false;
   if (hasDb()) {
     try {
       const mysqlDb = getDb();
@@ -735,15 +736,21 @@ export async function submitSecureAttempt(
           )
         )
         .limit(1);
-      if (ec) oldScore = ec.currentScore;
+      if (ec?.lastAssessedAt) {
+        oldScore = ec.currentScore;
+        hasPriorScore = true;
+      }
     } catch {}
   } else {
     const memEc = db.listEmployeeCompetencies(employeeId).find((i) => i.competencyId === competencyId);
-    if (memEc) oldScore = memEc.score;
+    if (memEc?.lastAssessedAt) {
+      oldScore = memEc.score;
+      hasPriorScore = true;
+    }
   }
 
-  const newScore = updateCompetencyScore({
-    oldScore,
+  const newScore = scoreFromAssessment({
+    currentScore: hasPriorScore ? oldScore : null,
     assessmentScore: scorePercent,
     assessmentWeight: 0.4,
   });
