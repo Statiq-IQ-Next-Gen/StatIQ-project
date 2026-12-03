@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { hasDb } from "@/db/client";
 import { getSession } from "@/lib/auth/session";
+import { prepareRoleBaselineAssessmentForLearner } from "@/lib/assessment/baseline-builder";
 import { getLiveRecommendationsForLearner } from "@/lib/recommendations/live-service";
+import { loadMySqlRecommendationData } from "@/lib/recommendations/mysql-live-data";
 import type { NextGenRecommendation } from "@/lib/nextgen-course-mapping";
 
 export const dynamic = "force-dynamic";
@@ -158,6 +161,27 @@ export default async function NextGenRecommendationsPage() {
   const result = await getLiveRecommendationsForLearner(session.id, 5);
 
   if (!result.ok) {
+    let directAssessmentHref = "/learner/assessments";
+    let directAssessmentLabel = "Check assessments";
+    if (result.error.toLocaleLowerCase("en").includes("assessment") && hasDb()) {
+      try {
+        const learner = await loadMySqlRecommendationData(session.id);
+        if (learner?.targetRole) {
+          const prepared = await prepareRoleBaselineAssessmentForLearner({
+            employeeId: learner.employee.id,
+            organizationId: learner.employee.organizationId,
+            targetRoleId: learner.targetRole.id,
+          });
+          if (prepared.assessmentId) {
+            directAssessmentHref = `/learner/assessments/${prepared.assessmentId}`;
+            directAssessmentLabel = "Start Role Baseline Assessment";
+          }
+        }
+      } catch {
+        // Fallback to catalogue route
+      }
+    }
+
     return (
       <div className="space-y-8 animate-fade-up pb-24">
         <div className="mx-auto max-w-6xl">
@@ -178,10 +202,10 @@ export default async function NextGenRecommendationsPage() {
               </div>
 
               <Link
-                href={result.error.toLocaleLowerCase("en").includes("target role") ? "/learner/onboarding" : result.error.toLocaleLowerCase("en").includes("assessment") ? "/learner/assessments" : "/learner/courses"}
-                className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                href={result.error.toLocaleLowerCase("en").includes("target role") ? "/learner/onboarding" : result.error.toLocaleLowerCase("en").includes("assessment") ? directAssessmentHref : "/learner/courses"}
+                className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700"
               >
-                {result.error.toLocaleLowerCase("en").includes("target role") ? "Choose a target role" : result.error.toLocaleLowerCase("en").includes("assessment") ? "Check assessments" : "Browse courses"}
+                {result.error.toLocaleLowerCase("en").includes("target role") ? "Choose a target role" : result.error.toLocaleLowerCase("en").includes("assessment") ? directAssessmentLabel : "Browse courses"}
               </Link>
             </div>
           </div>

@@ -143,6 +143,32 @@ export function LearnerGapsView({
             </h3>
           </div>
           <div className="space-y-4">
+            {highPriority.length === 0 && (
+              <div className="p-4 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-3">
+                <p className="text-sm font-semibold text-on-surface">
+                  {unassessed.length > 0 && (!assessmentCoverage || assessmentCoverage.assessed === 0)
+                    ? "Baseline assessment required to calculate gaps"
+                    : unassessed.length > 0
+                      ? "No gaps found in assessed competencies so far"
+                      : "No competency gaps detected"}
+                </p>
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  {unassessed.length > 0 && (!assessmentCoverage || assessmentCoverage.assessed === 0)
+                    ? `Your target role has ${unassessed.length} required competencies with no recorded assessment score yet. StatIQ AI never assumes synthetic scores—complete your role baseline assessment to reveal real skill gaps.`
+                    : unassessed.length > 0
+                      ? `Complete assessment for the remaining ${unassessed.length} unassessed competencies to get your full gap profile.`
+                      : "All assessed competencies currently meet or exceed your target role requirements."}
+                </p>
+                {unassessed.length > 0 && (
+                  <Link
+                    href={baselineAssessmentId ? `/learner/assessments/${baselineAssessmentId}` : "/learner/assessments"}
+                    className="inline-flex min-h-10 items-center justify-center rounded-xl bg-primary px-4 text-xs font-semibold text-on-primary hover:opacity-90"
+                  >
+                    Start Role Baseline Assessment
+                  </Link>
+                )}
+              </div>
+            )}
             {highPriority.map((g) => {
               let existingCourseRoute = null;
               const liveCourseId = g.recommendation?.researchCourseId;
@@ -204,6 +230,13 @@ export function LearnerGapsView({
             </h3>
           </div>
           <div className="space-y-4">
+            {strengths.length === 0 && (
+              <div className="p-4 rounded-xl bg-surface-container-low border border-outline-variant/40">
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  Verified strengths will appear here once assessed competencies meet or exceed your target role requirements.
+                </p>
+              </div>
+            )}
             {strengths.slice(0, 6).map((g) => (
               <div key={g.competencyId} className="p-4 rounded-xl bg-surface-container-low border border-white/5 space-y-2">
                 <div className="flex justify-between items-center">
