@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { getDb, hasDb } from "@/db/client";
-import { users, loginAttempts, employees, userProfiles, learnerProfiles } from "@/db/schema";
+import { users, loginAttempts, employees, learnerProfiles, userProfiles } from "@/db/schema";
 import { db as memory } from "@/db/store";
 import { eq } from "drizzle-orm";
 import { checkPassword } from "@/lib/auth/password";
 import { createSession, redirectForAuthenticatedUser, redirectForRole, toSessionUser } from "@/lib/auth/session";
+import { isEligibleForAutomaticPublicLearnerRecovery, recoverPublicLearnerAccount } from "@/lib/auth/public-learner";
 import { fail } from "@/lib/api/http";
 import type { Role, SessionUser } from "@/types/domain";
 
@@ -90,22 +91,38 @@ export async function POST(request: Request) {
               .from(userProfiles)
               .where(eq(userProfiles.userId, user.id))
               .limit(1);
-            const [employee] = await db
-              .select({ id: employees.id })
+            let [employee] = await db
+              .select({ id: employees.id, organizationId: employees.organizationId })
               .from(employees)
               .where(eq(employees.userId, user.id))
               .limit(1);
-            const employeeId = employee?.id;
-            const [learnerProfile] = user.role === "LEARNER"
-              ? await db.select({ profileCompleted: learnerProfiles.profileCompleted })
-                .from(learnerProfiles).where(eq(learnerProfiles.userId, user.id)).limit(1)
+            let [learnerProfile] = user.role === "LEARNER"
+              ? await db.select({ id: learnerProfiles.id }).from(learnerProfiles).where(eq(learnerProfiles.userId, user.id)).limit(1)
               : [];
+            const registrationSource = user.metadata && typeof user.metadata === "object"
+              ? (user.metadata as Record<string, unknown>).registrationSource
+              : undefined;
+            if (isEligibleForAutomaticPublicLearnerRecovery({
+              role: user.role,
+              registrationSource,
+              userOrganizationId: user.organizationId,
+              employeeOrganizationId: employee?.organizationId ?? null,
+              employeeLinked: Boolean(employee),
+              learnerProfileLinked: Boolean(learnerProfile),
+            })) {
+              await recoverPublicLearnerAccount(user.id);
+              [employee] = await db
+                .select({ id: employees.id, organizationId: employees.organizationId })
+                .from(employees)
+                .where(eq(employees.userId, user.id))
+                .limit(1);
+              [learnerProfile] = await db.select({ id: learnerProfiles.id }).from(learnerProfiles).where(eq(learnerProfiles.userId, user.id)).limit(1);
+            }
+            const employeeId = employee?.id;
             const displayName = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ")
               || user.username
               || user.email.split("@")[0];
-            const landing = user.role === "LEARNER" && (!employeeId || !learnerProfile?.profileCompleted)
-              ? "/learner/onboarding"
-              : redirectForAuthenticatedUser(user.role as Role, employeeId);
+            const landing = redirectForAuthenticatedUser(user.role as Role);
 
             return issueSession(
               toSessionUser({

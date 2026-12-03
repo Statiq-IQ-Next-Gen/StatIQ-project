@@ -22,9 +22,14 @@ describe("role dashboard access", () => {
     expect(redirectForRole("SUPER_ADMIN")).toBe("/admin");
   });
 
-  it("routes unlinked learners to onboarding without changing linked role redirects", () => {
-    expect(redirectForAuthenticatedUser("LEARNER")).toBe("/learner/onboarding");
-    expect(redirectForAuthenticatedUser("LEARNER", "employee-1")).toBe("/learner");
+  it("routes learners to the dashboard regardless of optional profile or role setup", () => {
+    expect(redirectForAuthenticatedUser("LEARNER")).toBe("/learner");
     expect(redirectForAuthenticatedUser("TRAINER")).toBe("/trainer");
+  });
+
+  it("keeps the learner boundary on NextGen routes", () => {
+    expect(canAccess("LEARNER", "learner")).toBe(true);
+    expect(canAccess("TRAINER", "learner")).toBe(false);
+    expect(canAccess("ORG_ADMIN", "learner")).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { getDb, hasDb } from "@/db/client";
-import { users, sessions } from "@/db/schema";
+import { users, sessions, employees } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { SESSION_COOKIE, signSession, verifySessionToken } from "@/lib/auth/token";
 import type { Role, SessionUser } from "@/types/domain";
@@ -83,7 +83,12 @@ export async function getSession(): Promise<SessionUser | null> {
         .limit(1);
       const validRoles: Role[] = ["LEARNER", "TRAINER", "CONTENT_MANAGER", "ORG_ADMIN", "SUPER_ADMIN"];
       if (!isAccountActive(account) || !validRoles.includes(account.role as Role)) return null;
-      return { ...sessionUser, email: account.email, role: account.role as Role };
+      const [employee] = await db
+        .select({ id: employees.id })
+        .from(employees)
+        .where(eq(employees.userId, sessionUser.id))
+        .limit(1);
+      return { ...sessionUser, email: account.email, role: account.role as Role, employeeId: employee?.id };
     } catch {
       return null;
     }
@@ -114,8 +119,7 @@ export function redirectForRole(role: Role) {
   return "/learner";
 }
 
-export function redirectForAuthenticatedUser(role: Role, employeeId?: string) {
-  if (role === "LEARNER" && !employeeId) return "/learner/onboarding";
+export function redirectForAuthenticatedUser(role: Role) {
   return redirectForRole(role);
 }
 

@@ -168,7 +168,7 @@ function LoginForm() {
 
           {registrationComplete && (
             <p role="status" className="rounded-xl border border-primary-container/25 bg-primary-container/10 p-3 text-sm text-on-surface">
-              Account created. Sign in to continue your learner onboarding.
+              Account created. Sign in to open your dashboard; profile setup is optional.
             </p>
           )}
 

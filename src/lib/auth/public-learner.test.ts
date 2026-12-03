@@ -36,11 +36,30 @@ vi.mock("@/db/client", () => ({
   }),
 }));
 
-import { PUBLIC_LEARNER_ORGANIZATION, recoverPublicLearnerAccount } from "./public-learner";
+import { isEligibleForAutomaticPublicLearnerRecovery, PUBLIC_LEARNER_ORGANIZATION, recoverPublicLearnerAccount } from "./public-learner";
 
 const publicOrganization = { ...PUBLIC_LEARNER_ORGANIZATION };
 
 describe("public learner recovery", () => {
+  it("automatically repairs only incomplete, explicitly public learner accounts", () => {
+    expect(isEligibleForAutomaticPublicLearnerRecovery({
+      role: "LEARNER", registrationSource: "public-learner", userOrganizationId: null,
+      employeeOrganizationId: null, employeeLinked: false, learnerProfileLinked: false,
+    })).toBe(true);
+    expect(isEligibleForAutomaticPublicLearnerRecovery({
+      role: "LEARNER", registrationSource: "public-learner", userOrganizationId: "institution-1",
+      employeeOrganizationId: "institution-1", employeeLinked: true, learnerProfileLinked: false,
+    })).toBe(false);
+    expect(isEligibleForAutomaticPublicLearnerRecovery({
+      role: "LEARNER", registrationSource: "unknown", userOrganizationId: null,
+      employeeOrganizationId: null, employeeLinked: false, learnerProfileLinked: false,
+    })).toBe(false);
+    expect(isEligibleForAutomaticPublicLearnerRecovery({
+      role: "TRAINER", registrationSource: "public-learner", userOrganizationId: null,
+      employeeOrganizationId: null, employeeLinked: false, learnerProfileLinked: false,
+    })).toBe(false);
+  });
+
   beforeEach(() => {
     state.results = [];
     state.resultIndex = 0;

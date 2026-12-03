@@ -16,6 +16,23 @@ export const PUBLIC_LEARNER_ORGANIZATION = {
   name: "StatIQ Learning Academy",
 } as const;
 
+export function isEligibleForAutomaticPublicLearnerRecovery(input: {
+  role: string;
+  registrationSource: unknown;
+  userOrganizationId: string | null;
+  employeeOrganizationId: string | null;
+  employeeLinked: boolean;
+  learnerProfileLinked: boolean;
+}) {
+  const organizationIsPublic = !input.userOrganizationId || input.userOrganizationId === PUBLIC_LEARNER_ORGANIZATION.id;
+  const employeeIsPublic = !input.employeeLinked || input.employeeOrganizationId === PUBLIC_LEARNER_ORGANIZATION.id;
+  return input.role === "LEARNER"
+    && input.registrationSource === "public-learner"
+    && organizationIsPublic
+    && employeeIsPublic
+    && (!input.employeeLinked || !input.learnerProfileLinked);
+}
+
 type Database = ReturnType<typeof getDb>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
