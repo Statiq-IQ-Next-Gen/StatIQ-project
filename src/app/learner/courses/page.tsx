@@ -1,16 +1,15 @@
-import { db } from "@/db/store";
 import { Notice } from "@/components/app-shell";
 import { getIGOTProvider } from "@/lib/integrations/igot";
 import { getSession } from "@/lib/auth/session";
+import { listAvailableCoursesForLearner } from "@/lib/courses/mysql-catalogue";
 import { BookOpen } from "lucide-react";
 import { CourseCatalogue } from "@/components/course-catalogue";
 
+export const dynamic = "force-dynamic";
+
 export default async function CoursesPage() {
-  const courses = db.listCourses();
   const session = await getSession();
-  const employee = session ? db.resolveEmployeeForSession(session) : null;
-  const enrollments = employee ? db.listEnrollments(employee.id) : [];
-  const enrolledCourseIds = enrollments.map((e) => e.courseId);
+  const { courses, enrolledCourseIds } = await listAvailableCoursesForLearner(session?.id);
 
   // Use listBatches — the Sunbird-shaped method (the new interface has no searchCourses).
   const igot = getIGOTProvider();

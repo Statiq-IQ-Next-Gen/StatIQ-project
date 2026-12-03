@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db/store";
+import { hasDb } from "@/db/client";
 import { getSession } from "@/lib/auth/session";
+import { loadMySqlRecommendationData } from "@/lib/recommendations/mysql-live-data";
+import { getLiveSkillGapsForLearner } from "@/lib/recommendations/live-service";
 
 export async function GET() {
   try {
@@ -15,117 +17,48 @@ export async function GET() {
         { status: 401 }
       );
     }
-
-    const employee = db.resolveEmployeeForSession(session);
-
-    if (!employee) {
+    if (session.role !== "LEARNER") {
       return NextResponse.json(
         {
-          error: "Employee not found",
-          message: "The current session is not linked to an employee.",
+          error: "Learner account required",
         },
-        { status: 404 }
+        { status: 403 }
       );
     }
-
-    const competencies = db.listCompetencies();
-    const employeeCompetencies = db.listEmployeeCompetencies(employee.id);
-    const roleCompetencies = db.listRoleCompetencies(employee.targetRoleId);
-
-    const targetRole = db.getRole(employee.targetRoleId);
-    const currentRole = db.getRole(employee.jobRoleId);
-    const department = db.getDepartment(employee.departmentId);
-
-    const competencyState = competencies.map((competency) => {
-      const current = employeeCompetencies.find(
-        (item) => item.competencyId === competency.id
-      );
-
-      const requirement = roleCompetencies.find(
-        (item) => item.competencyId === competency.id
-      );
-
-      const currentScore = current?.score ?? 0;
-      const requiredScore = requirement?.requiredScore ?? 0;
-
-      const gap = Math.max(0, requiredScore - currentScore);
-
-      const roleWeight = requirement?.weight ?? 0;
-
-      const priorityScore =
-        gap * roleWeight * (competency.defaultTargetLevel / 100);
-
-      return {
-        competencyId: competency.id,
-        competency: competency.name,
-        categoryId: competency.categoryId,
-        currentScore,
-        requiredScore,
-        gap,
-        roleWeight,
-        priorityScore,
-        confidence: current?.confidence ?? 0,
-        evidenceSource: current?.evidenceSource ?? null,
-        lastAssessedAt: current?.lastAssessedAt ?? null,
-        targetLevel: current?.targetLevel ?? competency.defaultTargetLevel,
-        inTargetRole: Boolean(requirement),
-      };
-    });
-
-    const gaps = competencyState
-      .filter((item) => item.inTargetRole && item.gap > 0)
-      .sort((a, b) => b.priorityScore - a.priorityScore);
+    if (!hasDb()) return NextResponse.json({ error: "Learner data is unavailable" }, { status: 503 });
+    const data = await loadMySqlRecommendationData(session.id);
+    if (!data) return NextResponse.json({ error: "Learner profile is not linked to an employee record" }, { status: 404 });
+    const analysis = await getLiveSkillGapsForLearner(session.id);
+    if (!analysis.ok) return NextResponse.json({ error: analysis.error }, { status: analysis.status });
+    const competencies = analysis.data.gaps;
+    const gaps = analysis.data.gaps.filter((item) => item.assessed && item.gap !== null && item.gap > 0);
 
     return NextResponse.json({
       success: true,
-
       learner: {
-        id: employee.id,
-        userId: employee.userId,
-        name: employee.name,
-        designation: employee.designation,
-        experienceYears: employee.experienceYears,
-        preferredLanguage: employee.preferredLanguage,
-        careerGoal: employee.careerGoal,
+        id: data.employee.id,
+        userId: data.employee.userId,
+        name: data.employee.name,
+        designation: data.employee.designation,
+        careerGoal: data.employee.careerGoal,
       },
-
       organization: {
-        department: department
-          ? {
-              id: department.id,
-              name: department.name,
-              code: department.code,
-            }
-          : null,
-
-        currentRole: currentRole
-          ? {
-              id: currentRole.id,
-              name: currentRole.name,
-            }
-          : null,
-
-        targetRole: targetRole
-          ? {
-              id: targetRole.id,
-              name: targetRole.name,
-            }
-          : null,
+        currentRole: analysis.data.currentRole,
+        targetRole: analysis.data.targetRole,
       },
-
-      competencies: competencyState,
-
+      competencies,
       gaps: {
         count: gaps.length,
         items: gaps,
       },
-
       metadata: {
-        competencyCount: competencyState.length,
-        assessedCompetencyCount: employeeCompetencies.length,
-        targetRoleCompetencyCount: roleCompetencies.length,
+        competencyCount: competencies.length,
+        assessedCompetencyCount: analysis.data.assessmentCoverage.assessed,
+        targetRoleCompetencyCount: analysis.data.assessmentCoverage.total,
+        assessmentCoverage: analysis.data.assessmentCoverage,
+        roleReadiness: analysis.data.roleReadiness,
         generatedAt: new Date().toISOString(),
-        source: "application-competency-state",
+        source: analysis.data.source,
       },
     });
   } catch (error) {
@@ -134,10 +67,7 @@ export async function GET() {
     return NextResponse.json(
       {
         error: "Internal server error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Failed to load learner intelligence.",
+        message: "Failed to load learner intelligence.",
       },
       { status: 500 }
     );

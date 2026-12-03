@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ChevronDown, RefreshCw } from "lucide-react";
@@ -16,15 +17,19 @@ export function TargetRoleForm({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [baselineAssessmentId, setBaselineAssessmentId] = useState<string | null>(null);
+  const [baselineKind, setBaselineKind] = useState<string | null>(null);
 
   return (
     <form
-      className="flex w-full max-w-2xl flex-col items-stretch gap-3 sm:flex-row sm:items-center"
+      className="flex w-full max-w-2xl flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center"
       onSubmit={async (event) => {
         event.preventDefault();
         setPending(true);
         setError("");
         setSaved(false);
+        setBaselineAssessmentId(null);
+        setBaselineKind(null);
         try {
           const response = await fetch("/api/employees/me", {
             method: "PATCH",
@@ -34,6 +39,10 @@ export function TargetRoleForm({
           const result = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(result.error || "Could not save your target role.");
           setSaved(true);
+          if (result?.baselineAssessment?.assessmentId) {
+            setBaselineAssessmentId(String(result.baselineAssessment.assessmentId));
+            setBaselineKind(String(result.baselineAssessment.assessmentKind ?? ""));
+          }
           router.refresh();
         } catch (reason) {
           setError(reason instanceof Error ? reason.message : "Could not save your target role.");
@@ -75,7 +84,19 @@ export function TargetRoleForm({
           </>
         )}
       </button>
-      {(error || saved) && <p className="text-sm sm:basis-full" role={error ? "alert" : "status"} aria-live={error ? "assertive" : "polite"}>{error || "Target role saved. Skill gaps have been recalculated."}</p>}
+      {(error || saved) && (
+        <div className="flex flex-wrap items-center gap-3 text-sm sm:basis-full" role={error ? "alert" : "status"} aria-live={error ? "assertive" : "polite"}>
+          <span>{error || "Target role saved. Skill gaps have been recalculated."}</span>
+          {baselineAssessmentId && (
+            <Link
+              href={`/learner/assessments/${baselineAssessmentId}`}
+              className="inline-flex items-center rounded-lg border border-primary/40 bg-primary/15 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/25"
+            >
+              {baselineKind === "SUPPLEMENTARY_ROLE" ? "Take supplementary competency check" : "Start role baseline assessment"}
+            </Link>
+          )}
+        </div>
+      )}
     </form>
   );
 }

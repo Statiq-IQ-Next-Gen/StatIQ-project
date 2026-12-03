@@ -17,7 +17,7 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from live_recommendations import generate_live_recommendations
 
@@ -857,7 +857,7 @@ def get_recommendations(
 # ============================================================
 
 class LiveSkillGapCompetency(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     competency_id: str = Field(min_length=1, max_length=128)
     research_competency_id: str | None = Field(default=None, max_length=32)
@@ -866,20 +866,186 @@ class LiveSkillGapCompetency(BaseModel):
     current_score: float | None = Field(default=None, ge=0, le=100)
     required_score: float = Field(ge=0, le=100)
     role_weight: float = Field(ge=0, le=10)
-    importance: float = Field(ge=0, le=10)
+    importance: float | None = Field(default=None, ge=0, le=10)
     assessment_evidence: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
 
 
 class LiveSkillGapRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     learner_id: str = Field(min_length=1, max_length=128)
     target_role_id: str = Field(min_length=1, max_length=128)
     target_role: str = Field(min_length=1, max_length=200)
     competencies: list[LiveSkillGapCompetency] = Field(min_length=1, max_length=200)
 
+    @model_validator(mode="after")
+    def reject_duplicate_competencies(self):
+        ids = [item.competency_id for item in self.competencies]
+        if len(ids) != len(set(ids)):
+            raise ValueError("competency identifiers must be unique")
+        return self
 
-@app.post("/api/v1/live-skill-gaps")
+
+class LiveSkillGapResultRow(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    competency_id: str
+    research_competency_id: str | None = None
+    name: str
+    domain: str | None = None
+    current_score: float | None = None
+    required_score: float
+    gap: float | None = None
+    role_weight: float
+    importance: float | None = None
+    priority_score: float | None = None
+    priority_level: str | None = None
+    assessed: bool
+    assessment_evidence: list[dict[str, Any]]
+
+
+class LiveSkillGapResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    learner_id: str
+    target_role_id: str
+    target_role: str
+    status: str
+    gaps: list[LiveSkillGapResultRow]
+    positive_gaps: list[LiveSkillGapResultRow]
+    strengths: list[LiveSkillGapResultRow]
+    unassessed_competencies: list[LiveSkillGapResultRow]
+    assessment_coverage: dict[str, int | float]
+    role_readiness: float | None
+    source: str
+
+
+class LiveRecommendationCompetency(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, populate_by_name=True)
+
+    competency_id: str = Field(validation_alias=AliasChoices("competencyId", "competency_id"), min_length=1, max_length=128)
+    competency: str = Field(validation_alias=AliasChoices("competency", "name"), min_length=1, max_length=200)
+    current_score: float | None = Field(default=None, validation_alias=AliasChoices("currentScore", "current_score"), ge=0, le=100)
+    required_score: float = Field(default=0, validation_alias=AliasChoices("requiredScore", "required_score"), ge=0, le=100)
+    role_weight: float = Field(default=0, validation_alias=AliasChoices("roleWeight", "role_weight"), ge=0, le=10)
+    importance: float | None = Field(default=None, ge=0, le=10)
+    research_competency_id: str | None = Field(default=None, validation_alias=AliasChoices("researchCompetencyId", "research_competency_id"), max_length=32)
+    assessed: bool | None = None
+
+
+class LiveRecommendationCourseMapping(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, populate_by_name=True)
+
+    competency_id: str = Field(validation_alias=AliasChoices("competencyId", "competency_id"), min_length=1, max_length=128)
+    coverage_weight: float = Field(default=1, validation_alias=AliasChoices("coverageWeight", "coverage_weight"), gt=0, le=1)
+
+
+class LiveRecommendationCourse(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, populate_by_name=True)
+
+    course_id: str = Field(validation_alias=AliasChoices("id", "course_id"), min_length=1, max_length=128)
+    title: str = Field(min_length=1, max_length=500)
+    difficulty: str = Field(min_length=1, max_length=32)
+    duration_hours: float | None = Field(default=None, validation_alias=AliasChoices("durationHours", "duration_hours"), ge=0, le=2000)
+    prerequisites: list[str] = Field(default_factory=list, max_length=50)
+    competency_mappings: list[LiveRecommendationCourseMapping] = Field(default_factory=list, validation_alias=AliasChoices("competencyMappings", "competency_mappings"), max_length=200)
+
+    @field_validator("difficulty")
+    @classmethod
+    def validate_difficulty(cls, value: str) -> str:
+        normalized = value.strip().casefold()
+        normalized = {"easy": "beginner", "medium": "intermediate", "hard": "advanced"}.get(normalized, normalized)
+        if normalized not in {"beginner", "intermediate", "advanced", "unknown"}:
+            raise ValueError("difficulty must be a supported course level or unknown")
+        return normalized.title()
+
+
+class LiveRecommendationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, populate_by_name=True)
+
+    learner_id: str = Field(min_length=1, max_length=128)
+    target_role_id: str | None = Field(default=None, validation_alias=AliasChoices("targetRoleId", "target_role_id"), max_length=128)
+    competencies: list[LiveRecommendationCompetency] = Field(min_length=1, max_length=200)
+    learning_history: list[dict[str, Any]] = Field(default_factory=list, validation_alias=AliasChoices("learningHistory", "learning_history"), max_length=2000)
+    courses: list[LiveRecommendationCourse] | None = Field(default=None, max_length=500)
+    limit: int = Field(default=5, ge=1, le=20)
+
+    @model_validator(mode="after")
+    def reject_duplicate_ids(self):
+        competency_ids = [item.competency_id for item in self.competencies]
+        if len(competency_ids) != len(set(competency_ids)):
+            raise ValueError("competency identifiers must be unique")
+        if self.courses is not None:
+            course_ids = [item.course_id for item in self.courses]
+            if len(course_ids) != len(set(course_ids)):
+                raise ValueError("course identifiers must be unique")
+            known = set(competency_ids)
+            for course in self.courses:
+                if any(mapping.competency_id not in known for mapping in course.competency_mappings):
+                    raise ValueError("course mappings must reference a submitted competency")
+        return self
+
+
+class LiveRecommendationResultItem(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    course_id: str
+    course_title: str
+    competency: str
+    competency_name: str
+    research_competency_id: str | None = None
+    application_competency_id: str
+    relevant_competency_id: str
+    current_score: float
+    required_score: float
+    gap_score: float
+    gap_priority_score: float | None
+    gap_priority: str
+    competency_match: float
+    gap_priority_normalized: float
+    difficulty_match: float
+    learning_history_score: float
+    final_score: float
+    history_reason: str
+    recommendation_reason: str
+    reason: str
+    difficulty_level: str | None = None
+    duration_hours: float | None = None
+    prerequisites: list[str] = Field(default_factory=list)
+    progress_percent: float = 0.0
+    rank: int
+
+
+class LiveRecommendationResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    learner_id: str
+    target_role_id: str | None = None
+    status: str
+    count: int
+    recommendations: list[LiveRecommendationResultItem]
+    source: str
+    methodology: dict[str, float] | None = None
+    gap_count: int = 0
+    uncovered_gaps: list[dict[str, Any]] = Field(default_factory=list)
+    message: str | None = None
+
+
+@app.post("/api/v1/live-readiness", response_model=LiveSkillGapResponse)
+def get_live_readiness(payload: LiveSkillGapRequest):
+    """Calculate role readiness from authenticated MySQL-derived inputs."""
+    try:
+        return calculate_live_gaps(
+            learner_id=payload.learner_id,
+            target_role_id=payload.target_role_id,
+            role_name=payload.target_role,
+            competencies=[item.model_dump() for item in payload.competencies],
+        )
+    except (TypeError, ValueError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/v1/live-skill-gaps", response_model=LiveSkillGapResponse)
 def get_live_skill_gaps(payload: LiveSkillGapRequest):
     """Run the original gap formula on authenticated MySQL-derived inputs."""
     try:
@@ -892,8 +1058,8 @@ def get_live_skill_gaps(payload: LiveSkillGapRequest):
     except (TypeError, ValueError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
-@app.post("/api/v1/live-recommendations")
-def get_live_recommendations(payload: dict[str, Any]):
+@app.post("/api/v1/live-recommendations", response_model=LiveRecommendationResponse)
+def get_live_recommendations(payload: LiveRecommendationRequest):
     """
     Generate personalized recommendations from the authenticated
     application's current competency state.
@@ -904,57 +1070,24 @@ def get_live_recommendations(payload: dict[str, Any]):
     """
 
     try:
-        learner_id = str(
-            payload.get("learner_id", "")
-        ).strip()
-
-        competencies = payload.get(
-            "competencies",
-            [],
-        )
-
-        learning_history = payload.get(
-            "learning_history",
-            [],
-        )
-
-        if not learner_id:
-            raise HTTPException(
-                status_code=400,
-                detail="learner_id is required.",
-            )
-
-        if not isinstance(competencies, list):
-            raise HTTPException(
-                status_code=400,
-                detail="competencies must be an array.",
-            )
-
-        if not isinstance(learning_history, list):
-            raise HTTPException(
-                status_code=400,
-                detail="learning_history must be an array.",
-            )
-
-        try:
-            limit = int(
-                payload.get("limit", 5)
-            )
-        except (TypeError, ValueError):
-            limit = 5
-
-        courses = load_csv(COURSES_FILE)
-        competency_metadata = load_csv(
-            COMPETENCIES_FILE
-        )
+        if payload.courses is None:
+            courses = load_csv(COURSES_FILE)
+            competency_metadata = load_csv(COMPETENCIES_FILE)
+            live_courses = None
+        else:
+            courses = pd.DataFrame()
+            competency_metadata = pd.DataFrame()
+            live_courses = [item.model_dump(by_alias=False) for item in payload.courses]
 
         result = generate_live_recommendations(
-            learner_id=learner_id,
-            competencies=competencies,
-            learning_history=learning_history,
+            learner_id=payload.learner_id,
+            competencies=[item.model_dump(by_alias=False) for item in payload.competencies],
+            learning_history=payload.learning_history,
             courses_df=courses,
             competency_metadata_df=competency_metadata,
-            limit=limit,
+            limit=payload.limit,
+            live_courses=live_courses,
+            target_role_id=payload.target_role_id,
         )
 
         return result
@@ -968,13 +1101,12 @@ def get_live_recommendations(payload: dict[str, Any]):
             detail="A required research dataset is unavailable.",
         )
 
+    except (TypeError, ValueError) as error:
+        raise HTTPException(status_code=422, detail="Live recommendation input is invalid.") from error
     except Exception as error:
         raise HTTPException(
             status_code=500,
-            detail=(
-                "Live recommendation generation failed: "
-                f"{error}"
-            ),
+            detail="Live recommendation generation failed.",
         )
 
 

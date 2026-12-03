@@ -4,6 +4,9 @@ import { getDb, hasDb } from "@/db/client";
 import { careerGoals, employees, jobRoles, learnerProfiles } from "@/db/schema";
 import { getSession } from "@/lib/auth/session";
 import { loadMySqlRecommendationData } from "@/lib/recommendations/mysql-live-data";
+import { prepareRoleBaselineAssessmentForLearner } from "@/lib/assessment/baseline-builder";
+import { PUBLIC_LEARNER_ORGANIZATION } from "@/lib/auth/public-learner";
+import { ensurePublicLearningCatalogue } from "@/lib/recommendations/public-learning-catalogue";
 
 export async function GET() {
   const session = await getSession();
@@ -57,7 +60,15 @@ export async function PATCH(request: Request) {
     } else {
       await database.insert(careerGoals).values({ id: crypto.randomUUID(), learnerProfileId: profile.id, targetRole: role.id });
     }
-    return NextResponse.json({ success: true, targetRole: role });
+    if (employee.organizationId === PUBLIC_LEARNER_ORGANIZATION.id) {
+      await database.transaction((tx) => ensurePublicLearningCatalogue(tx, employee.organizationId));
+    }
+    const baselineAssessment = await prepareRoleBaselineAssessmentForLearner({
+      employeeId: employee.id,
+      organizationId: employee.organizationId,
+      targetRoleId: role.id,
+    });
+    return NextResponse.json({ success: true, targetRole: role, baselineAssessment });
   } catch {
     console.error("Failed to persist learner target role");
     return NextResponse.json({ error: "Could not save your target role. Please try again." }, { status: 500 });

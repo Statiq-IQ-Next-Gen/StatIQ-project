@@ -50,11 +50,18 @@ export async function POST(
     });
 
     return NextResponse.json(result);
-  } catch (err: any) {
-    console.error("[api/assessments/submit] Error:", err);
-    const status = err.message?.includes("already submitted") ? 409 : 500;
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to submit assessment.";
+    console.error("[api/assessments/submit] Error:", message);
+    const status = message.includes("already submitted")
+      ? 409
+      : message.includes("Unauthorized")
+        ? 403
+        : message.includes("not found")
+          ? 404
+          : 500;
     return NextResponse.json(
-      { error: err.message || "Failed to submit assessment." },
+      { error: message },
       { status }
     );
   }

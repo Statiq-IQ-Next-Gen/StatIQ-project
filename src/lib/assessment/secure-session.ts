@@ -6,25 +6,33 @@ import {
   assessmentAttempts,
   assessmentAnswers,
   assessmentIntegrityEvents,
+  competencies,
   employeeCompetencies,
   competencyScoreHistory,
   employees,
 } from "@/db/schema";
 import { db } from "@/db/store";
-import { eq, and, desc, asc } from "drizzle-orm";
+import { eq, and, desc, asc, inArray } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { scoreFromAssessment } from "@/lib/competency/engine";
 import { learnerSnapshot } from "@/lib/services/intelligence";
+import { validateProductionQuestion } from "@/lib/assessment/question-bank";
+import { calculateCompetencyAttemptScores, type CompetencyAttemptScore } from "@/lib/assessment/scoring";
 
 export interface SecureQuestion {
   id: string;
   prompt: string;
   options: string[];
   difficulty: string;
+  competencyName?: string;
+  maxMarks?: number;
 }
 
 export interface StoredQuestionMapping {
   questionId: string;
+  competencyId?: string;
+  competencyName?: string;
+  maxMarks?: number;
   prompt: string;
   options: string[];
   difficulty: string;
@@ -55,7 +63,8 @@ export interface SubmitAttemptResult {
   totalQuestions: number;
   oldScore: number;
   newScore: number;
-  readiness: number;
+  readiness: number | null;
+  competencyBreakdown: CompetencyAttemptScore[];
   submissionReason: string;
   violationCount: number;
   review: Array<{
@@ -146,7 +155,8 @@ export async function startSecureAttempt(
   // 1. Fetch Assessment metadata
   let assessmentTitle = "Standard Secure Assessment";
   let timeLimitMinutes = 15;
-  let competencyId = "c-sql";
+  let competencyId: string | null = "c-sql";
+  let assessmentKind = "COMPETENCY";
 
   if (hasDb()) {
     const mysqlDb = getDb();
@@ -156,6 +166,9 @@ export async function startSecureAttempt(
     const [asm] = await mysqlDb.select().from(assessments)
       .where(eq(assessments.id, assessmentId)).limit(1);
     if (!asm) throw new Error("Assessment not found.");
+    if (asm.assignedEmployeeId && asm.assignedEmployeeId !== employeeId) {
+      throw new Error("Unauthorized: this assessment is assigned to another learner.");
+    }
     if (asm.createdByEmployeeId) {
       const [creator] = await mysqlDb.select({ organizationId: employees.organizationId }).from(employees)
         .where(eq(employees.id, asm.createdByEmployeeId)).limit(1);
@@ -163,7 +176,8 @@ export async function startSecureAttempt(
     }
     assessmentTitle = asm.title;
     timeLimitMinutes = asm.timeLimitMinutes || 15;
-    if (asm.competencyId) competencyId = asm.competencyId;
+    competencyId = asm.competencyId ?? null;
+    assessmentKind = asm.assessmentKind || (competencyId ? "COMPETENCY" : "BASELINE_ROLE");
   } else {
     const fallbackAsm = db.getAssessment(assessmentId);
     if (fallbackAsm) {
@@ -191,6 +205,8 @@ export async function startSecureAttempt(
         prompt: item.prompt,
         options: item.options,
         difficulty: item.difficulty,
+        ...(item.competencyName ? { competencyName: item.competencyName } : {}),
+        ...(item.maxMarks ? { maxMarks: item.maxMarks } : {}),
       }));
 
       return {
@@ -261,6 +277,8 @@ export async function startSecureAttempt(
               prompt: item.prompt,
               options: item.options,
               difficulty: item.difficulty,
+              ...(item.competencyName ? { competencyName: item.competencyName } : {}),
+              ...(item.maxMarks ? { maxMarks: item.maxMarks } : {}),
             }));
 
             return {
@@ -290,45 +308,52 @@ export async function startSecureAttempt(
   // 4. Create a NEW attempt
   let rawQuestions: Array<{
     id: string;
+    competencyId: string;
+    competencyName?: string;
     prompt: string;
     options: string[];
     correctIndex: number;
     difficulty: string;
     explanation: string;
+    maxMarks: number;
   }> = [];
 
   if (hasDb()) {
     try {
       const mysqlDb = getDb();
+      const baseConditions = [
+        eq(assessmentQuestions.assessmentId, assessmentId),
+        eq(questions.reviewStatus, "APPROVED"),
+      ];
+      if (competencyId) {
+        baseConditions.push(eq(questions.competencyId, competencyId));
+      }
       const qRows = await mysqlDb
-        .select({ question: questions })
+        .select({ question: questions, competencyName: competencies.name })
         .from(assessmentQuestions)
         .innerJoin(questions, eq(questions.id, assessmentQuestions.questionId))
-        .where(and(
-          eq(assessmentQuestions.assessmentId, assessmentId),
-          eq(questions.competencyId, competencyId),
-          eq(questions.reviewStatus, "APPROVED"),
-        ))
+        .leftJoin(competencies, eq(competencies.id, questions.competencyId))
+        .where(and(...baseConditions))
         .orderBy(asc(assessmentQuestions.orderIndex))
-        .limit(10);
+        .limit(30);
 
       if (qRows.length > 0) {
-        rawQuestions = qRows.flatMap(({ question: q }) => {
-          let opts: unknown = [];
-          try {
-            opts = typeof q.options === "string" ? JSON.parse(q.options) : q.options;
-          } catch {
-            return [];
-          }
-          const correctIndex = /^\d+$/.test(q.correctOptionId) ? Number(q.correctOptionId) : -1;
-          if (!q.prompt.trim() || !Array.isArray(opts) || opts.length < 2 || !opts.every((option) => typeof option === "string" && option.trim()) || correctIndex < 0 || correctIndex >= opts.length) return [];
+        const seenQuestionIds = new Set<string>();
+        rawQuestions = qRows.flatMap(({ question: q, competencyName }) => {
+          if (seenQuestionIds.has(q.id)) return [];
+          const validated = validateProductionQuestion(q);
+          if (!validated) return [];
+          seenQuestionIds.add(q.id);
           return [{
-            id: q.id,
-            prompt: q.prompt,
-            options: opts as string[],
-            correctIndex,
-            difficulty: q.difficulty || "INTERMEDIATE",
-            explanation: q.explanation || "",
+            id: validated.id,
+            competencyId: validated.competencyId,
+            competencyName: competencyName ?? undefined,
+            prompt: validated.prompt,
+            options: validated.options,
+            correctIndex: validated.correctIndex,
+            difficulty: validated.difficulty,
+            explanation: validated.explanation,
+            maxMarks: validated.maxMarks,
           }];
         });
       }
@@ -337,19 +362,27 @@ export async function startSecureAttempt(
     }
   }
 
-  if (hasDb() && rawQuestions.length < 5) {
-    throw new Error("This assessment needs at least five reviewed questions with valid answer keys before learners can start it.");
+  const isRoleBaseline = assessmentKind === "BASELINE_ROLE" || assessmentKind === "SUPPLEMENTARY_ROLE" || !competencyId;
+  const minimumQuestions = isRoleBaseline ? 1 : 5;
+  if (hasDb() && rawQuestions.length < minimumQuestions) {
+    throw new Error(
+      isRoleBaseline
+        ? "This baseline assessment has no reviewed questions available yet. No synthetic questions will be substituted."
+        : "This assessment needs at least five reviewed questions with valid answer keys before learners can start it.",
+    );
   }
 
-  if (rawQuestions.length === 0) {
+  if (rawQuestions.length === 0 && !hasDb()) {
     const memQuestions = db.listQuestions(assessmentId).filter((q) => q.status === "published");
     rawQuestions = memQuestions.map((q) => ({
       id: q.id,
+      competencyId: q.competencyId || competencyId || "c-sql",
       prompt: q.prompt,
       options: q.options,
       correctIndex: q.correctIndex,
       difficulty: q.difficulty,
       explanation: q.explanation,
+      maxMarks: 1,
     }));
   }
 
@@ -372,6 +405,9 @@ export async function startSecureAttempt(
 
     sequenceWithMappings.push({
       questionId: q.id,
+      competencyId: q.competencyId,
+      competencyName: q.competencyName,
+      maxMarks: q.maxMarks,
       prompt: q.prompt,
       options: displayOptions,
       difficulty: q.difficulty,
@@ -383,6 +419,8 @@ export async function startSecureAttempt(
       prompt: q.prompt,
       options: displayOptions,
       difficulty: q.difficulty,
+      ...(q.competencyName ? { competencyName: q.competencyName } : {}),
+      maxMarks: q.maxMarks,
     });
   }
 
@@ -592,7 +630,8 @@ export async function submitSecureAttempt(
   }
 
   let assessmentId = cached?.assessmentId || "asm-sql";
-  let competencyId = "c-sql";
+  let competencyId: string | null = "c-sql";
+  let passingScore = 60;
   let questionSequence: StoredQuestionMapping[] = cached?.questionSequence || [];
   let violationCount = cached?.violationCount || 0;
 
@@ -604,35 +643,39 @@ export async function submitSecureAttempt(
       .where(and(eq(assessmentAttempts.id, attemptId), eq(assessmentAttempts.employeeId, employeeId)))
       .limit(1);
 
-    if (attempt) {
-      if (attempt.status === "SUBMITTED") {
-        throw new Error("Attempt already submitted.");
-      }
-
-      assessmentId = attempt.assessmentId;
-      violationCount = attempt.violationCount || 0;
-      if (Array.isArray(attempt.questionSequence) && attempt.questionSequence.length > 0) {
-        questionSequence = attempt.questionSequence as StoredQuestionMapping[];
-      }
-
-      if (Object.keys(answers).length === 0 && attempt.currentAnswers) {
-        answers = (attempt.currentAnswers as Record<string, number>) || {};
-      }
-
-      const [asm] = await mysqlDb
-        .select()
-        .from(assessments)
-        .where(eq(assessments.id, assessmentId))
-        .limit(1);
-      if (asm?.competencyId) competencyId = asm.competencyId;
+    if (!attempt) {
+      throw new Error("Attempt not found or unauthorized.");
     }
+    if (attempt.status === "SUBMITTED") {
+      throw new Error("Attempt already submitted.");
+    }
+
+    assessmentId = attempt.assessmentId;
+    violationCount = attempt.violationCount || 0;
+    if (Array.isArray(attempt.questionSequence) && attempt.questionSequence.length > 0) {
+      questionSequence = attempt.questionSequence as StoredQuestionMapping[];
+    }
+
+    if (Object.keys(answers).length === 0 && attempt.currentAnswers) {
+      answers = (attempt.currentAnswers as Record<string, number>) || {};
+    }
+
+    const [asm] = await mysqlDb
+      .select()
+      .from(assessments)
+      .where(eq(assessments.id, assessmentId))
+      .limit(1);
+    competencyId = asm?.competencyId ?? null;
+    if (asm?.passingScore != null) passingScore = asm.passingScore;
   }
 
-  // Fallback question sequence from in-memory assessment if still empty
-  if (questionSequence.length === 0) {
+  // Fallback question sequence from in-memory assessment only when running without MySQL
+  if (questionSequence.length === 0 && !hasDb()) {
     const fallbackQuestions = db.listQuestions(assessmentId).filter((q) => q.status === "published");
     questionSequence = fallbackQuestions.map((q) => ({
       questionId: q.id,
+      competencyId: q.competencyId,
+      maxMarks: 1,
       prompt: q.prompt,
       options: q.options,
       difficulty: q.difficulty,
@@ -640,48 +683,77 @@ export async function submitSecureAttempt(
     }));
   }
 
-  // Load questions dictionary to evaluate correct answers
-  const questionMap = new Map<string, { correctIndex: number; explanation: string; options: string[] }>();
+  // Load questions dictionary to evaluate correct answers & per-competency marks
+  const questionMap = new Map<
+    string,
+    {
+      competencyId: string;
+      competencyName?: string;
+      correctIndex: number;
+      explanation: string;
+      options: string[];
+      maxMarks: number;
+      secondaryCompetencies: Array<{ competencyId: string; weight: number }>;
+    }
+  >();
 
   if (hasDb()) {
-    try {
-      const mysqlDb = getDb();
-      const qRows = await mysqlDb
-        .select()
-        .from(questions)
-        .where(eq(questions.competencyId, competencyId));
+    const mysqlDb = getDb();
+    const seqQuestionIds = [...new Set(questionSequence.map((item) => item.questionId))];
+    const qRows = seqQuestionIds.length
+      ? await mysqlDb
+          .select({ question: questions, competencyName: competencies.name })
+          .from(questions)
+          .leftJoin(competencies, eq(competencies.id, questions.competencyId))
+          .where(inArray(questions.id, seqQuestionIds))
+      : [];
 
-      for (const q of qRows) {
-        let opts: string[] = [];
-        try {
-          opts = typeof q.options === "string" ? JSON.parse(q.options) : (q.options as string[]);
-        } catch {
-          opts = [];
-        }
+    for (const { question: q, competencyName } of qRows) {
+      let opts: string[] = [];
+      try {
+        opts = typeof q.options === "string" ? JSON.parse(q.options) : (q.options as string[]);
+      } catch {
+        opts = [];
+      }
+      const secondaries = Array.isArray(q.secondaryCompetencies)
+        ? (q.secondaryCompetencies as Array<{ competencyId: string; weight: number }>)
+        : [];
+      questionMap.set(q.id, {
+        competencyId: q.competencyId,
+        competencyName: competencyName ?? undefined,
+        correctIndex: parseInt(q.correctOptionId, 10) || 0,
+        explanation: q.explanation || "",
+        options: opts,
+        maxMarks: typeof q.maxMarks === "number" && q.maxMarks >= 1 ? q.maxMarks : 1,
+        secondaryCompetencies: secondaries,
+      });
+    }
+  } else {
+    for (const q of db.listQuestions(assessmentId)) {
+      if (!questionMap.has(q.id)) {
         questionMap.set(q.id, {
-          correctIndex: parseInt(q.correctOptionId, 10) || 0,
-          explanation: q.explanation || "",
-          options: opts,
+          competencyId: q.competencyId,
+          correctIndex: q.correctIndex,
+          explanation: q.explanation,
+          options: q.options,
+          maxMarks: 1,
+          secondaryCompetencies: [],
         });
       }
-    } catch (err) {
-      console.error("Error loading questions for scoring:", err);
-    }
-  }
-
-  for (const q of db.listQuestions(assessmentId)) {
-    if (!questionMap.has(q.id)) {
-      questionMap.set(q.id, {
-        correctIndex: q.correctIndex,
-        explanation: q.explanation,
-        options: q.options,
-      });
     }
   }
 
   // Evaluate submitted answers against optionMapping
   let correctCount = 0;
   const review: SubmitAttemptResult["review"] = [];
+  const scoringItems: Array<{
+    questionId: string;
+    competencyId: string;
+    competencyName?: string;
+    maxMarks: number;
+    isCorrect: boolean;
+    secondaryCompetencies: Array<{ competencyId: string; weight: number }>;
+  }> = [];
 
   for (const item of questionSequence) {
     const qData = questionMap.get(item.questionId);
@@ -701,6 +773,16 @@ export async function submitSecureAttempt(
 
     if (isCorrect) correctCount += 1;
 
+    const itemCompId = qData?.competencyId || item.competencyId || competencyId || "c-sql";
+    scoringItems.push({
+      questionId: item.questionId,
+      competencyId: itemCompId,
+      competencyName: qData?.competencyName || item.competencyName,
+      maxMarks: qData?.maxMarks ?? item.maxMarks ?? 1,
+      isCorrect,
+      secondaryCompetencies: qData?.secondaryCompetencies ?? [],
+    });
+
     review.push({
       questionId: item.questionId,
       prompt: item.prompt,
@@ -713,66 +795,97 @@ export async function submitSecureAttempt(
   }
 
   const totalQuestions = questionSequence.length || 1;
-  const scorePercent = Math.round((correctCount / totalQuestions) * 100);
+  const involvedCompetencyIds = [
+    ...new Set(
+      scoringItems.flatMap((item) => [
+        item.competencyId,
+        ...item.secondaryCompetencies.map((sec) => sec.competencyId),
+      ]),
+    ),
+  ];
 
   // Mark cached attempt as SUBMITTED
   if (cached) {
     cached.status = "SUBMITTED";
   }
 
-  // Load existing competency score
-  let oldScore = 0;
-  let hasPriorScore = false;
   if (hasDb()) {
-    try {
-      const mysqlDb = getDb();
-      const [ec] = await mysqlDb
-        .select()
-        .from(employeeCompetencies)
-        .where(
-          and(
-            eq(employeeCompetencies.employeeId, employeeId),
-            eq(employeeCompetencies.competencyId, competencyId)
-          )
-        )
+    const mysqlDb = getDb();
+    const resultData = await mysqlDb.transaction(async (tx) => {
+      const [attemptInTx] = await tx
+        .select({ id: assessmentAttempts.id, status: assessmentAttempts.status })
+        .from(assessmentAttempts)
+        .where(and(eq(assessmentAttempts.id, attemptId), eq(assessmentAttempts.employeeId, employeeId)))
         .limit(1);
-      if (ec?.lastAssessedAt) {
-        oldScore = ec.currentScore;
-        hasPriorScore = true;
+
+      if (!attemptInTx) {
+        throw new Error("Attempt not found or unauthorized.");
       }
-    } catch {}
-  } else {
-    const memEc = db.listEmployeeCompetencies(employeeId).find((i) => i.competencyId === competencyId);
-    if (memEc?.lastAssessedAt) {
-      oldScore = memEc.score;
-      hasPriorScore = true;
-    }
-  }
+      if (attemptInTx.status === "SUBMITTED") {
+        throw new Error("Attempt already submitted.");
+      }
 
-  const newScore = scoreFromAssessment({
-    currentScore: hasPriorScore ? oldScore : null,
-    assessmentScore: scorePercent,
-    assessmentWeight: 0.4,
-  });
+      const existingRows = involvedCompetencyIds.length
+        ? await tx
+            .select()
+            .from(employeeCompetencies)
+            .where(
+              and(
+                eq(employeeCompetencies.employeeId, employeeId),
+                inArray(employeeCompetencies.competencyId, involvedCompetencyIds),
+              ),
+            )
+        : [];
 
-  // Persist attempt final state to MySQL
-  if (hasDb()) {
-    try {
-      const mysqlDb = getDb();
+      const compMetaRows = involvedCompetencyIds.length
+        ? await tx
+            .select({ id: competencies.id, name: competencies.name })
+            .from(competencies)
+            .where(inArray(competencies.id, involvedCompetencyIds))
+        : [];
 
-      await mysqlDb
+      const existingByComp = new Map(existingRows.map((row) => [row.competencyId, row]));
+      const competencyNames = new Map(compMetaRows.map((row) => [row.id, row.name]));
+      const priorScores = new Map<string, number | null>();
+      for (const compId of involvedCompetencyIds) {
+        const ec = existingByComp.get(compId);
+        priorScores.set(compId, ec?.lastAssessedAt ? ec.currentScore : null);
+      }
+
+      const scored = calculateCompetencyAttemptScores({
+        items: scoringItems,
+        priorScores,
+        competencyNames,
+        assessmentWeight: 0.4,
+      });
+
+      const updateRes = await tx
         .update(assessmentAttempts)
         .set({
           status: "SUBMITTED",
-          scorePercent,
+          scorePercent: scored.scorePercent,
           submittedAt: now,
           submissionReason: reason,
           currentAnswers: answers,
+          competencyScores: scored.competencyBreakdown,
         })
-        .where(eq(assessmentAttempts.id, attemptId));
+        .where(
+          and(
+            eq(assessmentAttempts.id, attemptId),
+            eq(assessmentAttempts.employeeId, employeeId),
+            eq(assessmentAttempts.status, "IN_PROGRESS"),
+          ),
+        );
+
+      const affectedRows = Array.isArray(updateRes)
+        ? (updateRes[0] as { affectedRows?: number } | undefined)?.affectedRows
+        : (updateRes as { affectedRows?: number } | undefined)?.affectedRows;
+      if (affectedRows === 0) {
+        throw new Error("Attempt already submitted.");
+      }
 
       for (const rev of review) {
-        await mysqlDb.insert(assessmentAnswers).values({
+        await tx.insert(assessmentAnswers).values({
           id: randomUUID(),
           attemptId,
           questionId: rev.questionId,
@@ -782,76 +895,136 @@ export async function submitSecureAttempt(
         });
       }
 
-      const ecId = `${employeeId}_${competencyId}`;
-      await mysqlDb
-        .insert(employeeCompetencies)
-        .values({
-          id: ecId,
-          employeeId,
-          competencyId,
-          currentScore: Math.round(newScore),
-          targetLevel: 70,
-          confidenceScore: "0.850",
-          trend: newScore >= oldScore ? "IMPROVING" : "STABLE",
-          lastAssessedAt: now,
-        })
-        .onDuplicateKeyUpdate({
-          set: {
-            currentScore: Math.round(newScore),
-            trend: newScore >= oldScore ? "IMPROVING" : "STABLE",
-            lastAssessedAt: now,
-          },
-        });
+      for (const compScore of scored.competencyBreakdown) {
+        const existingEc = existingByComp.get(compScore.competencyId);
+        const ecId = existingEc?.id ?? randomUUID();
+        const prevNumeric = compScore.oldScore ?? 0;
+        const trend =
+          compScore.oldScore === null
+            ? "BASELINE"
+            : compScore.newScore > prevNumeric
+              ? "IMPROVING"
+              : compScore.newScore < prevNumeric
+                ? "DECLINING"
+                : "STABLE";
 
-      await mysqlDb.insert(competencyScoreHistory).values({
-        id: randomUUID(),
-        employeeCompetencyId: ecId,
-        oldScore: Math.round(oldScore),
-        newScore: Math.round(newScore),
-        evidenceType: "ASSESSMENT",
-        evidenceRefId: attemptId,
-        assessmentWeight: "0.400",
-        algorithmVersion: "v1",
-      });
-    } catch (err) {
-      console.error("Error finalizing attempt submission in MySQL:", err);
-    }
+        if (existingEc) {
+          await tx
+            .update(employeeCompetencies)
+            .set({
+              currentScore: compScore.newScore,
+              confidenceScore: "0.850",
+              trend,
+              lastAssessedAt: now,
+              updatedAt: now,
+            })
+            .where(eq(employeeCompetencies.id, existingEc.id));
+        } else {
+          await tx
+            .insert(employeeCompetencies)
+            .values({
+              id: ecId,
+              employeeId,
+              competencyId: compScore.competencyId,
+              currentScore: compScore.newScore,
+              targetLevel: 70,
+              confidenceScore: "0.850",
+              trend,
+              lastAssessedAt: now,
+            })
+            .onDuplicateKeyUpdate({
+              set: {
+                currentScore: compScore.newScore,
+                confidenceScore: "0.850",
+                trend,
+                lastAssessedAt: now,
+                updatedAt: now,
+              },
+            });
+        }
+
+        await tx.insert(competencyScoreHistory).values({
+          id: randomUUID(),
+          employeeCompetencyId: ecId,
+          oldScore: prevNumeric,
+          newScore: compScore.newScore,
+          evidenceType: "ASSESSMENT",
+          evidenceRefId: attemptId,
+          assessmentWeight: compScore.assessmentWeightUsed.toFixed(3),
+          algorithmVersion: "v1",
+        });
+      }
+
+      return scored;
+    });
+
+    const primarySummary = resultData.competencyBreakdown[0];
+    return {
+      attemptId,
+      assessmentId,
+      scorePercent: resultData.scorePercent,
+      passed: resultData.scorePercent >= passingScore,
+      correctCount,
+      totalQuestions,
+      oldScore: primarySummary?.oldScore ?? 0,
+      newScore: primarySummary?.newScore ?? resultData.scorePercent,
+      readiness: null,
+      competencyBreakdown: resultData.competencyBreakdown,
+      submissionReason: reason,
+      violationCount,
+      review,
+    };
   }
 
-  // Update in-memory world
-  db.upsertEmployeeCompetency({
-    employeeId,
-    competencyId,
-    score: newScore,
-    targetLevel: 70,
-    confidence: 0.85,
-    lastAssessedAt: now.toISOString(),
-    evidenceSource: "assessment",
-    previousScore: oldScore,
+  // In-memory store fallback when running without MySQL
+  const memPriorScores = new Map<string, number | null>();
+  for (const compId of involvedCompetencyIds) {
+    const memEc = db.listEmployeeCompetencies(employeeId).find((i) => i.competencyId === compId);
+    memPriorScores.set(compId, memEc?.lastAssessedAt ? memEc.score : null);
+  }
+  const scored = calculateCompetencyAttemptScores({
+    items: scoringItems,
+    priorScores: memPriorScores,
+    assessmentWeight: 0.4,
   });
+
+  for (const compScore of scored.competencyBreakdown) {
+    db.upsertEmployeeCompetency({
+      employeeId,
+      competencyId: compScore.competencyId,
+      score: compScore.newScore,
+      targetLevel: 70,
+      confidence: 0.85,
+      lastAssessedAt: now.toISOString(),
+      evidenceSource: "assessment",
+      previousScore: compScore.oldScore ?? 0,
+    });
+  }
 
   db.addAttempt({
     id: attemptId,
     assessmentId,
     employeeId,
-    score: scorePercent,
+    score: scored.scorePercent,
     startedAt: now.toISOString(),
     submittedAt: now.toISOString(),
   });
 
   const emp = db.getEmployee(employeeId);
   const snapshot = emp ? learnerSnapshot(emp) : null;
+  const primarySummary = scored.competencyBreakdown[0];
 
   return {
     attemptId,
     assessmentId,
-    scorePercent,
-    passed: scorePercent >= 60,
+    scorePercent: scored.scorePercent,
+    passed: scored.scorePercent >= passingScore,
     correctCount,
     totalQuestions,
-    oldScore,
-    newScore,
+    oldScore: primarySummary?.oldScore ?? 0,
+    newScore: primarySummary?.newScore ?? scored.scorePercent,
     readiness: snapshot?.readiness ?? 0,
+    competencyBreakdown: scored.competencyBreakdown,
     submissionReason: reason,
     violationCount,
     review,

@@ -13,7 +13,7 @@ interface LearnerProfileViewProps {
   };
   email?: string;
   snap: {
-    readiness: number;
+    readiness: number | null;
     department?: { name: string };
     targetRole?: { name: string };
     enrollments: Array<{ learningHours: number }>;
@@ -56,7 +56,7 @@ export function LearnerProfileView({ employee, email, snap }: LearnerProfileView
               </span>
               <span className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-secondary-container" />
-                {tEntity(snap.department?.name)}
+                {tEntity(snap.department?.name) || "Not provided"}
               </span>
               <span className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-tertiary-container" />
@@ -95,12 +95,12 @@ export function LearnerProfileView({ employee, email, snap }: LearnerProfileView
             <div className="bg-surface-container rounded-2xl p-6 border border-white/5">
               <div className="flex justify-between items-center mb-4">
                 <p className="font-medium text-on-surface">{t("profile.roleReadiness", "Target Role Readiness")}</p>
-                <span className="font-display font-bold text-2xl text-primary-container">{snap.readiness.toFixed(0)}%</span>
+                <span className="font-display font-bold text-2xl text-primary-container">{snap.readiness === null ? "Awaiting assessment" : `${snap.readiness.toFixed(0)}%`}</span>
               </div>
               <div className="h-3 rounded-full bg-surface-container-highest overflow-hidden" dir="ltr">
                 <div 
                   className="h-full rounded-full bg-gradient-to-r from-primary-container/60 to-primary-container transition-all" 
-                  style={{ width: `${snap.readiness}%` }} 
+                  style={{ width: `${snap.readiness ?? 0}%` }}
                 />
               </div>
             </div>

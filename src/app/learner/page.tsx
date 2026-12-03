@@ -8,8 +8,11 @@ import { learnerSnapshot } from "@/lib/services/intelligence";
 import { SESSION_COOKIE } from "@/lib/auth/token";
 import { LearnerDashboardView } from "@/components/learner/learner-dashboard-view";
 import { loadMySqlRecommendationData } from "@/lib/recommendations/mysql-live-data";
-import { getLiveRecommendationsForLearner } from "@/lib/recommendations/live-service";
+import { getLiveRecommendationsForLearner, getLiveSkillGapsForLearner } from "@/lib/recommendations/live-service";
 import { PUBLIC_LEARNER_ORGANIZATION } from "@/lib/auth/public-learner";
+import { getDb } from "@/db/client";
+import { ensurePublicLearningCatalogue } from "@/lib/recommendations/public-learning-catalogue";
+import { prepareRoleBaselineAssessmentForLearner } from "@/lib/assessment/baseline-builder";
 
 export const dynamic = "force-dynamic";
 
@@ -150,76 +153,110 @@ export default async function LearnerHome() {
   if (!session.employeeId && !hasDb()) redirect("/learner/onboarding");
 
   if (hasDb()) {
+    let data: Awaited<ReturnType<typeof loadMySqlRecommendationData>> | null = null;
+    let dashboardDataUnavailable = false;
     try {
-      const data = await loadMySqlRecommendationData(session.id);
-      if (!data) {
-        return <LearnerDashboardUnavailable message="Your learner profile is not linked yet. Complete the account setup step to continue." />;
-      }
-      const nextGenRecommendations = data.targetRole && data.roleRequirementsConfigured
-        ? await loadNextGenRecommendations(session.id)
-        : [];
-      const courseById = new Map(data.catalog.map((course) => [course.id, course]));
-      const scored = data.competencies.filter((item) => item.assessed);
-      const gaps = data.competencies.flatMap((item) => {
-        if (!item.assessed || item.currentScore === null || item.gap === null || item.gap <= 0) return [];
-        return [{
-          competencyId: item.competencyId,
-          competencyName: item.competency,
-          currentScore: item.currentScore,
-          requiredLevel: item.requiredScore,
-          gap: item.gap,
-          isCritical: item.priority === 3,
-        }];
-      });
-      const goalMessage = !data.targetRole
-        ? "Choose a target role in your profile to see role-specific gaps and readiness."
-        : data.roleReadiness === null
-          ? "Complete a baseline assessment to calculate your role readiness."
-          : "Based on your saved target role and recorded assessment results.";
-
-      return (
-        <LearnerDashboardView
-          emp={{
-            id: data.employee.id,
-            name: data.employee.name,
-            designation: data.employee.designation,
-            department: null,
-            jobRoleId: data.targetRole?.id ?? null,
-            jobRole: data.targetRole?.title ?? null,
-            currentRole: data.currentRole?.title ?? null,
-            organizationName: data.employee.organizationId === PUBLIC_LEARNER_ORGANIZATION.id ? PUBLIC_LEARNER_ORGANIZATION.name : "Organization linked",
-            synthetic: false,
-            careerGoal: goalMessage,
-          }}
-          profileCompleted={data.profileCompleted}
-          gaps={gaps}
-          readiness={data.roleReadiness ?? null}
-          competenciesScored={scored.length}
-          competenciesRequired={data.competencies.length}
-          unreadCount={0}
-          enrollments={data.history.map((item, index) => {
-            const course = courseById.get(item.course_id);
-            return {
-              id: `${data.employee.id}-${item.course_id}-${index}`,
-              courseId: item.course_id,
-              status: item.status.toLowerCase(),
-              learningHours: Number(item.learning_hours) || 0,
-              progressPercent: item.progress_percent,
-              course: course ? {
-                id: course.id,
-                title: course.title,
-                provider: "INTERNAL",
-                durationHours: 0,
-              } : undefined,
-            };
-          })}
-          nextGenRecommendations={nextGenRecommendations}
-        />
-      );
+      data = await loadMySqlRecommendationData(session.id);
     } catch {
       console.error("Failed to load MySQL learner dashboard data.");
+      dashboardDataUnavailable = true;
+    }
+    if (dashboardDataUnavailable) {
       return <LearnerDashboardUnavailable message="Your learner dashboard data is temporarily unavailable. Please try again shortly." />;
     }
+    if (!data) {
+      return <LearnerDashboardUnavailable message="Your learner profile is not linked yet. Complete the account setup step to continue." />;
+    }
+
+    if (data.employee.organizationId === PUBLIC_LEARNER_ORGANIZATION.id) {
+      await getDb().transaction((tx) => ensurePublicLearningCatalogue(tx, data.employee.organizationId));
+    }
+
+    const baselineAssessment = data.targetRole
+      ? await prepareRoleBaselineAssessmentForLearner({
+          employeeId: data.employee.id,
+          organizationId: data.employee.organizationId,
+          targetRoleId: data.targetRole.id,
+        }).catch(() => null)
+      : null;
+
+    const liveGapResult = data.targetRole && data.roleRequirementsConfigured
+      ? await getLiveSkillGapsForLearner(session.id)
+      : null;
+    const liveGapData = liveGapResult?.ok ? liveGapResult.data : null;
+    const nextGenRecommendations = data.targetRole && data.roleRequirementsConfigured
+      ? await loadNextGenRecommendations(session.id)
+      : [];
+    const courseById = new Map(data.catalog.map((course) => [course.id, course]));
+    const scored = data.competencies.filter((item) => item.assessed);
+    const gaps = (liveGapData?.gaps ?? []).flatMap((item) => {
+      if (!item.assessed || item.currentScore === null || item.gap === null || item.gap <= 0) return [];
+      return [{
+        competencyId: item.competencyId,
+        competencyName: item.name,
+        currentScore: item.currentScore,
+        requiredLevel: item.targetScore,
+        gap: item.gap,
+        isCritical: item.priority === 3,
+      }];
+    });
+    const goalMessage = !data.targetRole
+      ? "Choose a target role in your profile to see role-specific gaps and readiness."
+      : !liveGapData
+        ? "Live role analysis is temporarily unavailable. Your profile and courses remain available."
+        : liveGapData.roleReadiness === null
+        ? "Complete a baseline assessment to calculate your role readiness."
+        : "Based on your saved target role and recorded assessment results.";
+
+    return (
+      <LearnerDashboardView
+        emp={{
+          id: data.employee.id,
+          name: data.employee.name,
+          designation: data.employee.designation,
+          department: null,
+          jobRoleId: data.targetRole?.id ?? null,
+          jobRole: data.targetRole?.title ?? null,
+          currentRole: data.currentRole?.title ?? null,
+          organizationName: data.employee.organizationId === PUBLIC_LEARNER_ORGANIZATION.id ? PUBLIC_LEARNER_ORGANIZATION.name : "Organization linked",
+          synthetic: false,
+          careerGoal: goalMessage,
+        }}
+        profileCompleted={data.profileCompleted}
+        baselineAssessment={baselineAssessment ? {
+          assessmentId: baselineAssessment.assessmentId,
+          title: baselineAssessment.title,
+          questionCount: baselineAssessment.questionCount,
+          allAssessed: baselineAssessment.allCompetenciesAlreadyAssessed,
+        } : null}
+        gaps={gaps}
+        readiness={liveGapData?.roleReadiness ?? null}
+        competenciesScored={scored.length}
+        competenciesRequired={data.competencies.length}
+        unreadCount={0}
+        enrollments={data.history.map((item, index) => {
+          const course = courseById.get(item.course_id);
+          return {
+            id: `${data.employee.id}-${item.course_id}-${index}`,
+            courseId: item.course_id,
+            status: item.status.toLowerCase(),
+            learningHours: Number(item.learning_hours) || 0,
+            progressPercent: item.progress_percent,
+            course: course ? {
+              id: course.id,
+              title: course.title,
+              provider: "INTERNAL",
+              durationHours: 0,
+            } : undefined,
+          };
+        })}
+        nextGenRecommendations={nextGenRecommendations}
+      />
+    );
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    return <LearnerDashboardUnavailable message="Your learner dashboard data is unavailable because the production database is not configured." />;
   }
 
   /*

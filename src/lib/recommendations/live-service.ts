@@ -1,6 +1,22 @@
 import { getNextgenEngineUrl } from "@/lib/nextgen-url";
 import { loadMySqlRecommendationData, mapRecommendationsToAvailableCourses } from "@/lib/recommendations/mysql-live-data";
 
+const finiteNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+
+function isLiveGapRow(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.competency_id === "string"
+    && typeof row.name === "string"
+    && typeof row.assessed === "boolean"
+    && finiteNumber(row.required_score)
+    && (row.current_score === null || finiteNumber(row.current_score))
+    && (row.gap === null || finiteNumber(row.gap))
+    && (row.priority_score === null || finiteNumber(row.priority_score))
+    && (row.priority_level === null || ["High", "Medium", "Low", "No Gap"].includes(String(row.priority_level)))
+    && Array.isArray(row.assessment_evidence);
+}
+
 export type LiveRecommendationResult =
   | { ok: true; status: 200; data: Record<string, unknown> }
   | { ok: false; status: number; error: string };
@@ -52,13 +68,6 @@ export async function getLiveSkillGapsForLearner(userId: string): Promise<LiveSk
     currentRole: data.currentRole, roles: data.roles, targetRole: data.targetRole,
   };
 
-  const unmapped = data.competencies.filter((item) => item.importance === null || item.researchCompetencyId === null);
-  if (unmapped.length) return {
-    ok: false, status: 409,
-    error: `Research importance mapping is missing for ${unmapped.map((item) => item.competency).join(", ")}`,
-    currentRole: data.currentRole, roles: data.roles, targetRole: data.targetRole,
-  };
-
   const token = process.env.NEXTGEN_ENGINE_TOKEN;
   if (!token) return { ok: false, status: 503, error: "Skill-gap service is not configured" };
   try {
@@ -89,12 +98,30 @@ export async function getLiveSkillGapsForLearner(userId: string): Promise<LiveSk
       return { ok: false, status: response.status === 422 ? 422 : 502, error: "Skill-gap calculation is temporarily unavailable", currentRole: data.currentRole, roles: data.roles, targetRole: data.targetRole };
     }
     const calculated = await response.json() as {
+      learner_id?: unknown;
+      target_role_id?: unknown;
+      status?: unknown;
       gaps: Array<Record<string, unknown>>;
+      positive_gaps?: unknown;
+      strengths?: unknown;
+      unassessed_competencies?: unknown;
       role_readiness: number | null;
       assessment_coverage: LiveSkillGapAnalysis["assessmentCoverage"];
       source: string;
     };
-    if (!Array.isArray(calculated.gaps) || !calculated.assessment_coverage) {
+    const coverage = calculated.assessment_coverage;
+    const coverageValid = coverage && Number.isInteger(coverage.assessed) && coverage.assessed >= 0
+      && Number.isInteger(coverage.unassessed) && coverage.unassessed >= 0
+      && Number.isInteger(coverage.total) && coverage.total === coverage.assessed + coverage.unassessed
+      && finiteNumber(coverage.percentage) && coverage.percentage >= 0 && coverage.percentage <= 100;
+    if (calculated.learner_id !== data.employee.id || calculated.target_role_id !== data.targetRole.id
+      || calculated.status !== (coverage?.assessed ? "calculated" : "awaiting_assessment")
+      || !Array.isArray(calculated.gaps) || !calculated.gaps.every(isLiveGapRow)
+      || !Array.isArray(calculated.positive_gaps) || !calculated.positive_gaps.every(isLiveGapRow)
+      || !Array.isArray(calculated.strengths) || !calculated.strengths.every(isLiveGapRow)
+      || !Array.isArray(calculated.unassessed_competencies) || !calculated.unassessed_competencies.every(isLiveGapRow)
+      || !coverageValid || (calculated.role_readiness !== null && (!finiteNumber(calculated.role_readiness)
+        || calculated.role_readiness < 0 || calculated.role_readiness > 100)) || typeof calculated.source !== "string") {
       console.error("NextGen live skill-gap response contract was invalid");
       return { ok: false, status: 502, error: "Skill-gap calculation returned an invalid response", currentRole: data.currentRole, roles: data.roles, targetRole: data.targetRole };
     }
@@ -148,14 +175,18 @@ export async function getLiveRecommendationsForLearner(userId: string, requested
   const token = process.env.NEXTGEN_ENGINE_TOKEN;
   if (!token) return { ok: false, status: 503, error: "Recommendation service is not configured" };
   const limit = Number.isFinite(requestedLimit) ? Math.max(1, Math.min(Math.floor(requestedLimit), 20)) : 5;
-  const byApplicationCourseId = new Map(data.catalog.map((course) => [course.id, course]));
-  const researchHistory = data.history.map((item) => {
-    const course = byApplicationCourseId.get(item.course_id);
-    return {
-      ...item,
-      course_id: course?.sourceExternalId ?? course?.externalId ?? item.course_id,
-    };
-  });
+
+  const submittedCompetencyIds = new Set(data.competencies.map((item) => item.competencyId));
+  const submittedCourses = data.catalog
+    .map((course) => ({
+      id: course.id,
+      title: course.title,
+      difficulty: course.difficulty ?? "UNKNOWN",
+      durationHours: course.durationHours ?? null,
+      prerequisites: Array.isArray(course.prerequisites) ? course.prerequisites : [],
+      competencyMappings: course.competencyMappings.filter((mapping) => submittedCompetencyIds.has(mapping.competencyId)),
+    }))
+    .filter((course) => course.competencyMappings.length > 0);
 
   try {
     const response = await fetch(`${getNextgenEngineUrl()}/api/v1/live-recommendations`, {
@@ -165,10 +196,19 @@ export async function getLiveRecommendationsForLearner(userId: string, requested
       signal: AbortSignal.timeout(20_000),
       body: JSON.stringify({
         learner_id: data.employee.id,
-        role: data.targetRole.id,
-        competencies: assessed,
-        learning_history: researchHistory,
-        assessment_history: data.assessmentHistory,
+        target_role_id: data.targetRole.id,
+        competencies: data.competencies.map((item) => ({
+          competencyId: item.competencyId,
+          competency: item.competency,
+          currentScore: item.currentScore,
+          requiredScore: item.requiredScore,
+          roleWeight: item.roleWeight,
+          importance: item.importance,
+          researchCompetencyId: item.researchCompetencyId,
+          assessed: item.assessed,
+        })),
+        courses: submittedCourses,
+        learning_history: data.history,
         limit,
       }),
     });
@@ -176,8 +216,27 @@ export async function getLiveRecommendationsForLearner(userId: string, requested
       console.error("NextGen recommendation request failed", { status: response.status });
       return { ok: false, status: 502, error: "Recommendation service is temporarily unavailable" };
     }
-    const engineResult = await response.json();
+    const engineResult = await response.json() as { learner_id?: unknown; target_role_id?: unknown; status?: unknown; count?: unknown; recommendations?: unknown };
+    if (engineResult.learner_id !== data.employee.id || engineResult.target_role_id !== data.targetRole.id
+      || engineResult.status !== "calculated" || !Array.isArray(engineResult.recommendations)
+      || !Number.isInteger(engineResult.count) || engineResult.count !== engineResult.recommendations.length
+      || !engineResult.recommendations.every((item) => {
+        if (!item || typeof item !== "object") return false;
+        const result = item as Record<string, unknown>;
+        return typeof result.course_id === "string" && typeof result.course_title === "string"
+          && typeof result.application_competency_id === "string" && finiteNumber(result.current_score)
+          && finiteNumber(result.required_score) && finiteNumber(result.gap_score)
+          && finiteNumber(result.final_score) && Number.isInteger(result.rank)
+          && typeof result.recommendation_reason === "string";
+      })) {
+      console.error("NextGen recommendation response contract was invalid");
+      return { ok: false, status: 502, error: "Recommendation service returned an invalid response" };
+    }
     const recommendations = mapRecommendationsToAvailableCourses(engineResult, data.catalog, data.history);
+    if (!recommendations || typeof recommendations !== "object" || !Array.isArray((recommendations as { recommendations?: unknown }).recommendations)) {
+      console.error("NextGen recommendations did not match the available course catalogue");
+      return { ok: false, status: 502, error: "Recommendation results did not match available courses" };
+    }
     return {
       ok: true,
       status: 200,

@@ -6,6 +6,7 @@ import { careerGoals, employees, jobRoles, learnerProfiles, userProfiles, users 
 import { getSession } from "@/lib/auth/session";
 import { PUBLIC_LEARNER_ORGANIZATION, recoverPublicLearnerAccount } from "@/lib/auth/public-learner";
 import { ensurePublicLearningCatalogue } from "@/lib/recommendations/public-learning-catalogue";
+import { prepareRoleBaselineAssessmentForLearner } from "@/lib/assessment/baseline-builder";
 
 const onboardingSchema = z.object({
   independentLearner: z.boolean().optional(),
@@ -163,7 +164,15 @@ export async function PATCH(request: Request) {
       }
     });
 
-    return NextResponse.json({ success: true, profileCompleted: Boolean(fullName), targetRole });
+    const baselineAssessment = targetRole
+      ? await prepareRoleBaselineAssessmentForLearner({
+          employeeId: employee.id,
+          organizationId: employee.organizationId,
+          targetRoleId: targetRole.id,
+        })
+      : null;
+
+    return NextResponse.json({ success: true, profileCompleted: Boolean(fullName), targetRole, baselineAssessment });
   } catch (error) {
     if (isDuplicateKeyError(error)) {
       return NextResponse.json({ error: "Your profile was updated in another request. Refresh this page and continue." }, { status: 409 });

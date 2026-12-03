@@ -1,4 +1,7 @@
+import nextConfig from "eslint-config-next/core-web-vitals";
+
 export default [
+  ...nextConfig,
   {
     ignores: [
       ".next/**",
@@ -7,11 +10,9 @@ export default [
       "drizzle/**",
       "statiq-ai-backend/**",
       "nextgen-engine/**",
+      "scratch/**",
+      "test-results/**",
+      "playwright-report/**",
     ],
-  },
-  {
-    rules: {
-      "no-unused-vars": "off",
-    },
   },
 ];

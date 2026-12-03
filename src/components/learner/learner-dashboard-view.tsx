@@ -31,6 +31,12 @@ interface LearnerDashboardViewProps {
 
   readiness: number | null;
   profileCompleted?: boolean;
+  baselineAssessment?: {
+    assessmentId: string | null;
+    title: string;
+    questionCount: number;
+    allAssessed: boolean;
+  } | null;
 
   competenciesScored?: number;
 
@@ -96,6 +102,7 @@ export function LearnerDashboardView({
   gaps,
   readiness,
   profileCompleted = false,
+  baselineAssessment = null,
   competenciesScored,
   competenciesRequired,
   unreadCount = 0,
@@ -111,19 +118,24 @@ export function LearnerDashboardView({
   const scoredCount = competenciesScored ?? gaps.length;
   const hasAssessmentEvidence = scoredCount > 0;
   const setupSteps = [
-    { label: "Account and organization linked", complete: Boolean(emp.organizationName) },
-    { label: "Profile completed", complete: profileCompleted },
+    { label: "Account initialized", complete: Boolean(emp.organizationName) },
     { label: "Target role selected", complete: Boolean(emp.jobRoleId) },
+    { label: "Baseline assessment available", complete: Boolean(baselineAssessment?.assessmentId) || hasAssessmentEvidence },
     { label: "Baseline assessment completed", complete: hasAssessmentEvidence },
+    { label: "Competency profile generated", complete: hasAssessmentEvidence },
+    { label: "Personalized learning path available", complete: nextGenRecommendations.length > 0 || (hasAssessmentEvidence && gaps.length === 0) },
   ];
   const completedSetupSteps = setupSteps.filter((step) => step.complete).length;
-  const nextSetupAction = !profileCompleted
-    ? { label: "Complete profile", href: "/learner/onboarding" }
-    : !emp.jobRoleId
-      ? { label: "Select target role", href: "/learner/onboarding" }
-        : !hasAssessmentEvidence
-          ? { label: "Check assessments", href: "/learner/assessments" }
-          : { label: "View learning path", href: "/nextgen/recommendations" };
+  const nextSetupAction = !emp.jobRoleId
+    ? { label: "Select Target Role", href: "/learner/onboarding" }
+    : !hasAssessmentEvidence
+      ? {
+          label: baselineAssessment?.assessmentId ? "Start Baseline Assessment" : "Check Assessments",
+          href: baselineAssessment?.assessmentId ? `/learner/assessments/${baselineAssessment.assessmentId}` : "/learner/assessments",
+        }
+      : !profileCompleted
+        ? { label: "Complete Profile", href: "/learner/onboarding" }
+        : { label: "View Learning Path", href: "/nextgen/recommendations" };
 
   return (
     <div className="space-y-8 animate-fade-up">

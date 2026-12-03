@@ -428,6 +428,11 @@ export const assessments = mysqlTable("assessments", {
   title: varchar("title", { length: 500 }).notNull(),
   description: text("description"),
   competencyId: varchar("competency_id", { length: 36 }),
+  assessmentKind: varchar("assessment_kind", { length: 30 }).default("COMPETENCY").notNull(),
+  targetRoleId: varchar("target_role_id", { length: 36 }),
+  assignedEmployeeId: varchar("assigned_employee_id", { length: 36 }),
+  version: int("version").default(1).notNull(),
+  competencyCoverage: json("competency_coverage"),
   isAdaptive: boolean("is_adaptive").default(false).notNull(),
   timeLimitMinutes: int("time_limit_minutes"),
   passingScore: int("passing_score").default(60),
@@ -435,6 +440,8 @@ export const assessments = mysqlTable("assessments", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => [
   index("assessments_competency_idx").on(table.competencyId),
+  index("assessments_target_role_idx").on(table.targetRoleId),
+  index("assessments_assigned_emp_idx").on(table.assignedEmployeeId),
 ]);
 
 // ─── Questions ────────────────────────────────────────────────────────────────
@@ -448,6 +455,8 @@ export const questions = mysqlTable("questions", {
   explanation: text("explanation").notNull(),
   difficulty: varchar("difficulty", { length: 20 }).default("INTERMEDIATE").notNull(),
   competencyId: varchar("competency_id", { length: 36 }).notNull(),
+  maxMarks: int("max_marks").default(1).notNull(),
+  secondaryCompetencies: json("secondary_competencies"),
   source: varchar("source", { length: 20 }).default("MANUAL").notNull(),
   sourceDocumentId: varchar("source_document_id", { length: 36 }),
   sourceChunkId: varchar("source_chunk_id", { length: 36 }),
@@ -486,6 +495,7 @@ export const assessmentAttempts = mysqlTable("assessment_attempts", {
   submissionReason: varchar("submission_reason", { length: 50 }).default("NORMAL"),
   currentAnswers: json("current_answers"),
   questionSequence: json("question_sequence"),
+  competencyScores: json("competency_scores"),
 }, (table) => [
   index("attempts_assessment_idx").on(table.assessmentId),
   index("attempts_employee_idx").on(table.employeeId),

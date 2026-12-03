@@ -275,14 +275,22 @@ def generate_live_recommendations(
     courses_df: pd.DataFrame,
     competency_metadata_df: pd.DataFrame,
     limit: int = 5,
+    live_courses: list[dict[str, Any]] | None = None,
+    target_role_id: str | None = None,
 ) -> dict[str, Any]:
 
-    if courses_df.empty:
+    dynamic_catalog = live_courses is not None
+    course_records = live_courses if dynamic_catalog else [
+        row.to_dict() for _, row in courses_df.iterrows()
+    ]
+    if not course_records:
         return {
             "learner_id": learner_id,
+            "target_role_id": target_role_id,
+            "status": "calculated",
             "count": 0,
             "recommendations": [],
-            "source": "StatIQ AI live research methodology",
+            "source": "StatIQ AI live recommendation methodology",
         }
 
     # --------------------------------------------------------
@@ -323,45 +331,46 @@ def generate_live_recommendations(
     for item in competencies:
 
         application_id = str(
-            item.get("competencyId", "")
+            item.get("competencyId") or item.get("competency_id") or ""
         ).strip()
 
         if not application_id:
             continue
 
         requested_research_id = str(
-            item.get("researchCompetencyId", "")
+            item.get("researchCompetencyId") or item.get("research_competency_id") or ""
         ).strip()
-        research_id = requested_research_id or APPLICATION_TO_RESEARCH.get(
-            application_id
-        )
+        research_id = requested_research_id or APPLICATION_TO_RESEARCH.get(application_id)
 
         # Production MySQL competency IDs may be UUIDs rather than the demo
         # application's c-* IDs. Accept only IDs present in the checked-in
         # research metadata so the application mapping remains bounded.
-        if not research_id or research_id not in metadata:
+        if not dynamic_catalog and (not research_id or research_id not in metadata):
             continue
 
         try:
-            current_score = float(
-                item.get("currentScore", 0) or 0
-            )
+            current_raw = item.get("currentScore", item.get("current_score"))
+            if current_raw is None or item.get("assessed") is False:
+                continue
+            current_score = float(current_raw)
         except (TypeError, ValueError):
-            current_score = 0.0
+            continue
 
         try:
-            required_score = float(
-                item.get("requiredScore", 0) or 0
-            )
+            required_score = float(item.get("requiredScore", item.get("required_score", 0)) or 0)
         except (TypeError, ValueError):
             required_score = 0.0
 
         try:
-            role_weight = float(
-                item.get("roleWeight", 0) or 0
-            )
+            role_weight = float(item.get("roleWeight", item.get("role_weight", 0)) or 0)
         except (TypeError, ValueError):
             role_weight = 0.0
+
+        try:
+            supplied_importance = item.get("importance")
+            importance = float(supplied_importance) if supplied_importance is not None else None
+        except (TypeError, ValueError):
+            importance = None
 
         gap = max(
             0.0,
@@ -371,32 +380,22 @@ def generate_live_recommendations(
         if gap <= 0:
             continue
 
-        importance = metadata.get(
-            research_id,
-            {},
-        ).get("importance", 1.0)
+        if importance is None and research_id in metadata:
+            importance = metadata[research_id].get("importance")
 
-        priority_score = calculate_priority_score(
-            gap=gap,
-            role_weight=role_weight,
-            importance=importance,
+        priority_score = (
+            calculate_priority_score(gap, role_weight, importance)
+            if importance is not None else None
         )
 
-        competency_name = metadata.get(
-            research_id,
-            {},
-        ).get(
-            "name",
-            item.get(
-                "competency",
-                application_id,
-            ),
-        )
+        competency_name = str(item.get("competency") or item.get("name") or (
+            metadata.get(research_id, {}).get("name") if research_id else application_id
+        ))
 
         live_gaps.append(
             {
                 "application_competency_id": application_id,
-                "research_competency_id": research_id,
+                "research_competency_id": research_id or None,
                 "competency": competency_name,
                 "current_score": current_score,
                 "required_score": required_score,
@@ -408,61 +407,108 @@ def generate_live_recommendations(
         )
 
     if not live_gaps:
+        has_assessment = any(
+            item.get("currentScore", item.get("current_score")) is not None
+            and item.get("assessed") is not False
+            for item in competencies
+        )
         return {
             "learner_id": learner_id,
+            "target_role_id": target_role_id,
+            "status": "calculated" if has_assessment else "awaiting_assessment",
             "count": 0,
             "recommendations": [],
-            "source": "StatIQ AI live research methodology",
-            "message": (
-                "No measurable competency gaps were found "
-                "for the learner's target role."
-            ),
+            "source": "StatIQ AI live recommendation methodology",
+            "gap_count": 0,
+            "message": "No assessed competency evidence is available." if not has_assessment else "No measurable competency gaps were found for the learner's target role.",
         }
 
     # --------------------------------------------------------
     # Normalize priority across this learner's gaps
     # --------------------------------------------------------
 
-    priority_values = [
-        float(item["priority_score"])
-        for item in live_gaps
-    ]
+    priority_values = [float(item["priority_score"]) for item in live_gaps if item["priority_score"] is not None]
+    priority_min = min(priority_values) if priority_values else 0.0
+    priority_max = max(priority_values) if priority_values else 0.0
 
-    priority_min = min(priority_values)
-    priority_max = max(priority_values)
+    completed_course_ids: set[str] = set()
+    progress_by_course: dict[str, float] = {}
+    for record in learning_history:
+        if not isinstance(record, dict):
+            continue
+        cid = str(record.get("course_id") or "").strip()
+        if not cid:
+            continue
+        status = str(record.get("status") or "").strip().lower()
+        try:
+            pct = float(record.get("progress_percent") or 0)
+        except (TypeError, ValueError):
+            pct = 0.0
+        progress_by_course[cid] = max(progress_by_course.get(cid, 0.0), pct)
+        if status == "completed" or pct >= 100:
+            completed_course_ids.add(cid)
+
+    catalog_course_ids = {
+        str(course.get("course_id") or course.get("id") or "").strip()
+        for course in course_records
+    } - {""}
 
     recommendations: list[dict[str, Any]] = []
+    covered_competency_ids: set[str] = set()
 
     # --------------------------------------------------------
     # Score every course against every live gap
     # --------------------------------------------------------
 
     for gap in live_gaps:
+        for course in course_records:
+            course_id = str(course.get("course_id") or course.get("id") or "").strip()
+            course_title = str(course.get("title") or "").strip()
+            if not course_id or not course_title:
+                continue
 
-        for _, course in courses_df.iterrows():
+            raw_prereqs = course.get("prerequisites")
+            prereq_list = [str(item).strip() for item in raw_prereqs if str(item).strip()] if isinstance(raw_prereqs, list) else []
+            if any(pre in catalog_course_ids and pre not in completed_course_ids for pre in prereq_list):
+                continue
 
-            competency_match_score = competency_match(
-                course,
-                gap["research_competency_id"],
-            )
+            if dynamic_catalog:
+                mappings = course.get("competency_mappings") or course.get("competencyMappings") or []
+                competency_match_score = 1.0 if any(
+                    str(mapping.get("competency_id") or mapping.get("competencyId") or "") == gap["application_competency_id"]
+                    and float(mapping.get("coverage_weight", mapping.get("coverageWeight", 1)) or 0) > 0
+                    for mapping in mappings if isinstance(mapping, dict)
+                ) else 0.0
+            else:
+                competency_match_score = competency_match(
+                    pd.Series(course),
+                    gap["research_competency_id"],
+                ) if gap["research_competency_id"] else 0.0
+            if competency_match_score <= 0:
+                continue
 
-            gap_priority_score = normalize(
-                float(gap["priority_score"]),
-                priority_min,
-                priority_max,
-            )
+            covered_competency_ids.add(str(gap["application_competency_id"]))
 
+            raw_priority = gap["priority_score"]
+            gap_priority_score = normalize(float(raw_priority), priority_min, priority_max) if raw_priority is not None else 0.0
+
+            course_level = course.get("difficulty") if dynamic_catalog else course.get("level")
             difficulty_score = calculate_difficulty_match(
-                course.get("level"),
+                course_level,
                 float(gap["current_score"]),
             )
 
             history_score, history_reason = (
                 calculate_learning_history_score(
                     learning_history,
-                    str(course["course_id"]),
+                    course_id,
                 )
             )
+            try:
+                raw_duration = course.get("duration_hours") if dynamic_catalog else course.get("duration_hours")
+                duration_hours = round(float(raw_duration), 2) if raw_duration is not None else None
+            except (TypeError, ValueError):
+                duration_hours = None
 
             final_score = (
                 WEIGHTS["competency_match"]
@@ -485,7 +531,7 @@ def generate_live_recommendations(
             reason = generate_reason(
                 competency_match_score,
                 float(gap["gap"]),
-                float(gap["priority_score"]),
+                float(gap["priority_score"] or 0),
                 difficulty_score,
                 history_score,
                 history_reason,
@@ -493,19 +539,17 @@ def generate_live_recommendations(
 
             recommendations.append(
                 {
-                    "course_id": str(
-                        course["course_id"]
-                    ),
-                    "course_title": str(
-                        course["title"]
-                    ),
+                    "course_id": course_id,
+                    "course_title": course_title,
                     "competency": gap["competency"],
+                    "competency_name": gap["competency"],
                     "research_competency_id": gap[
                         "research_competency_id"
                     ],
                     "application_competency_id": gap[
                         "application_competency_id"
                     ],
+                    "relevant_competency_id": gap["application_competency_id"],
                     "current_score": round(
                         float(gap["current_score"]),
                         2,
@@ -518,9 +562,13 @@ def generate_live_recommendations(
                         float(gap["gap"]),
                         2,
                     ),
-                    "gap_priority_score": round(
-                        float(gap["priority_score"]),
-                        4,
+                    "gap_priority_score": round(float(gap["priority_score"]), 4) if gap["priority_score"] is not None else None,
+                    "gap_priority": (
+                        "High" if gap["priority_score"] is not None and gap["priority_score"] >= 80
+                        else "Medium" if gap["priority_score"] is not None and gap["priority_score"] >= 40
+                        else "Low" if gap["priority_score"] is not None and gap["priority_score"] > 0
+                        else "No Gap" if gap["priority_score"] is not None
+                        else "Unavailable"
                     ),
                     "competency_match": round(
                         competency_match_score,
@@ -544,6 +592,11 @@ def generate_live_recommendations(
                     ),
                     "history_reason": history_reason,
                     "recommendation_reason": reason,
+                    "reason": reason,
+                    "difficulty_level": str(course_level) if course_level else "Unknown",
+                    "duration_hours": duration_hours,
+                    "prerequisites": prereq_list,
+                    "progress_percent": round(progress_by_course.get(course_id, 0.0), 1),
                 }
             )
 
@@ -565,7 +618,7 @@ def generate_live_recommendations(
     recommendations.sort(
         key=lambda item: (
             item["final_score"],
-            item["gap_priority_score"],
+            item["gap_priority_score"] if item["gap_priority_score"] is not None else 0.0,
             item["gap_score"],
         ),
         reverse=True,
@@ -610,8 +663,27 @@ def generate_live_recommendations(
     ):
         item["rank"] = index
 
+    uncovered_gaps = [
+        {
+            "competency_id": gap["application_competency_id"],
+            "competency": gap["competency"],
+            "gap_score": round(float(gap["gap"]), 2),
+            "gap_priority": (
+                "High" if gap["priority_score"] is not None and gap["priority_score"] >= 80
+                else "Medium" if gap["priority_score"] is not None and gap["priority_score"] >= 40
+                else "Low" if gap["priority_score"] is not None and gap["priority_score"] > 0
+                else "No Gap" if gap["priority_score"] is not None
+                else "Unavailable"
+            ),
+        }
+        for gap in live_gaps
+        if str(gap["application_competency_id"]) not in covered_competency_ids
+    ]
+
     return {
         "learner_id": learner_id,
+        "target_role_id": target_role_id,
+        "status": "calculated",
         "count": len(unique_recommendations),
         "recommendations": unique_recommendations,
         "source": (
@@ -624,4 +696,5 @@ def generate_live_recommendations(
             "learning_history_weight": 0.10,
         },
         "gap_count": len(live_gaps),
+        "uncovered_gaps": uncovered_gaps,
     }

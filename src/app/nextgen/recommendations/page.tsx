@@ -3,13 +3,30 @@ import { getSession } from "@/lib/auth/session";
 import { getLiveRecommendationsForLearner } from "@/lib/recommendations/live-service";
 import type { NextGenRecommendation } from "@/lib/nextgen-course-mapping";
 
+export const dynamic = "force-dynamic";
+
+interface ExtendedLiveRecommendation extends NextGenRecommendation {
+  difficulty_level?: string | null;
+  duration_hours?: number | null;
+  prerequisites?: string[];
+  progress_percent?: number | null;
+  gap_priority?: string | null;
+}
+
+interface UncoveredGapItem {
+  competency_id: string;
+  competency: string;
+  gap_score: number;
+  gap_priority: string;
+}
+
 interface LiveRecommendationResponse {
   success: boolean;
 
   learner: {
     id: string;
     name: string;
-    designation: string;
+    designation: string | null;
     targetRoleId: string;
     targetRole: string | null;
   };
@@ -17,7 +34,7 @@ interface LiveRecommendationResponse {
   recommendations: {
     learner_id: string;
     count: number;
-    recommendations: NextGenRecommendation[];
+    recommendations: ExtendedLiveRecommendation[];
     source: string;
 
     methodology?: {
@@ -28,12 +45,12 @@ interface LiveRecommendationResponse {
     };
 
     gap_count?: number;
+    uncovered_gaps?: UncoveredGapItem[];
     message?: string;
   };
 
   metadata: {
     source: string;
-    researchDataUsed: string;
     liveCompetencyCount: number;
     learningHistoryCount: number;
     generatedAt: string;
@@ -195,34 +212,34 @@ export default async function NextGenRecommendationsPage() {
       (item) => item.existingCourseId
     );
 
-  const unavailableRecommendations: NextGenRecommendation[] = [];
+  const uncoveredGaps: UncoveredGapItem[] = liveData.recommendations?.uncovered_gaps ?? [];
 
   return (
-      <div className="space-y-8 animate-fade-up pb-24">
+      <div className="space-y-8 animate-fade-up pb-24 text-on-surface">
         <div>
 
         {/* ================================================== */}
         {/* HEADER */}
         {/* ================================================== */}
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <section className="rounded-3xl border border-outline-variant bg-surface-container p-6 shadow-sm sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-indigo-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-700">
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
                   Next Gen Intelligence
                 </span>
 
-                <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700">
+                <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
                   Live learner state
                 </span>
               </div>
 
-              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-on-surface sm:text-4xl">
                 Personalized Learning Path
               </h1>
 
-              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-on-surface-variant sm:text-base">
                 Recommendations are generated from your
                 current competency profile, target-role
                 requirements, learning history, and the
@@ -233,14 +250,14 @@ export default async function NextGenRecommendationsPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/learner/courses"
-                className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="rounded-xl border border-outline bg-surface-container-low px-5 py-3 text-sm font-semibold text-on-surface transition hover:bg-surface-container-high"
               >
                 Browse Courses
               </Link>
 
               <Link
                 href="/learner"
-                className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700"
+                className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary transition hover:opacity-90"
               >
                 Dashboard
               </Link>
@@ -251,48 +268,48 @@ export default async function NextGenRecommendationsPage() {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-2xl bg-surface-container-low p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                 Learner
               </p>
 
-              <p className="mt-2 font-semibold text-slate-900">
+              <p className="mt-2 font-semibold text-on-surface">
                 {liveData.learner.name}
               </p>
 
             </div>
 
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-2xl bg-surface-container-low p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                 Current designation
               </p>
 
-              <p className="mt-2 font-semibold text-slate-900">
-                {liveData.learner.designation}
+              <p className="mt-2 font-semibold text-on-surface">
+                {liveData.learner.designation || "Independent learner"}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-2xl bg-surface-container-low p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                 Target role
               </p>
 
-              <p className="mt-2 font-semibold text-slate-900">
+              <p className="mt-2 font-semibold text-on-surface">
                 {liveData.learner.targetRole}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-2xl bg-surface-container-low p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                 Competency gaps
               </p>
 
-              <p className="mt-2 text-2xl font-bold text-slate-900">
+              <p className="mt-2 text-2xl font-bold text-on-surface">
                 {liveData.recommendations.gap_count ??
                   "—"}
               </p>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-on-surface-variant">
                 identified for target role
               </p>
             </div>
@@ -304,15 +321,15 @@ export default async function NextGenRecommendationsPage() {
         {/* METHODOLOGY */}
         {/* ================================================== */}
 
-        <section className="mt-6 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5">
+        <section className="mt-6 rounded-2xl border border-primary/20 bg-primary/5 p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
             <div>
-              <p className="text-sm font-bold text-indigo-900">
+              <p className="text-sm font-bold text-on-surface">
                 How these recommendations are generated
               </p>
 
-              <p className="mt-1 text-sm leading-6 text-indigo-800/80">
+              <p className="mt-1 text-sm leading-6 text-on-surface-variant">
                 The live engine applies competency matching,
                 gap priority, difficulty matching, and
                 learning-history signals.
@@ -320,19 +337,19 @@ export default async function NextGenRecommendationsPage() {
             </div>
 
             <div className="flex flex-wrap gap-2 text-xs font-semibold">
-              <span className="rounded-full bg-white px-3 py-2 text-indigo-700">
+              <span className="rounded-full bg-surface-container px-3 py-2 text-primary border border-outline-variant">
                 Match 40%
               </span>
 
-              <span className="rounded-full bg-white px-3 py-2 text-indigo-700">
+              <span className="rounded-full bg-surface-container px-3 py-2 text-primary border border-outline-variant">
                 Gap Priority 30%
               </span>
 
-              <span className="rounded-full bg-white px-3 py-2 text-indigo-700">
+              <span className="rounded-full bg-surface-container px-3 py-2 text-primary border border-outline-variant">
                 Difficulty 20%
               </span>
 
-              <span className="rounded-full bg-white px-3 py-2 text-indigo-700">
+              <span className="rounded-full bg-surface-container px-3 py-2 text-primary border border-outline-variant">
                 History 10%
               </span>
             </div>
@@ -348,29 +365,29 @@ export default async function NextGenRecommendationsPage() {
 
           <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+              <p className="text-sm font-semibold uppercase tracking-wider text-primary">
                 Recommended for you
               </p>
 
-              <h2 className="mt-1 text-2xl font-bold text-slate-900">
+              <h2 className="mt-1 text-2xl font-bold text-on-surface">
                 Your next learning priorities
               </h2>
             </div>
 
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-on-surface-variant">
               {availableRecommendations.length} courses
               available in the catalogue
             </p>
           </div>
 
           {availableRecommendations.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+            <div className="rounded-2xl border border-outline-variant bg-surface-container p-8 text-center shadow-sm">
 
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-lg font-bold text-on-surface">
                 No mapped learning resources
               </h3>
 
-              <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600">
+              <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-on-surface-variant">
                 The intelligence engine generated no
                 recommendations that are currently mapped to
                 courses in the StatIQ application catalogue.
@@ -378,7 +395,7 @@ export default async function NextGenRecommendationsPage() {
 
               <Link
                 href="/learner/courses"
-                className="mt-5 inline-flex rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white"
+                className="mt-5 inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary"
               >
                 Browse All Courses
               </Link>
@@ -405,7 +422,7 @@ export default async function NextGenRecommendationsPage() {
                   return (
                     <article
                       key={`${recommendation.course_id}-${recommendation.rank}`}
-                      className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                      className="overflow-hidden rounded-3xl border border-outline-variant bg-surface-container shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                     >
                       <div className="p-6">
 
@@ -415,17 +432,17 @@ export default async function NextGenRecommendationsPage() {
 
                           <div className="flex min-w-0 items-center gap-3">
 
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-on-primary">
                               {recommendation.rank}
                             </div>
 
                             <div className="min-w-0">
 
-                              <p className="truncate text-xs font-semibold uppercase tracking-wider text-indigo-600">
+                              <p className="truncate text-xs font-semibold uppercase tracking-wider text-primary">
                                 {recommendation.competency}
                               </p>
 
-                              <h3 className="mt-1 text-xl font-bold text-slate-900">
+                              <h3 className="mt-1 text-xl font-bold text-on-surface">
                                 {recommendation.course_title}
                               </h3>
 
@@ -435,45 +452,68 @@ export default async function NextGenRecommendationsPage() {
                           <span
                             className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${gapTone.badge}`}
                           >
-                            {gapTone.label}
+                            {recommendation.gap_priority ? `${recommendation.gap_priority} Priority` : gapTone.label}
                           </span>
 
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-2 text-xs text-on-surface-variant">
+                          {recommendation.difficulty_level && (
+                            <span className="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-1">
+                              Level: {recommendation.difficulty_level}
+                            </span>
+                          )}
+                          {recommendation.duration_hours != null && (
+                            <span className="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-1">
+                              Est. {recommendation.duration_hours} hrs
+                            </span>
+                          )}
+                          {(recommendation.progress_percent ?? 0) > 0 && (
+                            <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-primary">
+                              Progress: {recommendation.progress_percent}%
+                            </span>
+                          )}
+                          {Array.isArray(recommendation.prerequisites) && recommendation.prerequisites.length > 0 && (
+                            <span className="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-1">
+                              Prerequisites: {recommendation.prerequisites.join(", ")}
+                            </span>
+                          )}
                         </div>
 
                         {/* Scores */}
 
                         <div className="mt-6 grid grid-cols-3 gap-3">
 
-                          <div className="rounded-2xl bg-slate-50 p-4">
-                            <p className="text-xs font-medium text-slate-500">
+                          <div className="rounded-2xl bg-surface-container-low p-4">
+                            <p className="text-xs font-medium text-on-surface-variant">
                               Current
                             </p>
 
-                            <p className="mt-1 text-xl font-bold text-slate-900">
+                            <p className="mt-1 text-xl font-bold text-on-surface">
                               {formatScore(
                                 recommendation.current_score
                               )}
                             </p>
                           </div>
 
-                          <div className="rounded-2xl bg-slate-50 p-4">
-                            <p className="text-xs font-medium text-slate-500">
+                          <div className="rounded-2xl bg-surface-container-low p-4">
+                            <p className="text-xs font-medium text-on-surface-variant">
                               Required
                             </p>
 
-                            <p className="mt-1 text-xl font-bold text-slate-900">
+                            <p className="mt-1 text-xl font-bold text-on-surface">
                               {formatScore(
                                 recommendation.required_score
                               )}
                             </p>
                           </div>
 
-                          <div className="rounded-2xl bg-slate-50 p-4">
-                            <p className="text-xs font-medium text-slate-500">
+                          <div className="rounded-2xl bg-surface-container-low p-4">
+                            <p className="text-xs font-medium text-on-surface-variant">
                               Gap
                             </p>
 
-                            <p className="mt-1 text-xl font-bold text-red-600">
+                            <p className="mt-1 text-xl font-bold text-error">
                               {formatScore(
                                 recommendation.gap_score
                               )}
@@ -484,16 +524,16 @@ export default async function NextGenRecommendationsPage() {
 
                         {/* Recommendation score */}
 
-                        <div className="mt-5 rounded-2xl border border-slate-200 p-4">
+                        <div className="mt-5 rounded-2xl border border-outline-variant p-4">
 
                           <div className="flex items-center justify-between gap-3">
 
                             <div>
-                              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                              <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                                 Recommendation score
                               </p>
 
-                              <p className="mt-1 text-2xl font-bold text-slate-900">
+                              <p className="mt-1 text-2xl font-bold text-on-surface">
                                 {formatPercentage(
                                   recommendation.final_score
                                 )}
@@ -501,11 +541,11 @@ export default async function NextGenRecommendationsPage() {
                             </div>
 
                             <div className="text-right">
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs text-on-surface-variant">
                                 Priority
                               </p>
 
-                              <p className="mt-1 font-semibold text-slate-900">
+                              <p className="mt-1 font-semibold text-on-surface">
                                 {formatScore(
                                   recommendation.gap_priority_score
                                 )}
@@ -514,9 +554,9 @@ export default async function NextGenRecommendationsPage() {
 
                           </div>
 
-                          <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
+                          <div className="mt-4 h-2 overflow-hidden rounded-full bg-surface-container-highest">
                             <div
-                              className="h-full rounded-full bg-indigo-600"
+                              className="h-full rounded-full bg-primary"
                               style={{
                                 width: `${Math.min(
                                   100,
@@ -537,13 +577,13 @@ export default async function NextGenRecommendationsPage() {
                         {/* Explanation */}
 
                         {recommendation.recommendation_reason && (
-                          <div className="mt-5 rounded-2xl bg-slate-50 p-4">
+                          <div className="mt-5 rounded-2xl bg-surface-container-low p-4">
 
-                            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                            <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                               Why this was recommended
                             </p>
 
-                            <p className="mt-2 text-sm leading-6 text-slate-700">
+                            <p className="mt-2 text-sm leading-6 text-on-surface">
                               {
                                 recommendation.recommendation_reason
                               }
@@ -553,7 +593,7 @@ export default async function NextGenRecommendationsPage() {
                         )}
 
                         {recommendation.history_reason && (
-                          <p className="mt-3 text-xs text-slate-500">
+                          <p className="mt-3 text-xs text-on-surface-variant">
                             Learning history:{" "}
                             {
                               recommendation.history_reason
@@ -567,14 +607,14 @@ export default async function NextGenRecommendationsPage() {
 
                           <Link
                             href={`/learner/courses/${existingCourseId}/play`}
-                            className="inline-flex flex-1 items-center justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700"
+                            className="inline-flex flex-1 items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary transition hover:opacity-90"
                           >
                             Start Learning
                           </Link>
 
                           <Link
                             href={`/learner/courses/${existingCourseId}`}
-                            className="inline-flex flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                            className="inline-flex flex-1 items-center justify-center rounded-xl border border-outline bg-surface-container-low px-5 py-3 text-sm font-semibold text-on-surface transition hover:bg-surface-container-high"
                           >
                             View Course
                           </Link>
@@ -593,41 +633,31 @@ export default async function NextGenRecommendationsPage() {
         </section>
 
         {/* ================================================== */}
-        {/* UNMAPPED RECOMMENDATIONS */}
+        {/* HONEST COVERAGE LIMITATIONS */}
         {/* ================================================== */}
 
-        {unavailableRecommendations.length > 0 && (
-          <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        {uncoveredGaps.length > 0 && (
+          <section className="mt-8 rounded-2xl border border-outline-variant bg-surface-container p-6 shadow-sm">
 
-            <p className="text-sm font-bold text-slate-900">
-              Research recommendations without a current
-              catalogue mapping
+            <p className="text-sm font-bold text-on-surface">
+              Competency gaps without a mapped catalogue course
             </p>
 
-            <p className="mt-1 text-sm text-slate-500">
-              These resources were identified by the research
-              engine but do not currently have a corresponding
-              course in the application.
+            <p className="mt-1 text-sm text-on-surface-variant">
+              The live engine identified these gaps, and no available published course currently covers them. No courses are invented.
             </p>
 
-            <div className="mt-4 space-y-2">
+            <div className="mt-4 flex flex-wrap gap-2">
 
-              {unavailableRecommendations.map(
-                (recommendation) => (
-                  <div
-                    key={`${recommendation.course_id}-${recommendation.rank}`}
-                    className="rounded-xl bg-slate-50 px-4 py-3"
-                  >
-                    <p className="font-semibold text-slate-800">
-                      {recommendation.course_title}
-                    </p>
-
-                    <p className="mt-1 text-xs text-slate-500">
-                      {recommendation.competency}
-                    </p>
-                  </div>
-                )
-              )}
+              {uncoveredGaps.map((item) => (
+                <div
+                  key={item.competency_id}
+                  className="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-sm"
+                >
+                  <span className="font-semibold text-on-surface">{item.competency}</span>
+                  <span className="ml-2 text-xs text-on-surface-variant">Gap {item.gap_score} · {item.gap_priority}</span>
+                </div>
+              ))}
 
             </div>
 
@@ -638,9 +668,9 @@ export default async function NextGenRecommendationsPage() {
         {/* FOOTER */}
         {/* ================================================== */}
 
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
+        <section className="mt-8 rounded-2xl border border-outline-variant bg-surface-container p-5">
 
-          <div className="flex flex-col gap-2 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 text-xs text-on-surface-variant sm:flex-row sm:items-center sm:justify-between">
 
             <p>
               Source: live application competency state +

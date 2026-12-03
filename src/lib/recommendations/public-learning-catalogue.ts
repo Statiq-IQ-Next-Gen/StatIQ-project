@@ -1,7 +1,10 @@
-import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { competencies, competencyCategories, jobRoles, roleCompetencies } from "@/db/schema";
+import { stableReferenceId } from "@/lib/recommendations/stable-id";
+import { ensureApprovedQuestionBankAndCourseMappings } from "@/lib/assessment/question-bank";
+
+export { stableReferenceId };
 
 export const PUBLIC_RESEARCH_PROVENANCE =
   "Research-derived prototype definitions from research/data/competencies.csv and research/data/role_competencies.csv; not an official government standard.";
@@ -38,14 +41,6 @@ export const PUBLIC_ROLE_DEFINITIONS = [
 
 type Database = ReturnType<typeof getDb>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
-
-export function stableReferenceId(kind: string, key: string) {
-  const bytes = createHash("sha256").update(`statiq-public-learning:${kind}:${key}`).digest().subarray(0, 16);
-  bytes[6] = (bytes[6] & 0x0f) | 0x50;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = bytes.toString("hex");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
 
 const COMPATIBLE_DOMAINS: Record<string, ReadonlySet<string>> = {
   statistical: new Set(["statistical"]),
@@ -176,6 +171,8 @@ export async function ensurePublicLearningCatalogue(
       requirementsAdded += 1;
     }
   }
+
+  await ensureApprovedQuestionBankAndCourseMappings(tx);
 
   return {
     alreadyComplete: rolesAdded === 0 && competenciesAdded === 0 && requirementsAdded === 0,

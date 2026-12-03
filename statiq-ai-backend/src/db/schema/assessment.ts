@@ -19,6 +19,11 @@ export const assessments = mysqlTable("assessments", {
   title: varchar("title", { length: 500 }).notNull(),
   description: text("description"),
   competencyId: varchar("competency_id", { length: 36 }),
+  assessmentKind: varchar("assessment_kind", { length: 30 }).notNull().default("COMPETENCY"),
+  targetRoleId: varchar("target_role_id", { length: 36 }),
+  assignedEmployeeId: varchar("assigned_employee_id", { length: 36 }),
+  version: int("version").notNull().default(1),
+  competencyCoverage: json("competency_coverage"),
   isAdaptive: boolean("is_adaptive").notNull().default(false),
   timeLimitMinutes: int("time_limit_minutes"),
   passingScore: int("passing_score").default(60),
@@ -26,6 +31,8 @@ export const assessments = mysqlTable("assessments", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => ({
   config0: index("assessments_competency_idx").on(t.competencyId),
+  config1: index("assessments_target_role_idx").on(t.targetRoleId),
+  config2: index("assessments_assigned_emp_idx").on(t.assignedEmployeeId),
 }));
 
 export const questions = mysqlTable("questions", {
@@ -37,6 +44,8 @@ export const questions = mysqlTable("questions", {
   explanation: text("explanation").notNull(),
   difficulty: varchar("difficulty", { length: 20 }).notNull().default("INTERMEDIATE"),
   competencyId: varchar("competency_id", { length: 36 }).notNull(),
+  maxMarks: int("max_marks").notNull().default(1),
+  secondaryCompetencies: json("secondary_competencies"),
   source: varchar("source", { length: 20 }).notNull().default("MANUAL"),
   sourceDocumentId: varchar("source_document_id", { length: 36 }),
   sourceChunkId: varchar("source_chunk_id", { length: 36 }),
@@ -71,6 +80,7 @@ export const assessmentAttempts = mysqlTable("assessment_attempts", {
   submissionReason: varchar("submission_reason", { length: 50 }).default("NORMAL"),
   currentAnswers: json("current_answers"),
   questionSequence: json("question_sequence"),
+  competencyScores: json("competency_scores"),
 }, (t) => ({
   config0: index("attempts_employee_idx").on(t.employeeId),
   config1: index("attempts_assessment_idx").on(t.assessmentId),

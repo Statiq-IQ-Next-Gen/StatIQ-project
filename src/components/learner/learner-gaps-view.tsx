@@ -33,6 +33,8 @@ interface LearnerGapsViewProps {
   gaps: GapItem[];
   explanation: string;
   roleReadiness?: number | null;
+  assessmentCoverage?: { assessed: number; unassessed: number; total: number; percentage: number };
+  baselineAssessmentId?: string | null;
 }
 
 export function LearnerGapsView({
@@ -42,6 +44,8 @@ export function LearnerGapsView({
   gaps,
   explanation,
   roleReadiness = null,
+  assessmentCoverage,
+  baselineAssessmentId = null,
 }: LearnerGapsViewProps) {
   const { t, tEntity } = useTranslation();
 
@@ -103,11 +107,32 @@ export function LearnerGapsView({
           </div>
         </div>
       </div>
-      <section className="glass-panel rounded-2xl p-5" aria-label="Role readiness">
-        <p className="text-xs font-label-caps text-on-surface-variant uppercase tracking-widest">Role readiness</p>
-        <p className="mt-2 text-3xl font-bold text-on-surface">{roleReadiness === null ? "Awaiting assessments" : `${Math.round(roleReadiness)}%`}</p>
-        <p className="mt-1 text-sm text-on-surface-variant">Calculated from assessed required competencies and their configured role weights.</p>
-      </section>
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="glass-panel rounded-2xl p-5" aria-label="Role readiness">
+          <p className="text-xs font-label-caps text-on-surface-variant uppercase tracking-widest">Role readiness</p>
+          <p className="mt-2 text-3xl font-bold text-on-surface">{roleReadiness === null ? "Awaiting assessments" : `${Math.round(roleReadiness)}%`}</p>
+          <p className="mt-1 text-sm text-on-surface-variant">Calculated from assessed required competencies and their configured role weights.</p>
+        </section>
+        {assessmentCoverage && (
+          <section className="glass-panel rounded-2xl p-5 flex flex-col justify-between" aria-label="Assessment coverage">
+            <div>
+              <p className="text-xs font-label-caps text-on-surface-variant uppercase tracking-widest">Assessment coverage</p>
+              <p className="mt-2 text-3xl font-bold text-on-surface">
+                {assessmentCoverage.assessed}/{assessmentCoverage.total}{" "}
+                <span className="text-base font-normal text-on-surface-variant">({Math.round(assessmentCoverage.percentage)}%)</span>
+              </p>
+            </div>
+            {baselineAssessmentId && assessmentCoverage.unassessed > 0 && (
+              <Link
+                href={`/learner/assessments/${baselineAssessmentId}`}
+                className="mt-3 inline-flex w-fit min-h-10 items-center justify-center rounded-xl bg-primary px-4 text-xs font-semibold text-on-primary"
+              >
+                Start Baseline Assessment
+              </Link>
+            )}
+          </section>
+        )}
+      </div>
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="glass-panel rounded-2xl p-6 border-t-[3px] border-t-error">
@@ -120,7 +145,10 @@ export function LearnerGapsView({
           <div className="space-y-4">
             {highPriority.map((g) => {
               let existingCourseRoute = null;
-              if (g.recommendation?.originalRec) {
+              const liveCourseId = g.recommendation?.researchCourseId;
+              if (liveCourseId && !liveCourseId.startsWith("C0")) {
+                existingCourseRoute = `/learner/courses/${liveCourseId}/play`;
+              } else if (g.recommendation?.originalRec) {
                 const enriched = enrichRecommendationWithExistingCourse(g.recommendation.originalRec);
                 if (enriched.existingCourseId) {
                   existingCourseRoute = `/learner/courses/${enriched.existingCourseId}/play`;
@@ -195,8 +223,17 @@ export function LearnerGapsView({
       </div>
       {unassessed.length > 0 && (
         <section className="glass-panel rounded-2xl p-6" aria-label="Unassessed competencies">
-          <h3 className="font-display text-xl font-bold text-on-surface">Assessment needed ({unassessed.length})</h3>
-          <p className="mt-2 text-sm text-on-surface-variant">These required competencies have no recorded assessment baseline yet. Complete an assessment to calculate a gap.</p>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 className="font-display text-xl font-bold text-on-surface">Assessment needed ({unassessed.length})</h3>
+              <p className="mt-2 text-sm text-on-surface-variant">These required competencies have no recorded assessment baseline yet. Complete an assessment to calculate a gap.</p>
+            </div>
+            {baselineAssessmentId && (
+              <Link href={`/learner/assessments/${baselineAssessmentId}`} className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary">
+                Complete Baseline Assessment
+              </Link>
+            )}
+          </div>
           <ul className="mt-4 flex flex-wrap gap-2">{unassessed.map((item) => <li key={item.competencyId} className="rounded-lg bg-surface-container px-3 py-2 text-sm">{tEntity(item.name)} · required {item.targetScore}</li>)}</ul>
         </section>
       )}

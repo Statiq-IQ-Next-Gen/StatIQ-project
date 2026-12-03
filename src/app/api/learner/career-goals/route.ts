@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getDb, hasDb } from "@/db/client";
 import { careerGoals, employees, jobRoles, learnerProfiles } from "@/db/schema";
 import { getSession } from "@/lib/auth/session";
+import { prepareRoleBaselineAssessmentForLearner } from "@/lib/assessment/baseline-builder";
 
 const goalSchema = z.object({
   targetRoleId: z.string().uuid().nullable(),
@@ -23,7 +24,7 @@ export async function PUT(request: Request) {
 
   try {
     const database = getDb();
-    const [employee] = await database.select({ organizationId: employees.organizationId })
+    const [employee] = await database.select({ id: employees.id, organizationId: employees.organizationId })
       .from(employees).where(and(eq(employees.userId, session.id), eq(employees.isSynthetic, false))).limit(1);
     const [profile] = await database.select({ id: learnerProfiles.id }).from(learnerProfiles)
       .where(eq(learnerProfiles.userId, session.id)).limit(1);
@@ -40,7 +41,16 @@ export async function PUT(request: Request) {
       .where(eq(careerGoals.learnerProfileId, profile.id)).limit(1);
     if (existing) await database.update(careerGoals).set(values).where(eq(careerGoals.id, existing.id));
     else await database.insert(careerGoals).values({ id: crypto.randomUUID(), learnerProfileId: profile.id, ...values });
-    return NextResponse.json({ success: true });
+
+    const baselineAssessment = parsed.data.targetRoleId
+      ? await prepareRoleBaselineAssessmentForLearner({
+          employeeId: employee.id,
+          organizationId: employee.organizationId,
+          targetRoleId: parsed.data.targetRoleId,
+        })
+      : null;
+
+    return NextResponse.json({ success: true, baselineAssessment });
   } catch {
     console.error("Failed to save learner career goal.");
     return NextResponse.json({ error: "Could not save your career goal" }, { status: 500 });

@@ -1,34 +1,25 @@
-import { db } from "@/db/store";
 import { notFound } from "next/navigation";
 import { EnrollButton } from "@/components/enroll-button";
 import { getCourseThumbnail } from "@/lib/course-images";
 import { getCurriculumForCourse } from "@/lib/course-curriculum";
 import { getSession } from "@/lib/auth/session";
+import { getAvailableCourseDetail } from "@/lib/courses/mysql-catalogue";
 import { ArrowLeft, CheckCircle2, Clock, BarChart, Globe, Award, Zap, PlayCircle, BookOpen } from "lucide-react";
 import Link from "next/link";
+
+export const dynamic = "force-dynamic";
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
   const courseId = resolvedParams.id;
-  const course = db.getCourse(courseId);
+  const session = await getSession();
+  const { course, isEnrolled, competencies: compDetails } = await getAvailableCourseDetail(courseId, session?.id);
 
   if (!course) {
     notFound();
   }
 
-  const session = await getSession();
-  const employee = session ? db.resolveEmployeeForSession(session) : null;
-  const enrollments = employee ? db.listEnrollments(employee.id) : [];
-  const isEnrolled = enrollments.some((e) => e.courseId === course.id);
-
   const curriculum = getCurriculumForCourse(course.title, course.provider, course.id);
-
-  // Get competencies this course covers
-  const courseComps = db.listCourseCompetencies().filter((c) => c.courseId === course.id);
-  const compDetails = courseComps.map(cc => {
-    const comp = db.getCompetency(cc.competencyId);
-    return { ...cc, name: comp?.name || "Unknown", desc: comp?.description || "" };
-  });
 
   return (
     <div className="space-y-8 animate-fade-up max-w-5xl mx-auto pb-16">

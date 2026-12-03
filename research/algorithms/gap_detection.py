@@ -448,12 +448,13 @@ def calculate_live_gaps(learner_id, target_role_id, role_name, competencies):
 
         required = float(item["required_score"])
         role_weight = float(item["role_weight"])
-        importance = float(item["importance"])
+        importance_raw = item.get("importance")
+        importance = float(importance_raw) if importance_raw is not None else None
         current_raw = item.get("current_score")
         assessed = current_raw is not None
         current = clamp(float(current_raw)) if assessed else None
 
-        if not 0 <= required <= 100 or role_weight < 0 or importance < 0:
+        if not 0 <= required <= 100 or role_weight < 0 or (importance is not None and importance < 0):
             raise ValueError("competency requirements and weights are out of range")
 
         if not assessed:
@@ -462,8 +463,8 @@ def calculate_live_gaps(learner_id, target_role_id, role_name, competencies):
         else:
             assessed_count += 1
             gap = calculate_gap(required, current)
-            priority_score = calculate_priority(gap, role_weight, importance)
-            priority_level = get_priority_level(priority_score)
+            priority_score = calculate_priority(gap, role_weight, importance) if importance is not None else None
+            priority_level = get_priority_level(priority_score) if priority_score is not None else None
             if required > 0:
                 weighted_coverage += min(current / required, 1.0) * role_weight
                 total_weight += role_weight
@@ -480,7 +481,7 @@ def calculate_live_gaps(learner_id, target_role_id, role_name, competencies):
             "required_score": round(required, 2),
             "gap": round(gap, 2) if gap is not None else None,
             "role_weight": round(role_weight, 4),
-            "importance": round(importance, 4),
+            "importance": round(importance, 4) if importance is not None else None,
             "priority_score": round(priority_score, 2) if priority_score is not None else None,
             "priority_level": priority_level,
             "assessed": assessed,
@@ -497,7 +498,11 @@ def calculate_live_gaps(learner_id, target_role_id, role_name, competencies):
         "learner_id": learner_id,
         "target_role_id": target_role_id,
         "target_role": role_name,
+        "status": "calculated" if assessed_count else "awaiting_assessment",
         "gaps": rows,
+        "positive_gaps": [row for row in rows if row["assessed"] and row["gap"] is not None and row["gap"] > 0],
+        "strengths": [row for row in rows if row["assessed"] and row["gap"] == 0],
+        "unassessed_competencies": [row for row in rows if not row["assessed"]],
         "assessment_coverage": {
             "assessed": assessed_count,
             "unassessed": total - assessed_count,

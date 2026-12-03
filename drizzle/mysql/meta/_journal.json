@@ -15,6 +15,13 @@
       "when": 1796032824856,
       "tag": "0001_unitdata_format_widening",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796299362086,
+      "tag": "0002_live_baseline_assessments",
+      "breakpoints": true
     }
   ]
 }

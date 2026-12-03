@@ -4,6 +4,7 @@ import {
   assessmentAttempts,
   assessments,
   competencies,
+  courseCompetencies,
   careerGoals,
   courses,
   employeeCompetencies,
@@ -48,19 +49,6 @@ const numeric = (value: unknown, fallback = 0) => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
-export function calculateResearchGapPriority(input: {
-  currentScore: number | null;
-  requiredScore: number;
-  roleWeight: number;
-  importance: number | null;
-}) {
-  if (input.currentScore === null || input.importance === null) return { gap: null, priorityScore: null, priority: null };
-  const gap = Math.max(0, input.requiredScore - input.currentScore);
-  const priorityScore = gap * input.roleWeight * input.importance;
-  const priority = priorityScore >= 80 ? 3 : priorityScore >= 40 ? 2 : priorityScore > 0 ? 1 : 0;
-  return { gap, priorityScore, priority };
-}
-
 export async function loadMySqlRecommendationData(userId: string) {
   const database = getDb();
   const [employee] = await database.select({
@@ -85,7 +73,7 @@ export async function loadMySqlRecommendationData(userId: string) {
   const organizationRoles = await database.select({
     id: jobRoles.id,
     title: jobRoles.title,
-  }).from(jobRoles).where(eq(jobRoles.organizationId, employee.organizationId));
+  }).from(jobRoles).where(eq(jobRoles.organizationId, employee.organizationId)).limit(500);
   const savedTarget = careerGoal?.targetRole?.trim() || employee.careerGoal?.trim() || "";
   const targetById = savedTarget ? organizationRoles.find((role) => role.id === savedTarget) : undefined;
   const legacyTitleMatches = savedTarget && !targetById
@@ -97,29 +85,34 @@ export async function loadMySqlRecommendationData(userId: string) {
   const currentRole = organizationRoles.find((role) => role.id === employee.jobRoleId) ?? null;
   if (!targetRole) return { employee, currentRole, targetRole: null, roles: organizationRoles, roleRequirementsConfigured: false, competencies: [], history: [], assessmentHistory: [], catalog: [] };
 
-  const [competencyRows, employeeScores, requirements, enrollmentRows, attempts, catalog] = await Promise.all([
-    database.select({ id: competencies.id, name: competencies.name })
-      .from(competencies),
+  const [competencyRows, employeeScores, requirements, enrollmentRows, attempts, catalog, catalogMappings] = await Promise.all([
+    database.select({ id: competencies.id, name: competencies.name, domain: competencies.domain })
+      .from(competencies).limit(1000),
     database.select({ competencyId: employeeCompetencies.competencyId, score: employeeCompetencies.currentScore,
       targetLevel: employeeCompetencies.targetLevel, confidence: employeeCompetencies.confidenceScore,
       lastAssessedAt: employeeCompetencies.lastAssessedAt })
-      .from(employeeCompetencies).where(eq(employeeCompetencies.employeeId, employee.id)),
+      .from(employeeCompetencies).where(eq(employeeCompetencies.employeeId, employee.id)).limit(1000),
     database.select({ competencyId: roleCompetencies.competencyId, requiredLevel: roleCompetencies.requiredLevel,
       weight: roleCompetencies.weight })
-      .from(roleCompetencies).where(eq(roleCompetencies.jobRoleId, targetRole.id)),
+      .from(roleCompetencies).where(eq(roleCompetencies.jobRoleId, targetRole.id)).limit(200),
     database.select({ courseId: enrollments.courseId, status: enrollments.status, enrolledAt: enrollments.enrolledAt,
       completedAt: enrollments.completedAt, progressPercent: learningProgress.completionPercent,
       learningHours: learningProgress.learningHours })
       .from(enrollments).leftJoin(learningProgress, eq(learningProgress.enrollmentId, enrollments.id))
-      .where(eq(enrollments.employeeId, employee.id)),
+      .where(eq(enrollments.employeeId, employee.id)).limit(2000),
     database.select({ assessmentId: assessmentAttempts.assessmentId, title: assessments.title,
       status: assessmentAttempts.status, scorePercent: assessmentAttempts.scorePercent,
       startedAt: assessmentAttempts.startedAt, submittedAt: assessmentAttempts.submittedAt })
       .from(assessmentAttempts).innerJoin(assessments, eq(assessments.id, assessmentAttempts.assessmentId))
-      .where(eq(assessmentAttempts.employeeId, employee.id)),
+      .where(eq(assessmentAttempts.employeeId, employee.id)).limit(2000),
     database.select({ id: courses.id, title: courses.title, externalId: courses.externalId,
-      sourceExternalId: courses.sourceExternalId, isAvailable: courses.isAvailable })
-      .from(courses).where(and(eq(courses.isAvailable, true))),
+      sourceExternalId: courses.sourceExternalId, isAvailable: courses.isAvailable, difficulty: courses.difficulty,
+      durationHours: courses.durationHours, prerequisites: courses.prerequisites })
+      .from(courses).where(and(eq(courses.isAvailable, true))).limit(500),
+    database.select({ courseId: courseCompetencies.courseId, competencyId: courseCompetencies.competencyId,
+      coverageWeight: courseCompetencies.coverageWeight })
+      .from(courseCompetencies).innerJoin(courses, eq(courses.id, courseCompetencies.courseId))
+      .where(eq(courses.isAvailable, true)).limit(10_000),
   ]);
 
   const scoresById = new Map(employeeScores.map((row) => [row.competencyId, row]));
@@ -133,23 +126,15 @@ export async function loadMySqlRecommendationData(userId: string) {
     const requiredScore = requirement.requiredLevel;
     const researchCompetencyId = APPLICATION_TO_RESEARCH[competency.id] ?? NAME_TO_RESEARCH[normalized(competency.name)];
     const importance = researchCompetencyId ? RESEARCH_IMPORTANCE[researchCompetencyId] ?? null : null;
-    const { gap, priorityScore, priority } = calculateResearchGapPriority({
-      currentScore,
-      requiredScore,
-      roleWeight: numeric(requirement.weight, 1),
-      importance,
-    });
     return [{
       competencyId: competency.id,
       competency: competency.name,
+      domain: competency.domain,
       currentScore,
       requiredScore,
-      gap,
       assessed,
       roleWeight: numeric(requirement.weight, 1),
       importance,
-      priorityScore,
-      priority,
       confidence: numeric(current?.confidence, 0),
       lastAssessedAt: current?.lastAssessedAt?.toISOString() ?? null,
       targetLevel: current?.targetLevel ?? requirement.requiredLevel,
@@ -157,12 +142,18 @@ export async function loadMySqlRecommendationData(userId: string) {
       researchCompetencyId: researchCompetencyId ?? null,
     }];
   });
-  const assessedRoleWeight = liveCompetencies
-    .filter((item) => item.assessed)
-    .reduce((sum, item) => sum + item.roleWeight, 0);
-  const roleReadiness = liveCompetencies.length > 0 && liveCompetencies.every((item) => item.assessed) && assessedRoleWeight > 0
-    ? liveCompetencies.reduce((sum, item) => sum + Math.min((item.currentScore ?? 0) / Math.max(item.requiredScore, 1), 1) * item.roleWeight, 0) / assessedRoleWeight * 100
-    : null;
+  const mappingsByCourse = new Map<string, Array<{ competencyId: string; coverageWeight: number }>>();
+  for (const mapping of catalogMappings) {
+    const current = mappingsByCourse.get(mapping.courseId) ?? [];
+    current.push({ competencyId: mapping.competencyId, coverageWeight: numeric(mapping.coverageWeight, 1) });
+    mappingsByCourse.set(mapping.courseId, current);
+  }
+  const availableCatalog = catalog.map((course) => ({
+    ...course,
+    durationHours: course.durationHours != null ? Number(course.durationHours) : null,
+    prerequisites: Array.isArray(course.prerequisites) ? course.prerequisites.filter((p): p is string => typeof p === "string") : [],
+    competencyMappings: mappingsByCourse.get(course.id) ?? [],
+  }));
 
   return {
     employee,
@@ -171,7 +162,6 @@ export async function loadMySqlRecommendationData(userId: string) {
     targetRole,
     roles: organizationRoles,
     roleRequirementsConfigured: requirements.length > 0,
-    roleReadiness,
     competencies: liveCompetencies,
     history: enrollmentRows.map((row) => ({
       course_id: row.courseId,
@@ -189,7 +179,7 @@ export async function loadMySqlRecommendationData(userId: string) {
       started_at: row.startedAt.toISOString(),
       submitted_at: row.submittedAt?.toISOString() ?? null,
     })),
-    catalog,
+    catalog: availableCatalog,
   };
 }
 
@@ -199,22 +189,15 @@ export function mapRecommendationsToAvailableCourses(recommendations: unknown, c
   if (!recommendations || typeof recommendations !== "object") return recommendations;
   const payload = recommendations as { recommendations?: unknown };
   if (!Array.isArray(payload.recommendations)) return recommendations;
-  const byExternalId = new Map<string, (typeof catalog)[number]>();
-  const byTitle = new Map(catalog.map((course) => [normalized(course.title), course]));
-  for (const course of catalog) {
-    for (const key of [course.id, course.externalId, course.sourceExternalId]) {
-      if (key) byExternalId.set(key.toLocaleLowerCase("en"), course);
-    }
-  }
+  const byApplicationId = new Map(catalog.map((course) => [course.id, course]));
   const completed = new Set(history.filter((item) => item.status.toLowerCase() === "completed" || item.progress_percent >= 100).map((item) => item.course_id));
   const filtered = payload.recommendations.flatMap((item) => {
     if (!item || typeof item !== "object") return [];
     const recommendation = item as Record<string, unknown>;
-    const externalCourseId = String(recommendation.course_id ?? "");
-    const course = byExternalId.get(externalCourseId.toLocaleLowerCase("en"))
-      ?? byTitle.get(normalized(String(recommendation.course_title ?? recommendation.title ?? "")));
+    const applicationCourseId = String(recommendation.course_id ?? "");
+    const course = byApplicationId.get(applicationCourseId);
     if (!course || !course.isAvailable || completed.has(course.id)) return [];
-    return [{ ...recommendation, course_id: course.id, course_title: course.title, research_course_id: externalCourseId }];
+    return [{ ...recommendation, course_id: course.id, course_title: course.title }];
   });
   return { ...payload, count: filtered.length, recommendations: filtered };
 }

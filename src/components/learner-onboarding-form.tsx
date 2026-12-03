@@ -171,7 +171,11 @@ export function LearnerOnboardingForm() {
 
       <section className="rounded-xl border border-outline-variant p-4" aria-labelledby="baseline-heading">
         <h2 id="baseline-heading" className="font-semibold">Baseline assessment</h2>
-        <p className="mt-1 text-sm text-on-surface-variant">Your skills stay unassessed until you complete an assessment. No scores or readiness results are created during setup.</p>
+        <p className="mt-1 text-sm text-on-surface-variant">
+          {targetRoleId
+            ? "Saving your profile and target role prepares your personalized role-specific baseline assessment automatically. No scores are assumed until you complete it."
+            : "Your skills stay unassessed until you complete an assessment. No scores or readiness results are created during setup."}
+        </p>
         <Link href="/learner/assessments" className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-outline px-4 text-sm text-on-surface">Browse assessments</Link>
       </section>
 

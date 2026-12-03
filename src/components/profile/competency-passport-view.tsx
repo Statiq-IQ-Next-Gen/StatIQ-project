@@ -19,7 +19,7 @@ interface PassportViewProps {
     designation: string;
   };
   snap: {
-    readiness: number;
+    readiness: number | null;
     department?: { name: string };
     targetRole?: { name: string };
     passport: Array<{
@@ -59,7 +59,7 @@ export function CompetencyPassportView({ employee, snap }: PassportViewProps) {
               {t("passport.title", "Competency Passport")}
             </h1>
             <p className="mt-2 max-w-2xl text-on-surface-variant text-lg leading-relaxed">
-              {t("passport.subtitle", "Official verifiable record of statistical skills and verified competencies for")} {employee.name}.
+              {t("passport.subtitle", "Recorded assessment results and competency evidence for")} {employee.name}.
             </p>
           </div>
           
@@ -106,9 +106,9 @@ export function CompetencyPassportView({ employee, snap }: PassportViewProps) {
                 {t("learner.readinessScore", "TARGET ROLE READINESS")}
               </p>
               <p className="font-display text-3xl font-bold text-primary-container mt-1">
-                {Math.round(snap.readiness)}%
+                {snap.readiness === null ? "Awaiting assessment" : `${Math.round(snap.readiness)}%`}
               </p>
-              <p className="text-xs text-on-surface-variant mt-0.5">{tEntity(snap.targetRole?.name) || "Lead Statistical Officer"}</p>
+              <p className="text-xs text-on-surface-variant mt-0.5">{tEntity(snap.targetRole?.name) || "No target role selected"}</p>
             </div>
             <div className="w-14 h-14 rounded-full bg-primary-container/10 border-2 border-primary-container flex items-center justify-center text-primary-container font-bold text-sm">
               <CheckCircle2 className="w-7 h-7" />
@@ -120,7 +120,7 @@ export function CompetencyPassportView({ employee, snap }: PassportViewProps) {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-8 border-t border-white/10">
           <div className="p-4 rounded-xl bg-surface-container border border-white/5">
             <p className="text-[10px] font-label-caps text-on-surface-variant">
-              {t("passport.verifiedSkills", "TOTAL VERIFIED")}
+              {t("passport.verifiedSkills", "ASSESSED COMPETENCIES")}
             </p>
             <p className="font-display text-2xl font-bold text-on-surface mt-1">{totalComps}</p>
             <p className="text-xs text-on-surface-variant mt-0.5">{t("passport.verifiedSkills", "Competencies")}</p>
@@ -177,9 +177,9 @@ export function CompetencyPassportView({ employee, snap }: PassportViewProps) {
         <div className="p-6 border-b border-white/10 flex items-center justify-between">
           <div>
             <h3 className="font-display text-xl font-bold text-on-surface">
-              {t("passport.competenciesTitle", "Official Competency Matrix")}
+              {t("passport.competenciesTitle", "Competency Matrix")}
             </h3>
-            <p className="text-xs text-on-surface-variant mt-0.5">Empirical psychometric evidence calculated from verified benchmarks.</p>
+            <p className="text-xs text-on-surface-variant mt-0.5">Scores reflect assessment evidence recorded for this learner.</p>
           </div>
           <span className="text-xs font-label-caps text-on-surface-variant bg-surface-container px-3 py-1.5 rounded-lg border border-white/5">
             {passport.length} RECORDS

@@ -26,6 +26,8 @@ export interface SecureQuestion {
   prompt: string;
   options: string[];
   difficulty: string;
+  competencyName?: string;
+  maxMarks?: number;
 }
 
 interface SecureQuizRunnerProps {
@@ -70,7 +72,17 @@ export function SecureQuizRunner({
     totalQuestions: number;
     oldScore: number;
     newScore: number;
-    readiness: number;
+    readiness: number | null;
+    competencyBreakdown?: Array<{
+      competencyId: string;
+      competencyName: string;
+      questionCount: number;
+      earnedMarks: number;
+      maxMarks: number;
+      assessedScorePercent: number;
+      oldScore: number | null;
+      newScore: number;
+    }>;
     submissionReason: string;
     violationCount: number;
     review: Array<{
@@ -296,12 +308,35 @@ export function SecureQuizRunner({
             </span>
           </div>
 
-          <p className="text-on-surface-variant text-base mt-2">
-            Competency score updated: <strong className="text-on-surface">{result.oldScore}</strong> → <strong className="text-primary-container">{result.newScore}</strong>
-          </p>
+          {result.competencyBreakdown && result.competencyBreakdown.length > 0 ? (
+            <div className="mt-6 text-left">
+              <p className="text-xs font-label-caps text-on-surface-variant uppercase tracking-wider mb-3">
+                Competency-Level Scores Updated
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {result.competencyBreakdown.map((item) => (
+                  <div key={item.competencyId} className="rounded-2xl border border-outline-variant bg-surface-container p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-semibold text-sm text-on-surface">{item.competencyName}</p>
+                      <span className="text-sm font-bold text-primary-container">{item.assessedScorePercent}%</span>
+                    </div>
+                    <p className="mt-1 text-xs text-on-surface-variant">
+                      Marks: {item.earnedMarks}/{item.maxMarks} · Profile: {item.oldScore === null ? `Baseline → ${item.newScore}` : `${item.oldScore} → ${item.newScore}`}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="text-on-surface-variant text-base mt-2">
+              Competency score updated: <strong className="text-on-surface">{result.oldScore}</strong> → <strong className="text-primary-container">{result.newScore}</strong>
+            </p>
+          )}
 
-          <div className="mt-4 pt-4 border-t border-white/10 text-xs text-on-surface-variant">
-            Target role readiness updated to <strong className="text-on-surface">{result.readiness}%</strong>
+          <div className="mt-4 pt-4 border-t border-outline-variant text-xs text-on-surface-variant">
+            {result.readiness !== null
+              ? <>Target role readiness updated to <strong className="text-on-surface">{result.readiness}%</strong></>
+              : "View your updated Skill Gaps and personalized learning path based on these competency scores."}
           </div>
         </div>
 
@@ -386,18 +421,24 @@ export function SecureQuizRunner({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-center gap-4 pt-4">
+        <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
           <button
-            onClick={() => router.push("/learner/assessments")}
+            onClick={() => router.push("/nextgen/recommendations")}
             className="glow-button-primary px-8 py-3 rounded-xl text-xs font-bold font-label-caps"
           >
-            RETURN TO ASSESSMENTS
+            VIEW LEARNING PATH
           </button>
           <button
             onClick={() => router.push("/learner/gaps")}
             className="glow-button-secondary px-8 py-3 rounded-xl text-xs font-bold font-label-caps"
           >
             VIEW SKILL GAPS
+          </button>
+          <button
+            onClick={() => router.push("/learner/assessments")}
+            className="px-6 py-3 rounded-xl border border-outline-variant text-xs font-bold font-label-caps text-on-surface hover:bg-surface-container"
+          >
+            RETURN TO ASSESSMENTS
           </button>
         </div>
       </div>
@@ -499,10 +540,22 @@ export function SecureQuizRunner({
       {/* Main Question Card (Protected from copy / selection) */}
       {currentQ && (
         <div className="glass-panel rounded-3xl p-6 md:p-10 border-t-[3px] border-t-primary-container space-y-6 shadow-2xl relative select-none">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-label-caps px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant border border-white/5">
-              Difficulty: {currentQ.difficulty.toUpperCase()}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {currentQ.competencyName && (
+                <span className="text-xs font-label-caps px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+                  {currentQ.competencyName}
+                </span>
+              )}
+              <span className="text-xs font-label-caps px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant border border-white/5">
+                Difficulty: {currentQ.difficulty.toUpperCase()}
+              </span>
+              {currentQ.maxMarks && (
+                <span className="text-xs font-label-caps px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant border border-white/5">
+                  {currentQ.maxMarks} {currentQ.maxMarks === 1 ? "Mark" : "Marks"}
+                </span>
+              )}
+            </div>
             <span className="text-[11px] font-label-caps text-on-surface-variant">
               Single Choice (MCQ)
             </span>
