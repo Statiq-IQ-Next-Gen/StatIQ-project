@@ -41,7 +41,7 @@ describe("self-hosted Qwen request identity", () => {
   it("uses a 768-token default and clamps detailed requests at 1024", async () => {
     vi.stubEnv("NEXTGEN_ENGINE_URL", "http://engine.railway.internal");
     vi.stubEnv("NEXTGEN_ENGINE_TOKEN", "test-engine-token");
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "Answer." }, finish_reason: "stop" }] }), { status: 200 }));
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ choices: [{ message: { content: "Answer." }, finish_reason: "stop" }] }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
     await createCompletion([{ role: "user", content: "hello" }], { userId: "learner-123" });
