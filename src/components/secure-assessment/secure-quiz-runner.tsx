@@ -382,11 +382,11 @@ export function SecureQuizRunner({
                       const isSelected = item.selectedDisplayIndex === optIdx;
                       const isCorrectOpt = item.correctDisplayIndex === optIdx;
 
-                      let optClass = "border-white/5 bg-surface-container text-on-surface-variant";
+                      let optClass = "border-outline-variant bg-surface-container text-on-surface-variant";
                       if (isCorrectOpt) {
-                        optClass = "border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-bold";
+                        optClass = "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold";
                       } else if (isSelected && !item.isCorrect) {
-                        optClass = "border-rose-500/40 bg-rose-500/10 text-rose-300";
+                        optClass = "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300";
                       }
 
                       return (
@@ -403,14 +403,14 @@ export function SecureQuizRunner({
 
                           <div className="flex items-center gap-2 text-[10px] uppercase font-label-caps">
                             {isSelected && <span className="opacity-80">(Your Answer)</span>}
-                            {isCorrectOpt && <span className="text-emerald-400">✓ Correct</span>}
+                            {isCorrectOpt && <span className="text-emerald-700 dark:text-emerald-400">✓ Correct</span>}
                           </div>
                         </div>
                       );
                     })}
                   </div>
 
-                  <div className="p-4 bg-surface-container rounded-xl border border-white/5 text-xs text-on-surface-variant leading-relaxed">
+                  <div className="p-4 bg-surface-container rounded-xl border border-outline-variant text-xs text-on-surface-variant leading-relaxed">
                     <strong className="text-on-surface block mb-1">Methodology Explanation:</strong>
                     {item.explanation}
                   </div>
@@ -578,14 +578,14 @@ export function SecureQuizRunner({
                   className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-4 ${
                     isSelected
                       ? "bg-primary-container/10 border-primary-container text-on-surface shadow-[0_0_20px_rgba(57,255,20,0.08)] scale-[1.01]"
-                      : "bg-surface-container/60 hover:bg-surface-container border-white/5 text-on-surface-variant hover:text-on-surface"
+                      : "bg-surface-container/60 hover:bg-surface-container border-outline-variant text-on-surface hover:text-on-surface"
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
                     <span className={`w-7 h-7 rounded-xl flex items-center justify-center font-bold text-xs border ${
                       isSelected
                         ? "bg-primary-container text-surface border-primary-container"
-                        : "bg-surface-container-high text-on-surface-variant border-white/10"
+                        : "bg-surface-container-high text-on-surface-variant border-outline"
                     }`}>
                       {String.fromCharCode(65 + optIdx)}
                     </span>
@@ -593,7 +593,7 @@ export function SecureQuizRunner({
                   </div>
 
                   <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                    isSelected ? "border-primary-container bg-primary-container/20 text-primary-container" : "border-white/20"
+                    isSelected ? "border-primary-container bg-primary-container/20 text-primary-container" : "border-outline"
                   }`}>
                     {isSelected && <span className="w-2.5 h-2.5 rounded-full bg-primary-container" />}
                   </div>
@@ -603,11 +603,11 @@ export function SecureQuizRunner({
           </div>
 
           {/* Navigation Controls */}
-          <div className="pt-6 border-t border-white/10 flex items-center justify-between gap-4">
+          <div className="pt-6 border-t border-outline-variant flex items-center justify-between gap-4">
             <button
               disabled={currentIndex === 0}
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
-              className="px-4 py-2.5 rounded-xl border border-white/10 text-xs font-label-caps text-on-surface-variant hover:text-on-surface hover:bg-surface-container disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-4 py-2.5 rounded-xl border border-outline bg-surface-container-low text-xs font-label-caps text-on-surface hover:bg-surface-container-high disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
               Previous
@@ -653,9 +653,9 @@ export function SecureQuizRunner({
           MODAL 1: Fullscreen Required (Paused State)
           ───────────────────────────────────────────────────────────────────────────── */}
       {showFullscreenPrompt && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
-          <div className="glass-panel max-w-md w-full p-8 rounded-3xl border border-rose-500/30 text-center space-y-6 shadow-2xl">
-            <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface max-w-md w-full p-8 rounded-3xl border border-rose-500/40 text-center space-y-6 shadow-2xl">
+            <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-600 dark:text-rose-400">
               <Maximize className="w-8 h-8 animate-pulse" />
             </div>
 
@@ -668,13 +668,13 @@ export function SecureQuizRunner({
               </p>
             </div>
 
-            <div className="p-3 bg-surface-container rounded-xl text-xs text-rose-300 border border-rose-500/20">
+            <div className="p-3 bg-surface-container rounded-xl text-xs text-rose-700 dark:text-rose-300 border border-rose-500/30 font-medium">
               Violation Count: {violationCount}/3 · Reaching 4 violations will result in automatic submission.
             </div>
 
             <button
               onClick={requestFullscreen}
-              className="w-full glow-button-primary py-3.5 rounded-xl font-label-caps text-xs font-bold"
+              className="w-full glow-button-primary py-3.5 px-5 rounded-xl font-label-caps text-xs font-bold"
             >
               RETURN TO FULLSCREEN & RESUME
             </button>
@@ -687,13 +687,13 @@ export function SecureQuizRunner({
           ───────────────────────────────────────────────────────────────────────────── */}
       {activeWarning && !showFullscreenPrompt && (
         <div className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-          <div className="glass-panel max-w-md w-full p-8 rounded-3xl border border-amber-500/40 text-center space-y-6 shadow-2xl">
-            <div className="w-14 h-14 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
+          <div className="bg-surface max-w-md w-full p-8 rounded-3xl border border-amber-500/40 text-center space-y-6 shadow-2xl">
+            <div className="w-14 h-14 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-600 dark:text-amber-400">
               <ShieldAlert className="w-7 h-7" />
             </div>
 
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-label-caps font-bold">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-[11px] font-label-caps font-bold">
                 WARNING {activeWarning.currentCount} OF 3
               </div>
               <h3 className="font-display text-2xl font-bold text-on-surface">
@@ -710,7 +710,7 @@ export function SecureQuizRunner({
 
             <button
               onClick={dismissWarning}
-              className="w-full glow-button-primary py-3 rounded-xl font-label-caps text-xs font-bold"
+              className="w-full glow-button-primary py-3 px-5 rounded-xl font-label-caps text-xs font-bold"
             >
               I UNDERSTAND · RESUME ASSESSMENT
             </button>
@@ -722,9 +722,9 @@ export function SecureQuizRunner({
           MODAL 3: Confirm Submission
           ───────────────────────────────────────────────────────────────────────────── */}
       {showConfirmSubmit && (
-        <div className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-          <div className="glass-panel max-w-md w-full p-8 rounded-3xl border border-white/10 text-center space-y-6 shadow-2xl">
-            <div className="w-14 h-14 rounded-full bg-primary-container/10 border border-primary-container/30 flex items-center justify-center mx-auto text-primary-container">
+        <div className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface max-w-md w-full p-8 rounded-3xl border border-outline-variant text-center space-y-6 shadow-2xl">
+            <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400">
               <Send className="w-6 h-6" />
             </div>
 
@@ -735,24 +735,26 @@ export function SecureQuizRunner({
               <p className="text-on-surface-variant text-sm leading-relaxed">
                 You have answered <strong className="text-on-surface">{answeredCount}</strong> of <strong className="text-on-surface">{questions.length}</strong> questions.
                 {answeredCount < questions.length && (
-                  <span className="text-amber-400 block mt-1">
+                  <span className="text-amber-600 dark:text-amber-400 font-medium block mt-1">
                     Warning: You have {questions.length - answeredCount} unanswered questions.
                   </span>
                 )}
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <button
+                type="button"
                 onClick={() => setShowConfirmSubmit(false)}
-                className="flex-1 py-3 rounded-xl border border-white/10 text-xs font-label-caps text-on-surface-variant hover:text-on-surface"
+                className="flex-1 py-3 px-4 rounded-xl border border-outline bg-surface-container-low text-xs font-label-caps font-semibold text-on-surface hover:bg-surface-container-high transition-colors"
               >
                 KEEP EDITING
               </button>
               <button
+                type="button"
                 disabled={isSubmitting}
                 onClick={handleManualSubmit}
-                className="flex-1 glow-button-primary py-3 rounded-xl text-xs font-label-caps font-bold"
+                className="flex-1 glow-button-primary py-3 px-4 rounded-xl text-xs font-label-caps font-bold shadow-lg"
               >
                 {isSubmitting ? "SUBMITTING..." : "CONFIRM SUBMISSION"}
               </button>
