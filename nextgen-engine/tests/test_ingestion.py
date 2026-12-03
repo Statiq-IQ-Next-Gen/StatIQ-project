@@ -68,6 +68,19 @@ class IngestionTests(unittest.TestCase):
             self.assertEqual(result["ingested_documents"], 0)
             self.assertIn("missing trusted metadata sidecar", result["skipped"][0]["reason"])
 
+    def test_test_fixtures_are_rejected_by_production_ingestion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "synthetic.txt"
+            source.write_text("Synthetic CI-only text.", encoding="utf-8")
+            source.with_name(source.name + ".metadata.json").write_text(json.dumps({
+                "approved": True, "title": "Synthetic fixture", "publisher": "StatIQ CI",
+                "source_url": "https://example.org/fixture", "document_id": "fixture-1",
+                "version": "1", "source_classification": "test_fixture",
+            }), encoding="utf-8")
+            with patch.dict("os.environ", {"NODE_ENV": "production"}, clear=False):
+                with self.assertRaisesRegex(ValueError, "prohibited in production"):
+                    ingest_mospi.prepare_document(source)
+
     def test_manifest_is_written_atomically_only_after_successful_upsert(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "source.txt"

@@ -36,16 +36,33 @@ const typeColor = (type: string) => {
 export function NotificationsClient({ initialNotifications }: { initialNotifications: Notification[] }) {
   const { t, tEntity } = useTranslation();
   const [notifications, setNotifications] = useState(initialNotifications);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const markRead = async (id: string) => {
-    await fetch(`/api/notifications/${id}`, { method: "PUT" });
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    setActionError(null);
+    try {
+      const response = await fetch(`/api/notifications/${id}`, { method: "PUT" });
+      if (!response.ok) throw new Error("This notification could not be updated. Please try again.");
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "This notification could not be updated. Please try again.");
+    }
   };
 
   const markAllRead = async () => {
     const unread = notifications.filter((n) => !n.read);
-    await Promise.all(unread.map((n) => fetch(`/api/notifications/${n.id}`, { method: "PUT" })));
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setActionError(null);
+    setIsUpdating(true);
+    try {
+      const responses = await Promise.all(unread.map((n) => fetch(`/api/notifications/${n.id}`, { method: "PUT" })));
+      if (responses.some((response) => !response.ok)) throw new Error("Some notifications could not be updated. Refresh and try again.");
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Notifications could not be updated. Please try again.");
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   if (notifications.length === 0) {
@@ -66,10 +83,13 @@ export function NotificationsClient({ initialNotifications }: { initialNotificat
 
   return (
     <div className="space-y-4">
+      {actionError && <p className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/30 dark:text-red-200" role="alert">{actionError}</p>}
       {unread.length > 0 && (
         <div className="flex justify-end">
           <button
             onClick={markAllRead}
+            disabled={isUpdating}
+            aria-busy={isUpdating}
             className="flex items-center gap-2 text-xs text-primary-container hover:underline font-label-caps"
           >
             <CheckCheck className="w-3.5 h-3.5" />

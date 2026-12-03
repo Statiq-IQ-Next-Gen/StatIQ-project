@@ -94,6 +94,12 @@ def load_source_metadata(path: Path) -> dict[str, Any]:
         raise ValueError("source_url must use a public host")
     if raw["source_classification"] not in SOURCE_CLASSIFICATIONS:
         raise ValueError("source_classification is not an approved category")
+    is_production = (
+        os.environ.get("RAILWAY_ENVIRONMENT", "").lower() == "production"
+        or os.environ.get("NODE_ENV", "").lower() == "production"
+    )
+    if raw["source_classification"] == "test_fixture" and is_production:
+        raise ValueError("test_fixture sources are prohibited in production ingestion")
     if not re.fullmatch(r"[A-Za-z0-9._:-]{1,160}", str(raw["document_id"])):
         raise ValueError("document_id contains unsupported characters")
     return raw
@@ -183,9 +189,14 @@ class NodeChromaWriter:
             raise RuntimeError("Local Chroma requires explicit ALLOW_LOCAL_CHROMA=1")
         if not port.isdecimal() or not 1 <= int(port) <= 65535:
             raise RuntimeError("CHROMA_PORT must be between 1 and 65535")
+        token = os.environ.get("CHROMA_AUTH_TOKEN", "").strip()
+        if os.environ.get("RAILWAY_ENVIRONMENT") == "production" and not token:
+            raise RuntimeError("Production CHROMA_AUTH_TOKEN is required")
         environment = os.environ.copy()
         environment["CHROMA_HOST"] = host
         environment["CHROMA_PORT"] = port
+        if token:
+            environment["CHROMA_AUTH_TOKEN"] = token
         self.process = subprocess.Popen(
             ["node", str(Path(__file__).with_name("chroma_upsert.mjs"))],
             stdin=subprocess.PIPE,

@@ -13,6 +13,7 @@ if (production && !host.toLowerCase().endsWith(".railway.internal")) throw new E
 if (["localhost", "127.0.0.1", "::1"].includes(host.toLowerCase()) && process.env.ALLOW_LOCAL_CHROMA !== "1") throw new Error("Local Chroma requires explicit ALLOW_LOCAL_CHROMA=1");
 
 const token = process.env.CHROMA_AUTH_TOKEN?.trim();
+if (production && !token) throw new Error("Production CHROMA_AUTH_TOKEN is required");
 const client = new ChromaClient({ host, port, headers: token ? { Authorization: `Bearer ${token}` } : undefined });
 const embedder = new DefaultEmbeddingFunction({ modelName: config.modelName, revision: config.revision, dtype: config.dtype });
 const collection = await client.getOrCreateCollection({

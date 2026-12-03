@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 import Link from "next/link";
@@ -20,6 +21,19 @@ export function AppShell({
 }) {
   const { t } = useTranslation();
   const pathname = usePathname();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const isLearner = area === "learner";
+
+  useEffect(() => setMobileNavOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileNavOpen]);
 
   const learnerNav = [
     ["/learner", t("nav.dashboard", "Dashboard")],
@@ -69,12 +83,15 @@ export function AppShell({
   const nav = area === "learner" ? learnerNav : area === "trainer" ? trainerNav : adminNav;
 
   return (
-    <div className="min-h-screen bg-background text-on-surface md:grid md:grid-cols-[260px_1fr] relative transition-colors duration-300">
+    <div className={`min-h-screen bg-background text-on-surface relative transition-colors duration-300 ${isLearner ? "learner-workspace md:grid md:grid-cols-[260px_1fr]" : "md:grid md:grid-cols-[260px_1fr]"}`}>
       {/* Background mesh */}
       <div className="mesh-bg opacity-50 z-0 pointer-events-none" />
 
       {/* Sidebar */}
-      <aside className="border-b border-white/5 bg-surface-container-lowest/80 backdrop-blur-xl md:border-b-0 md:border-r z-10 sticky top-0 md:h-screen flex flex-col">
+      {isLearner && mobileNavOpen && <button type="button" aria-label="Close navigation menu" className="fixed inset-0 z-30 bg-slate-950/50 md:hidden" onClick={() => setMobileNavOpen(false)} />}
+      <aside id={isLearner ? "learner-primary-navigation" : undefined} className={isLearner
+        ? `fixed inset-y-0 left-0 z-40 flex h-dvh w-[min(84vw,300px)] flex-col border-r border-white/5 bg-surface-container-lowest/95 shadow-xl backdrop-blur-xl transition-transform duration-200 md:sticky md:top-0 md:h-screen md:w-auto md:translate-x-0 md:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`
+        : "border-b border-white/5 bg-surface-container-lowest/80 backdrop-blur-xl md:border-b-0 md:border-r z-10 sticky top-0 md:h-screen flex flex-col"}>
         <div className="px-6 py-6 border-b border-white/5">
           <Link href="/" className="inline-flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-container to-primary-container/60 flex items-center justify-center font-bold text-black text-sm">
@@ -83,14 +100,15 @@ export function AppShell({
             <p className="font-display text-lg font-bold tracking-tight">StatIQ AI</p>
           </Link>
           <div className="mt-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-primary-container/20 bg-primary-container/10">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
             <span className="text-[10px] font-label-caps text-primary-container uppercase font-bold">
               {t(`role.${area}`, area)} {t("common.workspace", "Workspace")}
             </span>
           </div>
+          {isLearner && <button type="button" className="mt-4 min-h-11 w-full rounded-xl border border-white/10 px-3 text-left text-sm font-medium text-on-surface md:hidden" onClick={() => setMobileNavOpen(false)}>Close menu</button>}
         </div>
         
-        <nav className="flex-1 flex gap-1 overflow-x-auto px-4 py-4 md:flex-col md:overflow-y-auto custom-scrollbar">
+        <nav aria-label={`${area} navigation`} className={isLearner ? "flex-1 flex flex-col gap-1 overflow-y-auto px-4 py-4 custom-scrollbar" : "flex-1 flex gap-1 overflow-x-auto px-4 py-4 md:flex-col md:overflow-y-auto custom-scrollbar"}>
           {nav.map(([href, label]) => {
             const isActive =
               pathname === href ||
@@ -100,20 +118,19 @@ export function AppShell({
               <Link
                 key={href}
                 href={href}
-                className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition-all flex items-center justify-between ${
+                className={`min-h-11 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition-all flex items-center justify-between ${
                   isActive
                     ? "bg-primary-container/15 text-primary-container font-bold border border-primary-container/30 shadow-[0_0_15px_rgba(57,255,20,0.08)]"
                     : "text-on-surface-variant hover:bg-black/5 dark:hover:bg-white/5 hover:text-on-surface active:scale-98"
                 }`}
               >
                 <span>{label}</span>
-                {label === t("nav.notifications", "Notifications") && (
-                  <span className="w-2 h-2 rounded-full bg-secondary-container" />
-                )}
               </Link>
             );
           })}
         </nav>
+
+        {isLearner && <div className="border-t border-white/10 p-4 md:hidden"><LanguageSelector variant="dropdown" /></div>}
 
         <div className="p-4 border-t border-white/5 mt-auto hidden md:block">
            <p className="text-[10px] text-on-surface-variant/50 font-label-caps text-center">SIH 2026 · PS 26101</p>
@@ -123,29 +140,30 @@ export function AppShell({
       {/* Main Content Area */}
       <div className="flex flex-col min-h-screen relative z-10 w-full overflow-hidden">
         {/* Top Header */}
-        <header className="flex items-center justify-between border-b border-white/5 bg-surface/80 backdrop-blur-md px-6 py-4 sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-surface-container-high border border-white/10 flex items-center justify-center font-display font-bold text-on-surface">
+        <header className="flex items-center justify-between gap-2 border-b border-white/5 bg-surface/80 backdrop-blur-md px-3 py-3 sm:px-6 sm:py-4 sticky top-0 z-20">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            {isLearner && <button type="button" aria-label="Open navigation menu" aria-expanded={mobileNavOpen} aria-controls="learner-primary-navigation" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 text-on-surface hover:bg-black/5 dark:hover:bg-white/5 md:hidden" onClick={() => setMobileNavOpen(true)}><span aria-hidden="true" className="text-xl leading-none">☰</span></button>}
+            <div className="hidden h-10 w-10 shrink-0 rounded-full bg-surface-container-high border border-white/10 sm:flex items-center justify-center font-display font-bold text-on-surface">
               {session.name.charAt(0)}
             </div>
-            <div>
-              <p className="text-sm font-bold text-on-surface leading-none">{session.name}</p>
-              <p className="text-xs text-on-surface-variant mt-1 uppercase font-label-caps tracking-wider">
+            <div className="min-w-0">
+              <p className="max-w-[25vw] truncate text-sm font-bold text-on-surface leading-none sm:max-w-none" title={session.name}>{session.name}</p>
+              <p className="mt-1 hidden text-xs text-on-surface-variant uppercase font-label-caps tracking-wider sm:block">
                 {t(`role.${session.role.toLowerCase()}`, session.role.replace("_", " "))}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <LanguageSelector variant="dropdown" />
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+            {isLearner ? <div className="hidden sm:block"><LanguageSelector variant="dropdown" /></div> : <LanguageSelector variant="dropdown" />}
             <ThemeToggle />
-            <SignOutButton />
+            <div className={isLearner ? "[&_button]:min-h-11 [&_button]:px-2" : undefined}><SignOutButton /></div>
           </div>
         </header>
 
         <OfflineIndicator />
         
         {/* Page Content */}
-        <main className="flex-1 p-6 lg:p-10 lg:max-w-6xl mx-auto w-full">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-10 lg:max-w-6xl mx-auto w-full">
           {children}
         </main>
       </div>
@@ -179,8 +197,8 @@ export function Notice() {
   const { t } = useTranslation();
   return (
     <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container-low border border-white/5 text-sm text-on-surface-variant">
-      <span className="w-2 h-2 rounded-full bg-secondary-container animate-pulse shrink-0" />
-      {t("home.liveConnected", "Connected to Official MoSPI Data Platform via eSankhyiki MCP")}
+      <span className="w-2 h-2 rounded-full bg-secondary-container shrink-0" />
+      {t("learner.workspaceStatus", "StatIQ learning workspace")}
     </div>
   );
 }

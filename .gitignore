@@ -16,6 +16,8 @@ models/
 *.exe
 *.zip
 *.tsbuildinfo
+__pycache__/
+*.pyc
 /nextgen-engine/chroma/
 /nextgen-engine/chroma-data/
 

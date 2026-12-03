@@ -80,6 +80,11 @@ export function MicrodataCatalogue({
 
   const rawDatasets: MicrodataDataset[] = data && data.mode === "LIVE" ? data.datasets : [];
   const total = data && data.mode === "LIVE" ? data.total ?? rawDatasets.length : 0;
+  const sourceStatus = loading
+    ? t("microdata.connecting", "Connecting to MoSPI")
+    : data?.mode === "LIVE"
+      ? t("microdata.liveBadge", "LIVE MoSPI Microdata")
+      : t("microdata.unavailable", "MoSPI data unavailable");
   const pageSize = data && data.mode === "LIVE" ? data.pageSize ?? 15 : 15;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
@@ -105,9 +110,9 @@ export function MicrodataCatalogue({
       {/* Real-time Status & Provenance Strip */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-surface-container-low/80 border border-outline-variant/30 text-xs backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-label-caps uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            {t("microdata.liveBadge", "LIVE MoSPI Microdata")}
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-label-caps uppercase tracking-wider border shadow-sm ${data?.mode === "LIVE" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20" : "bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-500/30"}`}>
+            <span className={`w-2 h-2 rounded-full ${data?.mode === "LIVE" ? "bg-emerald-500" : "bg-amber-500"}`} />
+            {sourceStatus}
           </span>
           <span className="text-on-surface-variant font-medium">
             <strong className="text-on-surface">{total}</strong> {t("microdata.surveysAvailable", "Official Surveys Available")}

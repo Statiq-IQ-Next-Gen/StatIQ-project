@@ -11,10 +11,14 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const employeeIdParam = searchParams.get("employeeId");
 
-  // If trainer or admin, can optionally view specific learner's attendance; otherwise own
-  const effectiveEmployeeId = canAccess(session.role, "trainer")
-    ? employeeIdParam || session.employeeId || "emp-ananya"
-    : session.employeeId || "emp-ananya";
+  const staffAccess = canAccess(session.role, "trainer");
+  if (employeeIdParam && !staffAccess && employeeIdParam !== session.employeeId) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  const effectiveEmployeeId =
+    staffAccess && employeeIdParam
+      ? employeeIdParam
+      : session.employeeId || "emp-ananya";
 
   const summary = getLearnerAttendanceSummary(effectiveEmployeeId);
   return NextResponse.json(summary);

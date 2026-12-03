@@ -1,1 +1,0 @@
-﻿MoSPI standard sampling methodology for PLFS uses a stratified multi-stage design.

@@ -47,6 +47,20 @@ export function stableReferenceId(kind: string, key: string) {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+const COMPATIBLE_DOMAINS: Record<string, ReadonlySet<string>> = {
+  statistical: new Set(["statistical"]),
+  technical: new Set(["technical"]),
+  "digital governance": new Set(["digital governance", "digital_governance"]),
+  behavioural: new Set(["behavioural", "behavioural_managerial", "behavioral", "behavioral_managerial"]),
+};
+
+export function domainsMatch(existingDomain: string, expectedDomain: string) {
+  const existingNorm = existingDomain.trim().toLocaleLowerCase("en");
+  const expectedNorm = expectedDomain.trim().toLocaleLowerCase("en");
+  if (existingNorm === expectedNorm) return true;
+  return COMPATIBLE_DOMAINS[expectedNorm]?.has(existingNorm) ?? false;
+}
+
 export type CatalogueInitializationResult = {
   alreadyComplete: boolean;
   competenciesAdded: number;
@@ -113,7 +127,7 @@ export async function ensurePublicLearningCatalogue(
     const [existing] = await tx.select({ id: competencies.id, domain: competencies.domain, categoryId: competencies.categoryId })
       .from(competencies).where(eq(competencies.name, competency.name)).limit(1);
     if (existing) {
-      if (existing.domain !== competency.domain) {
+      if (!domainsMatch(existing.domain, competency.domain)) {
         throw new Error(`Public competency definition conflicts with existing domain: ${competency.name}`);
       }
       competencyIds.set(competency.researchId, existing.id);

@@ -127,6 +127,65 @@
   --theme-outline-variant: #e5e7eb;
 }
 
+/* Learner-only surface corrections for legacy utility-colored cards and charts. */
+.learner-workspace {
+  --learner-card: #ffffff;
+  --learner-card-muted: #f8fafc;
+  --learner-ink: #0f172a;
+  --learner-muted: #475569;
+  --learner-border: #cbd5e1;
+  --learner-accent: #0f766e;
+  --learner-accent-soft: #f0fdfa;
+}
+
+.dark .learner-workspace {
+  --learner-card: #1a1c20;
+  --learner-card-muted: #24272c;
+  --learner-ink: #f1f5f9;
+  --learner-muted: #cbd5e1;
+  --learner-border: #475569;
+  --learner-accent: #5eead4;
+  --learner-accent-soft: #12322e;
+}
+
+.learner-workspace .bg-white { background-color: var(--learner-card); }
+.learner-workspace .bg-slate-50,
+.learner-workspace .bg-slate-100 { background-color: var(--learner-card-muted); }
+.learner-workspace .text-slate-900,
+.learner-workspace .text-slate-800 { color: var(--learner-ink); }
+.learner-workspace .text-slate-700,
+.learner-workspace .text-slate-600,
+.learner-workspace .text-slate-500 { color: var(--learner-muted); }
+.learner-workspace .border-slate-100,
+.learner-workspace .border-slate-200,
+.learner-workspace .border-slate-300 { border-color: var(--learner-border); }
+.learner-workspace .bg-indigo-50,
+.learner-workspace .bg-indigo-50\/60 { background-color: var(--learner-accent-soft); }
+.learner-workspace .text-indigo-900,
+.learner-workspace .text-indigo-800,
+.learner-workspace .text-indigo-700,
+.learner-workspace .text-indigo-600 { color: var(--learner-accent); }
+.learner-workspace .border-indigo-100 { border-color: var(--learner-border); }
+.learner-workspace .bg-slate-900 { background-color: #0f172a; }
+.dark .learner-workspace .bg-slate-900 { background-color: #115e59; }
+.learner-workspace :focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 2px;
+}
+.dark .learner-workspace :focus-visible { outline-color: #5eead4; }
+.learner-workspace :where(h1, h2, h3, p, a, button) { overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .learner-workspace *,
+  .learner-workspace *::before,
+  .learner-workspace *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 .dark {
   --theme-surface-container: #1e2024;
   --theme-on-primary: #053900;
