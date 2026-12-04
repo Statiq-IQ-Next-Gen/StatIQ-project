@@ -88,7 +88,7 @@ const renderInline = (text: string): React.ReactNode => {
         return (
           <code
             key={`${mIdx}-${i}`}
-            className="font-mono text-xs px-1.5 py-0.5 rounded-md bg-primary-container/15 text-primary border border-primary-container/30 font-semibold"
+            className="inline font-mono text-xs px-1.5 py-0.5 rounded-md bg-primary-container/15 text-primary border border-primary-container/30 font-semibold whitespace-normal break-words"
           >
             {part.slice(1, -1)}
           </code>
@@ -188,8 +188,8 @@ const renderMarkdown = (content: string) => {
     return parts.map((part, index) => {
       if (part.startsWith('```')) {
         const firstLineEnd = part.indexOf('\n');
-        const lang = part.slice(3, firstLineEnd).trim();
-        const code = part.slice(firstLineEnd + 1, -3).trim();
+        const lang = firstLineEnd === -1 ? "" : part.slice(3, firstLineEnd).trim();
+        const code = (firstLineEnd === -1 ? part.slice(3, -3) : part.slice(firstLineEnd + 1, -3)).trim();
 
         return (
           <div key={`code-${sIdx}-${index}`} className="my-4 rounded-2xl overflow-hidden border border-outline-variant/30 bg-[#12141a] text-slate-200 shadow-md w-full" dir="ltr">
@@ -198,8 +198,8 @@ const renderMarkdown = (content: string) => {
                 <span>{lang}</span>
               </div>
             )}
-            <pre className="p-4 overflow-x-auto max-w-full text-xs font-mono leading-relaxed selection:bg-primary/30">
-              <code>{code}</code>
+            <pre className="m-0 max-w-full overflow-x-auto whitespace-pre p-4 text-xs font-mono leading-relaxed selection:bg-primary/30">
+              <code className="block min-w-max">{code}</code>
             </pre>
           </div>
         );
@@ -270,18 +270,15 @@ const renderMarkdown = (content: string) => {
 
             if (rawLines.every((l) => /^\d+\.\s+/.test(l.trim()))) {
               return (
-                <ol key={bIdx} className="space-y-2.5 my-3 pl-1">
+                <ol key={bIdx} className="my-4 list-decimal space-y-2 pl-7 text-sm leading-relaxed text-on-surface-variant marker:font-semibold marker:text-primary-container">
                   {rawLines.map((l, lIdx) => {
                     const match = l.trim().match(/^(\d+)\.\s+(.*)$/);
                     const num = match ? match[1] : String(lIdx + 1);
                     const itemText = match ? match[2] : l;
 
                     return (
-                      <li key={lIdx} className="flex items-start gap-3 text-sm text-on-surface-variant leading-relaxed">
-                        <span className="w-5 h-5 rounded-full bg-primary-container/20 text-primary-container text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 border border-primary-container/30">
-                          {num}
-                        </span>
-                        <div className="flex-1 min-w-0">{renderInline(itemText)}</div>
+                      <li key={lIdx} value={Number(num)} className="pl-1 break-words">
+                        {renderInline(itemText)}
                       </li>
                     );
                   })}
@@ -291,13 +288,12 @@ const renderMarkdown = (content: string) => {
 
             if (rawLines.every((l) => /^[-*•]\s+/.test(l.trim()))) {
               return (
-                <ul key={bIdx} className="space-y-2 my-3 pl-1">
+                <ul key={bIdx} className="my-4 list-disc space-y-2 pl-7 text-sm leading-relaxed text-on-surface-variant marker:text-primary-container">
                   {rawLines.map((l, lIdx) => {
                     const itemText = l.trim().replace(/^[-*•]\s+/, '');
                     return (
-                      <li key={lIdx} className="flex items-start gap-2.5 text-sm text-on-surface-variant leading-relaxed">
-                        <span className="w-1.5 h-1.5 rounded-full bg-primary-container shrink-0 mt-2 shadow-[0_0_8px_rgba(57,255,20,0.4)]" />
-                        <div className="flex-1 min-w-0">{renderInline(itemText)}</div>
+                      <li key={lIdx} className="pl-1 break-words">
+                        {renderInline(itemText)}
                       </li>
                     );
                   })}
