@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { BarChart3, BookOpen, BrainCircuit, Code2, Database, Globe2, UsersRound } from "lucide-react";
 import { EnrollButton } from "@/components/enroll-button";
-import { getCourseThumbnail } from "@/lib/course-images";
 import { useTranslation } from "@/components/language/language-provider";
 
 interface LearnerDashboardViewProps {
@@ -27,6 +27,8 @@ interface LearnerDashboardViewProps {
     gap: number;
     isCritical?: boolean;
     severity?: string;
+    priorityScore?: number | null;
+    priorityLevel?: string | null;
   }>;
 
   readiness: number | null;
@@ -50,11 +52,12 @@ interface LearnerDashboardViewProps {
     status: string;
     learningHours: number;
     progressPercent?: number | null;
+    lastAccessedAt?: string | null;
     course?: {
       id: string;
       title: string;
       provider: string;
-      durationHours: number;
+      durationHours: number | null;
     };
   }>;
 
@@ -62,6 +65,15 @@ interface LearnerDashboardViewProps {
     categoryId: string;
     name: string;
     score: number;
+  }>;
+
+  assessmentHistory?: Array<{
+    id: string;
+    title: string;
+    status: string;
+    scorePercent: number | null;
+    startedAt: string;
+    submittedAt: string | null;
   }>;
 
   recommendations?: Array<{
@@ -94,6 +106,8 @@ interface LearnerDashboardViewProps {
     finalScore: number;
     recommendationReason: string;
     existingCourseId: string;
+    difficulty: string | null;
+    durationHours: number | null;
   }>;
 }
 
@@ -108,6 +122,7 @@ export function LearnerDashboardView({
   unreadCount = 0,
   enrollments = [],
   categoryScores = [],
+  assessmentHistory = [],
   recommendations = [],
   nextGenRecommendations = [],
 }: LearnerDashboardViewProps) {
@@ -117,6 +132,17 @@ export function LearnerDashboardView({
   const critical = gaps.filter((gap) => gap.isCritical || gap.severity === "critical");
   const scoredCount = competenciesScored ?? gaps.length;
   const hasAssessmentEvidence = scoredCount > 0;
+  const activeEnrollments = enrollments.filter((enrollment) =>
+    ["enrolled", "in_progress", "active"].includes(enrollment.status.toLowerCase()) && (enrollment.progressPercent ?? 0) < 100,
+  );
+  const completedEnrollments = enrollments.filter((enrollment) =>
+    enrollment.status.toLowerCase() === "completed" || (enrollment.progressPercent ?? 0) >= 100,
+  );
+  const learningHours = enrollments.reduce((total, enrollment) => total + (Number.isFinite(enrollment.learningHours) ? enrollment.learningHours : 0), 0);
+  const readinessPercent = readiness !== null && Number.isFinite(readiness) ? Math.max(0, Math.min(100, readiness)) : null;
+  const competencyCoverage = competenciesRequired && competenciesRequired > 0
+    ? Math.min(100, Math.round((scoredCount / competenciesRequired) * 100))
+    : null;
   const setupSteps = [
     { label: "Account initialized", complete: Boolean(emp.organizationName) },
     { label: "Target role selected", complete: Boolean(emp.jobRoleId) },
@@ -185,21 +211,42 @@ export function LearnerDashboardView({
       {/* METRICS */}
       {/* ================================================== */}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard label="Role readiness" value={readiness === null ? "Not assessed" : `${readiness.toFixed(0)}%`} detail={readiness === null ? (emp.jobRole ? "Complete an assessment to establish a baseline." : "Choose a target role to begin.") : tEntity(emp.jobRole) || "Based on recorded assessment results."} />
-        <MetricCard label="Assessed competencies" value={String(scoredCount)} detail={competenciesRequired ? `of ${competenciesRequired} role requirements` : "No configured requirements"} />
-        <MetricCard label="Identified gaps" value={hasAssessmentEvidence ? String(gaps.filter((gap) => gap.gap > 0).length) : "Not assessed"} detail={hasAssessmentEvidence ? "Calculated from assessed competencies." : "No scores are assumed."} />
-        <MetricCard label="High-priority gaps" value={hasAssessmentEvidence ? String(critical.length) : "Not assessed"} detail="Uses the research priority classification." />
-      </div>
+      <section aria-labelledby="readiness-heading" className="grid gap-5 rounded-2xl border border-outline-variant bg-surface-container p-5 sm:p-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(15rem,0.7fr)]">
+        <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
+          <div className="relative grid size-28 shrink-0 place-items-center self-center sm:self-auto" role="img" aria-label={readinessPercent === null ? "Role readiness awaits assessment evidence" : `Role readiness ${Math.round(readinessPercent)} percent`}>
+            <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" className="text-surface-container-highest" />
+              {readinessPercent !== null && <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${readinessPercent * 2.639} 263.9`} className="text-primary" />}
+            </svg>
+            <div className="absolute text-center">
+              <span className="block text-2xl font-bold leading-none text-on-surface">{readinessPercent === null ? "—" : `${Math.round(readinessPercent)}%`}</span>
+              <span className="mt-1 block text-[10px] font-medium uppercase tracking-wide text-on-surface-variant">readiness</span>
+            </div>
+          </div>
+          <div className="min-w-0 flex-1 text-center sm:text-left">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">Career readiness</p>
+            <h2 id="readiness-heading" className="mt-1 break-words font-display text-xl font-semibold text-on-surface sm:text-2xl">{emp.jobRole ? tEntity(emp.jobRole) : "Choose your target role"}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-on-surface-variant">{readinessPercent === null ? (emp.jobRole ? "Complete an assessment to establish your readiness from recorded competency evidence." : "Select a career goal to see the competencies and learning path for that role.") : `Calculated from your recorded evidence across ${scoredCount} of ${competenciesRequired ?? scoredCount} required competencies.`}</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
+              <Link href={readinessPercent === null && baselineAssessment?.assessmentId ? `/learner/assessments/${baselineAssessment.assessmentId}` : !emp.jobRole ? "/learner/onboarding" : "/learner/gaps"} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary hover:opacity-90">{readinessPercent === null ? (baselineAssessment?.assessmentId ? "Start assessment" : !emp.jobRole ? "Select target role" : "Browse assessments") : "Review skill gaps"}</Link>
+              <Link href="/nextgen/recommendations" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-outline px-4 text-sm font-medium text-on-surface hover:bg-surface-container-high">Learning path</Link>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 border-t border-outline-variant pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+          <MetricCard label="Assessment coverage" value={competencyCoverage === null ? "—" : `${scoredCount}/${competenciesRequired}`} detail={competencyCoverage === null ? "No role requirements configured" : `${competencyCoverage}% assessed`} />
+          <MetricCard label="Open skill gaps" value={hasAssessmentEvidence ? String(gaps.length) : "—"} detail={hasAssessmentEvidence ? "From assessed competencies" : "Assessment evidence needed"} />
+          <MetricCard label="High-priority gaps" value={hasAssessmentEvidence ? String(critical.length) : "—"} detail="Research priority classification" />
+          <MetricCard label="Active learning" value={String(activeEnrollments.length)} detail={`${completedEnrollments.length} completed · ${learningHours.toFixed(1)} hours`} />
+        </div>
+      </section>
+
 
       {/* ================================================== */}
       {/* CONTINUE LEARNING */}
       {/* ================================================== */}
 
-      {enrollments.filter(
-        (e) =>
-          e.status === "enrolled"
-      ).length > 0 && (
+      {activeEnrollments.length > 0 && (
         <section>
 
           <div className="flex items-center justify-between mb-4">
@@ -215,12 +262,7 @@ export function LearnerDashboardView({
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-            {enrollments
-              .filter(
-                (e) =>
-                  e.status ===
-                  "enrolled"
-              )
+            {activeEnrollments
               .slice(0, 3)
               .map(
                 (enrollment) => {
@@ -232,6 +274,12 @@ export function LearnerDashboardView({
                     return null;
 
                   const progress = enrollment.progressPercent;
+                  const progressValue = progress !== null && progress !== undefined && Number.isFinite(progress)
+                    ? Math.max(0, Math.min(progress, 100))
+                    : null;
+                  const remainingHours = progressValue !== null && course.durationHours !== null
+                    ? Math.max(0, course.durationHours * (100 - progressValue) / 100)
+                    : null;
 
                   return (
                     <div
@@ -243,17 +291,7 @@ export function LearnerDashboardView({
 
                       <div className="flex gap-4">
 
-                        <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0">
-
-                          <img
-                            src={getCourseThumbnail(
-                              course.title
-                            )}
-                            alt=""
-                            className="w-full h-full object-cover opacity-80"
-                          />
-
-                        </div>
+                        <CourseArtwork title={course.title} compact />
 
                         <div>
 
@@ -274,29 +312,28 @@ export function LearnerDashboardView({
                         <div className="flex justify-between items-center text-xs">
 
                           <span className="text-on-surface-variant">
-                            {progress === null || progress === undefined ? "Progress not recorded" : `${progress}% ${t("common.completed", "complete")}`}
+                            {progressValue === null ? "Progress not recorded" : `${progressValue}% ${t("common.completed", "complete")}`}
                           </span>
 
                           <span className="text-on-surface-variant">
-                            {
-                              course.durationHours
-                            }{" "}
-                            {t(
-                              "common.hrsTotal",
-                              "hrs total"
-                            )}
+                            {course.durationHours === null ? "Duration unavailable" : `${course.durationHours} hours total`}
                           </span>
 
                         </div>
 
-                        {progress !== null && progress !== undefined && <div
+                        <div className="flex flex-wrap justify-between gap-x-3 text-xs text-on-surface-variant">
+                          <span>{enrollment.lastAccessedAt ? `Last activity ${formatDashboardDate(enrollment.lastAccessedAt)}` : "No activity date recorded"}</span>
+                          {remainingHours !== null && <span>{remainingHours.toFixed(1)} hours remaining</span>}
+                        </div>
+
+                        {progressValue !== null && <div
                           className="h-1.5 rounded-full bg-surface-container-high overflow-hidden mb-4"
                           dir="ltr"
                         >
                           <div
                             className="h-full bg-primary-container rounded-full"
                             style={{
-                              width: `${progress}%`,
+                              width: `${progressValue}%`,
                             }}
                           />
                         </div>}
@@ -320,6 +357,38 @@ export function LearnerDashboardView({
 
           </div>
 
+        </section>
+      )}
+
+      {assessmentHistory.length > 0 && (
+        <section aria-labelledby="recent-assessments-heading" className="rounded-2xl border border-outline-variant bg-surface-container p-5 sm:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Assessment activity</p>
+              <h2 id="recent-assessments-heading" className="mt-1 font-display text-xl font-semibold text-on-surface">Recent assessments</h2>
+              <p className="mt-1 text-sm text-on-surface-variant">Results and progress from your saved assessment attempts.</p>
+            </div>
+            <Link href="/learner/assessments" className="inline-flex min-h-11 items-center rounded-xl border border-outline px-4 text-sm font-medium text-on-surface hover:bg-surface-container-high">View assessments</Link>
+          </div>
+          <ul className="mt-4 divide-y divide-outline-variant">
+            {assessmentHistory.slice(0, 5).map((attempt) => {
+              const timestamp = attempt.submittedAt ?? attempt.startedAt;
+              const dateLabel = formatDashboardDate(timestamp);
+              const submitted = Boolean(attempt.submittedAt) || ["submitted", "completed", "graded"].includes(attempt.status.toLowerCase());
+              return (
+                <li key={attempt.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-medium text-on-surface">{attempt.title}</p>
+                    <p className="mt-1 text-xs text-on-surface-variant">{dateLabel}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    {submitted && attempt.scorePercent !== null && Number.isFinite(attempt.scorePercent) && <span className="text-sm font-semibold text-on-surface">{attempt.scorePercent}%</span>}
+                    <span className="rounded-full border border-outline-variant px-2.5 py-1 text-xs font-medium text-on-surface-variant">{submitted ? "Submitted" : "In progress"}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 
@@ -360,10 +429,14 @@ export function LearnerDashboardView({
                     className="flex items-center justify-between gap-4 rounded-xl border-b border-outline-variant px-3 py-4 last:border-0 hover:bg-surface-container-low sm:-mx-4 sm:px-4 transition-colors group"
                   >
 
-                    <span className="text-sm font-medium text-on-surface group-hover:text-primary-container transition-colors">
+                    <span className="min-w-0 flex-1 text-sm font-medium text-on-surface group-hover:text-primary-container transition-colors">
                       {tEntity(
                         gap.competencyName
                       )}
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-container-high" role="img" aria-label={`${gap.competencyName}: current ${gap.currentScore} of required ${gap.requiredLevel}`}>
+                        <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(0, Math.min(100, gap.currentScore))}%` }} />
+                      </div>
+                      <div className="mt-1 flex justify-between text-[11px] text-on-surface-variant"><span>Current {gap.currentScore}</span><span>Required {gap.requiredLevel}</span></div>
                     </span>
 
                     <div className="flex flex-col items-end gap-1">
@@ -379,13 +452,9 @@ export function LearnerDashboardView({
                         {gap.requiredLevel}
                       </span>
 
-                      <span className="text-xs text-error bg-error/10 px-2 py-0.5 rounded font-label-caps">
-                        {t(
-                          "learner.gap",
-                          "GAP"
-                        )}
-                        :{" "}
-                        {gap.gap}
+                      <span className="flex flex-wrap items-center justify-end gap-1.5">
+                        {gap.priorityLevel && <span className={`rounded px-2 py-0.5 text-[11px] font-medium ${gap.priorityLevel === "High" ? "bg-error/10 text-error" : gap.priorityLevel === "Medium" ? "bg-tertiary-container/30 text-on-surface" : "bg-surface-container-high text-on-surface-variant"}`}>{gap.priorityLevel} priority</span>}
+                        <span className="rounded bg-error/10 px-2 py-0.5 text-xs font-label-caps text-error">{t("learner.gap", "GAP")}: {gap.gap}</span>
                       </span>
 
                     </div>
@@ -478,10 +547,8 @@ export function LearnerDashboardView({
                       </span>
 
                       <span className="font-label-caps text-on-surface-variant">
-                        {cat.score
-                          ? cat.score.toFixed(
-                              0
-                            )
+                        {Number.isFinite(cat.score)
+                          ? cat.score.toFixed(0)
                           : "—"}
                       </span>
 
@@ -514,8 +581,8 @@ export function LearnerDashboardView({
         ) : (
           <article className="rounded-2xl border border-outline-variant bg-surface-container p-6 md:p-8">
             <h2 className="font-display text-xl font-semibold text-on-surface">Competency domains</h2>
-            <p className="mt-2 text-sm leading-6 text-on-surface-variant">Domain summaries will appear after relevant assessments create recorded competency evidence.</p>
-            <Link href="/learner/assessments" className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-outline px-4 text-sm font-medium text-on-surface">Check assessments</Link>
+            <p className="mt-2 text-sm leading-6 text-on-surface-variant">{hasAssessmentEvidence ? "Assessment scores are recorded, but no competency domain mappings are available to summarize them. Ask your organization administrator to review the competency catalogue." : "Domain summaries will appear after relevant assessments create recorded competency evidence."}</p>
+            {!hasAssessmentEvidence && <Link href="/learner/assessments" className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-outline px-4 text-sm font-medium text-on-surface">Check assessments</Link>}
           </article>
         )}
 
@@ -565,6 +632,8 @@ export function LearnerDashboardView({
             {nextGenRecommendations.map(
               (rec) => {
 
+                const activeEnrollment = activeEnrollments.find((item) => item.courseId === rec.existingCourseId);
+
                 const gapSeverity =
                   rec.priorityScore >= 80
                     ? "HIGH GAP"
@@ -584,24 +653,15 @@ export function LearnerDashboardView({
 
                     <Link
                       href={`/learner/courses/${rec.existingCourseId}`}
-                      className="block h-36 relative overflow-hidden bg-surface-container-high"
+                      className="relative block overflow-hidden"
                     >
+                      <CourseArtwork title={rec.researchCourseTitle} />
 
-                      <img
-                        src={getCourseThumbnail(
-                          rec.researchCourseTitle
-                        )}
-                        alt=""
-                        className="w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
-                      />
-
-                      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/10 to-transparent" />
-
-                      <div className="absolute top-3 left-3 w-8 h-8 rounded-lg bg-background/80 backdrop-blur flex items-center justify-center text-sm font-bold text-primary-container border border-white/10">
+                      <div className="absolute top-3 left-3 w-8 h-8 rounded-lg bg-surface flex items-center justify-center text-sm font-bold text-primary border border-outline-variant">
                         {rec.rank}
                       </div>
 
-                      <div className="absolute top-3 right-3 px-2 py-1 rounded bg-error/90 text-[9px] font-bold tracking-widest text-white">
+                      <div className="absolute top-3 right-3 px-2 py-1 rounded bg-error text-[9px] font-bold tracking-widest text-on-error">
                         {gapSeverity}
                       </div>
 
@@ -620,6 +680,10 @@ export function LearnerDashboardView({
                           {rec.researchCourseTitle}
                         </h3>
                       </Link>
+
+                      <p className="mt-2 text-xs text-on-surface-variant">
+                        {[rec.difficulty, rec.durationHours !== null ? `${rec.durationHours} hours` : null].filter(Boolean).join(" · ") || "Course details available"}
+                      </p>
 
                       {/* Competency gap */}
 
@@ -668,7 +732,9 @@ export function LearnerDashboardView({
                       <div className="mt-4 flex-1">
 
                         <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-3">
-                          {rec.recommendationReason}
+                          {rec.gap > 0
+                            ? `Recommended to address the ${gapSeverity.toLowerCase()} in ${rec.competency}: your recorded score is ${Math.round(rec.currentScore)} against ${Math.round(rec.requiredScore)} required.`
+                            : rec.recommendationReason}
                         </p>
 
                       </div>
@@ -679,8 +745,8 @@ export function LearnerDashboardView({
 
                         <div className="flex items-center justify-between text-[10px] font-label-caps tracking-widest">
 
-                          <span className="text-on-surface-variant">
-                            RESEARCH MATCH SCORE
+                          <span className="text-on-surface-variant" title="An algorithmic ranking score, not a probability of success.">
+                            <span title="An algorithmic ranking score, not a probability of success.">RECOMMENDATION SCORE</span>
                           </span>
 
                           <span className="font-bold text-primary-container">
@@ -714,9 +780,9 @@ export function LearnerDashboardView({
 
                       <Link
                         href={`/learner/courses/${rec.existingCourseId}/play`}
-                        className="glow-button w-full py-2.5 rounded-full font-label-caps tracking-widest text-[10px] font-bold block text-center mt-4 text-black"
+                        className="glow-button inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-on-primary mt-4"
                       >
-                        START LEARNING
+                        {activeEnrollment ? "Continue learning" : "Start learning"}
                       </Link>
 
                     </div>
@@ -775,22 +841,9 @@ export function LearnerDashboardView({
 
                       <Link
                         href={`/learner/courses/${rec.courseId}`}
-                        className="block h-32 relative overflow-hidden bg-surface-container-high"
+                        className="relative block overflow-hidden"
                       >
-
-                        <img
-                          src={getCourseThumbnail(
-                            rec.course?.title ||
-                              ""
-                          )}
-                          alt={
-                            rec.course
-                              ?.title
-                          }
-                          className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
-                        />
-
-                        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+                        <CourseArtwork title={rec.course?.title || "Course"} compact={false} />
 
                         <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 backdrop-blur-md text-[10px] font-bold font-label-caps text-white border border-white/10">
                           {
@@ -863,5 +916,47 @@ function MetricCard({ label, value, detail }: { label: string; value: string; de
       <p className="mt-2 break-words text-2xl font-semibold tracking-tight text-on-surface">{value}</p>
       <p className="mt-1 text-xs leading-5 text-on-surface-variant">{detail}</p>
     </article>
+  );
+}
+
+function formatDashboardDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Date unavailable"
+    : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+function CourseArtwork({ title, compact = false }: { title: string; compact?: boolean }) {
+  const normalized = title.toLowerCase();
+  const category = /python|programming|code|r language/.test(normalized)
+    ? { label: "Programming", Icon: Code2 }
+    : /sql|database|data engineering|api/.test(normalized)
+      ? { label: "Data systems", Icon: Database }
+      : /visual|chart|dashboard|statistics|survey|sampling|account|economic/.test(normalized)
+        ? { label: "Statistics", Icon: BarChart3 }
+        : /machine learning|\bai\b|cyber/.test(normalized)
+          ? { label: "AI and technology", Icon: BrainCircuit }
+          : /geography|gis|spatial|microdata/.test(normalized)
+            ? { label: "Data resources", Icon: Globe2 }
+            : /lead|manage|communication|team/.test(normalized)
+              ? { label: "Professional skills", Icon: UsersRound }
+              : { label: "Learning resource", Icon: BookOpen };
+  const Icon = category.Icon;
+
+  if (compact) {
+    return (
+      <div aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-xl border border-outline-variant bg-surface-container-high text-primary">
+        <Icon className="size-6" strokeWidth={1.75} />
+      </div>
+    );
+  }
+
+  return (
+    <div aria-hidden="true" className="flex h-36 items-center justify-center border-b border-outline-variant bg-surface-container-low sm:h-32">
+      <div className="flex flex-col items-center gap-2 text-primary">
+        <Icon className="size-9" strokeWidth={1.5} />
+        <span className="text-xs font-medium text-on-surface-variant">{category.label}</span>
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import {
   assessmentAttempts,
@@ -97,14 +97,14 @@ export async function loadMySqlRecommendationData(userId: string) {
       .from(roleCompetencies).where(eq(roleCompetencies.jobRoleId, targetRole.id)).limit(200),
     database.select({ courseId: enrollments.courseId, status: enrollments.status, enrolledAt: enrollments.enrolledAt,
       completedAt: enrollments.completedAt, progressPercent: learningProgress.completionPercent,
-      learningHours: learningProgress.learningHours })
+      learningHours: learningProgress.learningHours, lastAccessedAt: learningProgress.lastAccessedAt })
       .from(enrollments).leftJoin(learningProgress, eq(learningProgress.enrollmentId, enrollments.id))
       .where(eq(enrollments.employeeId, employee.id)).limit(2000),
     database.select({ assessmentId: assessmentAttempts.assessmentId, title: assessments.title,
       status: assessmentAttempts.status, scorePercent: assessmentAttempts.scorePercent,
       startedAt: assessmentAttempts.startedAt, submittedAt: assessmentAttempts.submittedAt })
       .from(assessmentAttempts).innerJoin(assessments, eq(assessments.id, assessmentAttempts.assessmentId))
-      .where(eq(assessmentAttempts.employeeId, employee.id)).limit(2000),
+      .where(eq(assessmentAttempts.employeeId, employee.id)).orderBy(desc(assessmentAttempts.startedAt)).limit(2000),
     database.select({ id: courses.id, title: courses.title, externalId: courses.externalId,
       sourceExternalId: courses.sourceExternalId, isAvailable: courses.isAvailable, difficulty: courses.difficulty,
       durationHours: courses.durationHours, prerequisites: courses.prerequisites })
@@ -168,6 +168,7 @@ export async function loadMySqlRecommendationData(userId: string) {
       status: row.status,
       progress_percent: row.progressPercent ?? 0,
       learning_hours: row.learningHours ?? "0",
+      last_accessed_at: row.lastAccessedAt?.toISOString() ?? null,
       enrolled_at: row.enrolledAt.toISOString(),
       completed_at: row.completedAt?.toISOString() ?? null,
     })),

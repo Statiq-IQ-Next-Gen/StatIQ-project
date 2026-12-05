@@ -12,8 +12,6 @@ interface BeforeInstallPromptEvent extends Event {
 export function PWAInstallPrompt() {
   const { t } = useLanguage();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isStandalone, setIsStandalone] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [installedSuccess, setInstalledSuccess] = useState(false);
@@ -25,7 +23,6 @@ export function PWAInstallPrompt() {
       (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
       document.referrer.includes("android-app://");
 
-    setIsStandalone(isStandaloneMode);
     if (isStandaloneMode) return;
 
     // Check if dismissed recently (within 48 hours)
@@ -40,7 +37,6 @@ export function PWAInstallPrompt() {
     // Detect iOS
     const userAgent = window.navigator.userAgent.toLowerCase();
     const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIOS(isIOSDevice);
 
     // Capture Chrome/Edge/Android beforeinstallprompt
     const handleBeforeInstallPrompt = (e: Event) => {
@@ -74,7 +70,7 @@ export function PWAInstallPrompt() {
   }, []);
 
   const handleInstallClick = async () => {
-    if (isIOS) {
+    if (/iphone|ipad|ipod/i.test(window.navigator.userAgent)) {
       setShowIOSGuide(true);
       return;
     }
@@ -100,7 +96,7 @@ export function PWAInstallPrompt() {
     localStorage.setItem("statiq_pwa_dismissed", Date.now().toString());
   };
 
-  if (isStandalone || (!isVisible && !installedSuccess)) return null;
+  if (!isVisible && !installedSuccess) return null;
 
   if (installedSuccess) {
     return (
@@ -110,7 +106,7 @@ export function PWAInstallPrompt() {
           borderColor: "#a7f3d0",
           boxShadow: "0 20px 40px -15px rgba(16, 185, 129, 0.2), 0 0 0 1px rgba(16, 185, 129, 0.15)",
         }}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-3 border px-5 py-3.5 rounded-2xl animate-in fade-in slide-in-from-bottom-5"
+        className="fixed bottom-4 right-4 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-3 border px-4 py-3 rounded-2xl animate-in fade-in slide-in-from-bottom-5"
       >
         <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
         <span style={{ color: "#065f46" }} className="text-sm font-semibold">
@@ -126,12 +122,13 @@ export function PWAInstallPrompt() {
       <div
         role="dialog"
         aria-label={t("pwa.installPrompt", "Install StatIQ AI Application")}
+        aria-modal="false"
         style={{
           backgroundColor: "#ffffff",
           borderColor: "#e2e8f0",
           boxShadow: "0 20px 45px -10px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.05)",
         }}
-        className="fixed bottom-6 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 z-50 w-[92vw] sm:w-[400px] border rounded-2xl p-4.5 transition-all duration-300 animate-in fade-in slide-in-from-bottom-6"
+        className="fixed bottom-4 left-1/2 z-40 max-h-[min(12rem,calc(100dvh-2rem))] w-[min(88vw,320px)] -translate-x-1/2 overflow-y-auto border rounded-2xl p-3 sm:left-auto sm:right-4 sm:translate-x-0 transition-all duration-300 animate-in fade-in slide-in-from-bottom-6"
       >
         <div className="flex items-start gap-3.5">
           {/* App Icon */}

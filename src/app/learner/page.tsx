@@ -13,6 +13,7 @@ import { PUBLIC_LEARNER_ORGANIZATION } from "@/lib/auth/public-learner";
 import { getDb } from "@/db/client";
 import { ensurePublicLearningCatalogue } from "@/lib/recommendations/public-learning-catalogue";
 import { prepareRoleBaselineAssessmentForLearner } from "@/lib/assessment/baseline-builder";
+import { aggregateAssessedCompetenciesByDomain } from "@/lib/learner/dashboard-metrics";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,8 @@ type Gap = {
   gap: number;
   isCritical?: boolean;
   severity?: string;
+  priorityScore?: number | null;
+  priorityLevel?: string | null;
 };
 
 export type NextGenDashboardRecommendation = {
@@ -38,6 +41,8 @@ export type NextGenDashboardRecommendation = {
   finalScore: number;
   recommendationReason: string;
   existingCourseId: string;
+  difficulty: string | null;
+  durationHours: number | null;
 };
 
 async function loadPostgresLearner(token: string) {
@@ -115,15 +120,20 @@ async function loadPostgresLearner(token: string) {
 }
 
 /** Calls the authenticated deterministic recommendation service without a request back through the public web host. */
-async function loadNextGenRecommendations(userId: string): Promise<NextGenDashboardRecommendation[]> {
+async function loadNextGenRecommendations(
+  userId: string,
+  courses: Map<string, { difficulty: string | null; durationHours: number | null }> = new Map(),
+  learnerData?: NonNullable<Awaited<ReturnType<typeof loadMySqlRecommendationData>>>,
+): Promise<NextGenDashboardRecommendation[]> {
   try {
-    const result = await getLiveRecommendationsForLearner(userId, 5);
+    const result = await getLiveRecommendationsForLearner(userId, 5, learnerData);
     if (!result.ok) return [];
     const payload = result.data.recommendations as { recommendations?: Array<Record<string, unknown>> } | undefined;
     return (payload?.recommendations ?? []).slice(0, 3).flatMap((item) => {
       const courseId = typeof item.course_id === "string" ? item.course_id : "";
       const courseTitle = typeof item.course_title === "string" ? item.course_title : "";
       if (!courseId || !courseTitle) return [];
+      const course = courses.get(courseId);
       return [{
         rank: Number(item.rank ?? 0),
         researchCourseId: String(item.research_course_id ?? item.course_id),
@@ -136,6 +146,8 @@ async function loadNextGenRecommendations(userId: string): Promise<NextGenDashbo
         finalScore: Number(item.final_score ?? 0),
         recommendationReason: String(item.recommendation_reason ?? "Selected from your recorded competency gaps."),
         existingCourseId: courseId,
+        difficulty: course?.difficulty ?? null,
+        durationHours: course?.durationHours ?? null,
       }];
     });
   } catch {
@@ -181,14 +193,15 @@ export default async function LearnerHome() {
       : null;
 
     const liveGapResult = data.targetRole && data.roleRequirementsConfigured
-      ? await getLiveSkillGapsForLearner(session.id)
+      ? await getLiveSkillGapsForLearner(session.id, data)
       : null;
     const liveGapData = liveGapResult?.ok ? liveGapResult.data : null;
-    const nextGenRecommendations = data.targetRole && data.roleRequirementsConfigured
-      ? await loadNextGenRecommendations(session.id)
-      : [];
     const courseById = new Map(data.catalog.map((course) => [course.id, course]));
+    const nextGenRecommendations = data.targetRole && data.roleRequirementsConfigured
+      ? await loadNextGenRecommendations(session.id, new Map(data.catalog.map((course) => [course.id, { difficulty: course.difficulty, durationHours: course.durationHours }])), data)
+      : [];
     const scored = data.competencies.filter((item) => item.assessed);
+    const categoryScores = aggregateAssessedCompetenciesByDomain(data.competencies);
     const gaps = (liveGapData?.gaps ?? []).flatMap((item) => {
       if (!item.assessed || item.currentScore === null || item.gap === null || item.gap <= 0) return [];
       return [{
@@ -198,8 +211,10 @@ export default async function LearnerHome() {
         requiredLevel: item.targetScore,
         gap: item.gap,
         isCritical: item.priority === 3,
+        priorityScore: item.priorityScore,
+        priorityLevel: item.priorityScore === null ? null : item.priorityScore >= 80 ? "High" : item.priorityScore >= 40 ? "Medium" : "Low",
       }];
-    });
+    }).sort((left, right) => (right.priorityScore ?? -1) - (left.priorityScore ?? -1));
     const goalMessage = !data.targetRole
       ? "Choose a target role in your profile to see role-specific gaps and readiness."
       : !liveGapData
@@ -230,23 +245,33 @@ export default async function LearnerHome() {
           allAssessed: baselineAssessment.allCompetenciesAlreadyAssessed,
         } : null}
         gaps={gaps}
-        readiness={liveGapData?.roleReadiness ?? null}
+        readiness={liveGapData && liveGapData.roleReadiness !== null && Number.isFinite(liveGapData.roleReadiness) ? liveGapData.roleReadiness : null}
         competenciesScored={scored.length}
         competenciesRequired={data.competencies.length}
+        categoryScores={categoryScores}
+        assessmentHistory={data.assessmentHistory.slice(0, 5).map((attempt) => ({
+          id: `${attempt.assessment_id}-${attempt.started_at}`,
+          title: attempt.title,
+          status: attempt.status,
+          scorePercent: attempt.score_percent === null ? null : Number(attempt.score_percent),
+          startedAt: attempt.started_at,
+          submittedAt: attempt.submitted_at,
+        }))}
         unreadCount={0}
         enrollments={data.history.map((item, index) => {
           const course = courseById.get(item.course_id);
           return {
             id: `${data.employee.id}-${item.course_id}-${index}`,
             courseId: item.course_id,
-            status: item.status.toLowerCase(),
+            status: item.status.trim().toLowerCase().replace(/[ -]+/g, "_"),
             learningHours: Number(item.learning_hours) || 0,
             progressPercent: item.progress_percent,
+            lastAccessedAt: item.last_accessed_at,
             course: course ? {
               id: course.id,
               title: course.title,
               provider: "INTERNAL",
-              durationHours: 0,
+              durationHours: course.durationHours,
             } : undefined,
           };
         })}

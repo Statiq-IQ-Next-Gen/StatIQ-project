@@ -50,10 +50,13 @@ export type LiveSkillGapResult =
   | { ok: false; status: number; error: string; roles?: Array<{ id: string; title: string }>; currentRole?: { id: string; title: string } | null; targetRole?: { id: string; title: string } | null };
 
 /** Sends authenticated MySQL-derived competency evidence through the original Python gap formula. */
-export async function getLiveSkillGapsForLearner(userId: string): Promise<LiveSkillGapResult> {
+export async function getLiveSkillGapsForLearner(
+  userId: string,
+  preloadedData?: Awaited<ReturnType<typeof loadMySqlRecommendationData>>,
+): Promise<LiveSkillGapResult> {
   let data: Awaited<ReturnType<typeof loadMySqlRecommendationData>>;
   try {
-    data = await loadMySqlRecommendationData(userId);
+    data = preloadedData === undefined ? await loadMySqlRecommendationData(userId) : preloadedData;
   } catch {
     console.error("Failed to read MySQL learner skill-gap data");
     return { ok: false, status: 503, error: "Learner data is temporarily unavailable" };
@@ -159,10 +162,14 @@ export async function getLiveSkillGapsForLearner(userId: string): Promise<LiveSk
   }
 }
 
-export async function getLiveRecommendationsForLearner(userId: string, requestedLimit = 5): Promise<LiveRecommendationResult> {
+export async function getLiveRecommendationsForLearner(
+  userId: string,
+  requestedLimit = 5,
+  preloadedData?: Awaited<ReturnType<typeof loadMySqlRecommendationData>>,
+): Promise<LiveRecommendationResult> {
   let data: Awaited<ReturnType<typeof loadMySqlRecommendationData>>;
   try {
-    data = await loadMySqlRecommendationData(userId);
+    data = preloadedData === undefined ? await loadMySqlRecommendationData(userId) : preloadedData;
   } catch {
     console.error("Failed to read MySQL learner recommendation data");
     return { ok: false, status: 503, error: "Learner data is temporarily unavailable" };
