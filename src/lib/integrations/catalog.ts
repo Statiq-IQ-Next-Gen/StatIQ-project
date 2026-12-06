@@ -7,6 +7,7 @@ import { getIGOTProvider } from "@/lib/integrations/igot";
 import { officialIgotConfigured } from "@/lib/integrations/igot/provider";
 import { getNSSTAProvider } from "@/lib/integrations/nssta";
 import { getBackendUrl } from "@/lib/backend-url";
+import { getMacroIndicators } from "@/lib/integrations/esankhyiki/macro-indicators";
 
 export const PROVENANCE =
   "Official portals are the source of truth. AI does not invent official statistics. iGOT uses a mock provider until authorized credentials exist.";
@@ -66,6 +67,17 @@ export async function getIntegrationOverview() {
             
             if (mospiData?.authenticated === true && mospiData?.status === "live") {
               return { ...source, probe: { ok: true, latencyMs: mospiData.latencyMs || 0, mode: "live", message: mospiData.message || "MoSPI accepted the configured token." } as ProbeResult };
+            }
+            if (mospiData?.status === "protected_access_not_verified") {
+              return {
+                ...source,
+                probe: {
+                  ok: false,
+                  latencyMs: 0,
+                  mode: "degraded",
+                  message: mospiData.message || "Protected MoSPI access has not been tested. Public CPI access is reported separately.",
+                } as ProbeResult,
+              };
             }
             if (mospiData?.reachable === true) {
               const tokenState = mospiData?.authStatus?.state || mospiData?.status || "";
@@ -147,9 +159,30 @@ export async function getIntegrationOverview() {
           }
         }
         if (source.id.toLowerCase().includes("esankhyiki")) {
+          const started = Date.now();
+          const result = await getMacroIndicators();
+          if (result.available && result.status !== "invalid_query") {
+            return {
+              ...source,
+              probe: {
+                ok: result.status === "guest_access",
+                status: result.status === "guest_access" ? 200 : 204,
+                latencyMs: Date.now() - started,
+                mode: result.status === "guest_access" ? "guest_access" : "degraded",
+                message: result.status === "guest_access"
+                  ? `Official CPI API returned ${result.records?.length ?? 0} guest-access records; protected token access is separate.`
+                  : "Official CPI API responded, but no records matched the default query.",
+              } as ProbeResult,
+            };
+          }
           return {
             ...source,
-            probe: await probeCataloguePortal(source.officialUrl),
+            probe: {
+              ok: false,
+              latencyMs: Date.now() - started,
+              mode: "unreachable",
+              message: result.error || "Official CPI API is temporarily unavailable.",
+            } as ProbeResult,
           };
         }
         return {
@@ -203,14 +236,19 @@ export async function getSourcePayload(id: string) {
   }
 
   if (id.includes("esankhyiki")) {
+    const cpi = await getMacroIndicators();
     return {
       source,
       portalUrl: source.officialUrl,
-      accessStatus: "catalogue_only",
-      apiAccess: "unverified",
-      datasets: [],
-      message:
-        "The official portal is listed for discovery. No dataset listing or API response has been verified, so no datasets are presented as retrieved official results.",
+      accessStatus: cpi.available ? "public_data_retrieved" : "portal_only",
+      apiAccess: cpi.status === "guest_access" ? "guest_access_verified" : "unavailable",
+      datasets: cpi.available && cpi.records?.length
+        ? [{ code: "CPI", name: "Consumer Price Index", accessLevel: cpi.accessLevel, recordCount: cpi.records.length }]
+        : [],
+      cpi,
+      message: cpi.available
+        ? "Official CPI API data was retrieved using public guest access. Authenticated MoSPI access is verified separately."
+        : "The portal is listed, but no live CPI API result is available right now.",
     };
   }
 

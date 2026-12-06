@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchWpiRecords } from '@/lib/integrations/mospi/mospiService';
 import { getMospiAuthStatus } from '@/lib/integrations/mospi/mospiAuthService';
+import { requireRole } from '@/lib/auth/session';
 
 export async function GET(req: NextRequest) {
+  const authorization = await requireRole(req, ["SUPER_ADMIN", "ORG_ADMIN"]);
+  if (!authorization.ok) return authorization.response;
   try {
     const authStatus = getMospiAuthStatus();
     const res = await fetchWpiRecords({ year: 2024, month: 1 }); // Testing with a known parameter if needed
@@ -16,8 +19,7 @@ export async function GET(req: NextRequest) {
           ? "MoSPI rejected the configured token. Generate a fresh token through Postman and update MOSPI_API_TOKEN in Railway."
           : "MoSPI protected request failed.",
         diagnostics: {
-          baseUrlConfigured: !!process.env.MOSPI_API_BASE_URL,
-          authStatus
+          authStatus,
         }
       }, { status: res.statusCode });
     }
@@ -46,7 +48,6 @@ export async function GET(req: NextRequest) {
       sample: isArray ? records.slice(0, 3) : [],
       tokenStatus: 'valid',
       diagnostics: {
-        baseUrlConfigured: !!process.env.MOSPI_API_BASE_URL,
         authStatus
       }
     });
@@ -57,7 +58,7 @@ export async function GET(req: NextRequest) {
       statusCode: 500,
       error: "MoSPI protected request failed.",
       diagnostics: {
-        baseUrlConfigured: !!process.env.MOSPI_API_BASE_URL,
+        authStatus: getMospiAuthStatus(),
       }
     }, { status: 500 });
   }

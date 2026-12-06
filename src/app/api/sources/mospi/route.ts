@@ -5,14 +5,11 @@ const BACKEND_URL = getBackendUrl();
 
 export async function GET() {
   try {
-    console.log(`[PROXY] Fetching from ${BACKEND_URL}/api/sources/mospi`);
     const res = await fetch(`${BACKEND_URL}/api/sources/mospi`, {
       cache: 'no-store',
       signal: AbortSignal.timeout(10_000),
     });
-    const text = await res.text();
-    console.log(`[PROXY] Response status: ${res.status}, body: ${text}`);
-    const data = JSON.parse(text);
+    const data = await res.json();
     return NextResponse.json(data, { status: res.status === 200 ? 200 : res.status });
   } catch (error: any) {
     return NextResponse.json({

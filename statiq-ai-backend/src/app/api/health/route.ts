@@ -71,10 +71,6 @@ export async function GET() {
     mospiApi = {
       status: auth.state,
       authenticated: auth.authenticated,
-      expiresAt: auth.expiresAt,
-      tokenExpiresInSeconds: auth.secondsUntilExpiry,
-      lastVerifiedAt: auth.lastVerifiedAt,
-      ...(auth.replacementInstructions ? { message: auth.replacementInstructions } : {}),
     };
   } catch {
     mospiApi = { status: "unavailable", authenticated: false };

@@ -92,6 +92,30 @@ describe("manual MoSPI token lifecycle", () => {
     expect(status.expiresAt).toBeNull();
     expect(status.secondsUntilExpiry).toBeNull();
     await expect(getValidMospiToken()).rejects.toThrow("MOSPI_TOKEN_EXPIRY_REQUIRED");
+    expect(status.configurationIssue).toBe("missing_issued_at");
+  });
+
+  it.each([
+    ["invalid timestamp", "yesterday", "invalid_issued_at"],
+    ["future timestamp", "2026-12-01T12:00:01.000Z", "future_issued_at"],
+  ])("rejects %s for an opaque token", async (_label, issuedAt, issue) => {
+    process.env.MOSPI_API_TOKEN = "opaque-token";
+    process.env.MOSPI_TOKEN_ISSUED_AT = issuedAt;
+    const status = getMospiAuthStatus();
+    expect(status.state).toBe("invalid_configuration");
+    expect(status.configurationIssue).toBe(issue);
+    await expect(getValidMospiToken()).rejects.toThrow("MOSPI_TOKEN_EXPIRY_REQUIRED");
+  });
+
+  it.each([undefined, "abc", "901", "0"])("requires an explicit integer TTL no greater than 900 seconds (%s)", async (ttl) => {
+    process.env.MOSPI_API_TOKEN = "opaque-token";
+    process.env.MOSPI_TOKEN_ISSUED_AT = "2026-12-01T11:55:00.000Z";
+    if (ttl === undefined) delete process.env.MOSPI_TOKEN_TTL_SECONDS;
+    else process.env.MOSPI_TOKEN_TTL_SECONDS = ttl;
+    const status = getMospiAuthStatus();
+    expect(status.state).toBe("invalid_configuration");
+    expect(status.configurationIssue).toBe(ttl === undefined ? "missing_ttl" : "invalid_ttl");
+    await expect(getValidMospiToken()).rejects.toThrow("MOSPI_TOKEN_EXPIRY_REQUIRED");
   });
 
   it("requires a JWT to carry its own expiration claim", async () => {

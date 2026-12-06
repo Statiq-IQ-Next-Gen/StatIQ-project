@@ -5,6 +5,7 @@ import { getValidMospiToken, recordMospiTokenResult } from './mospiAuthService';
 const MOSPI_BASE_URL = process.env.MOSPI_API_BASE_URL || 'https://api.mospi.gov.in';
 const REQUEST_TIMEOUT_MS = parseInt(process.env.MOSPI_REQUEST_TIMEOUT_MS || '15000', 10);
 const RETRYABLE = new Set([429, 500, 502, 503]);
+const MAX_RESPONSE_BYTES = 2_000_000;
 
 // Pinned to TLS 1.2 with OpenSSL legacy server connect to prevent TLS 1.3 handshake hangs
 // on the official MoSPI Nginx gateway (api.mospi.gov.in:443).
@@ -72,7 +73,11 @@ function onceRequest(url: URL, token?: string): Promise<MospiResponse> {
     const req = https.request(options, (res) => {
       let responseBody = "";
       res.on("data", (chunk) => {
-        responseBody += chunk;
+        responseBody += chunk.toString();
+        if (responseBody.length > MAX_RESPONSE_BYTES) {
+          req.destroy();
+          finish({ statusCode: 502, data: null, error: "Response exceeded the configured size limit", source: "MoSPI API" });
+        }
       });
       res.on("end", () => {
         try {
@@ -133,6 +138,15 @@ function onceRequest(url: URL, token?: string): Promise<MospiResponse> {
 
     req.end();
   });
+}
+
+/** Public CPI guest access uses the same official TLS transport, without a token. */
+export async function fetchPublicCpiRecords(queryParams: Record<string, string>) {
+  const url = new URL("https://api.mospi.gov.in/api/cpi/getCPIData");
+  for (const [key, value] of Object.entries(queryParams)) {
+    url.searchParams.set(key, value);
+  }
+  return onceRequest(url);
 }
 
 /**

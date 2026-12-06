@@ -45,7 +45,7 @@ export default async function SourcesPage() {
       configured_unverified: "Token configured but not yet verified by a protected MoSPI request.",
       expired: "Token expired — generate a fresh token through Postman and update Railway.",
       invalid_or_rejected: "MoSPI rejected the token — generate a fresh token through Postman and update Railway.",
-      invalid_configuration: "Set MOSPI_AUTH_MODE=manual. Automated login and refresh are disabled.",
+      invalid_configuration: "Protected MoSPI token configuration needs administrator attention. Public CPI access is reported separately.",
       upstream_unavailable: "MoSPI upstream unavailable; token status cannot currently be verified.",
     };
     initialServerProbes["mospi-api"] = {
