@@ -1,7 +1,9 @@
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from intelligence.domain_policy import inspect_scope, validate_generation_context
@@ -98,6 +100,25 @@ class DomainPolicyEvaluationTests(unittest.TestCase):
         accepted, error = validate_generation_context(context)
         self.assertIsNone(accepted)
         self.assertEqual(error, "INSUFFICIENT_EVIDENCE")
+
+    def test_synthetic_fixture_evidence_is_allowed_only_in_ci_test_runtime(self):
+        context = {
+            "purpose": "tutor_grounded", "question": "Explain sampling.",
+            "evidence": [{
+                "kind": "document", "document_id": "fixture", "title": "CI fixture", "publisher": "StatIQ CI",
+                "source_url": "https://example.org/fixture", "source_classification": "test_fixture",
+                "approved": True, "access_scope": "public", "version": "1",
+                "content_checksum": "a" * 64, "content": "Sampling selects observations.",
+            }],
+        }
+        with patch.dict(os.environ, {"NODE_ENV": "test", "CI": "true"}):
+            accepted, error = validate_generation_context(context)
+            self.assertIsNone(error)
+            self.assertIsNotNone(accepted)
+        with patch.dict(os.environ, {"NODE_ENV": "production", "CI": "true"}):
+            rejected, error = validate_generation_context(context)
+            self.assertIsNone(rejected)
+            self.assertEqual(error, "INSUFFICIENT_EVIDENCE")
 
     def test_naive_official_retrieval_timestamp_is_rejected(self):
         context = {

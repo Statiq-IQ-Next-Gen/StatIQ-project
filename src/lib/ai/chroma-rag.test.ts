@@ -64,6 +64,17 @@ describe("Chroma grounded retrieval", () => {
     expect(await retrieveChromaDocuments("StatIQ platform guidance", 100)).toEqual([]);
   });
 
+  it("never retrieves synthetic CI fixtures in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("RAILWAY_ENVIRONMENT", "production");
+    mocks.collectionQuery.mockResolvedValue({
+      ids: [["fixture"]], documents: [["Synthetic test-only sampling content."]],
+      metadatas: [[approvedMetadata({ source_classification: "test_fixture" })]], distances: [[0.1]],
+    });
+    const { retrieveChromaDocuments } = await import("./chroma-rag");
+    expect(await retrieveChromaDocuments("StatIQ sampling methods", 100)).toEqual([]);
+  });
+
   it("fails closed when production Chroma is not configured", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("RAILWAY_ENVIRONMENT", "production");

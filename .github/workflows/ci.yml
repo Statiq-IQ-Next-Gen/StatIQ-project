@@ -515,7 +515,7 @@ jobs:
           Synthetic CI-only example; this is not official data. A stratified multi-stage survey design selects sampling units in ordered stages.
           EOF
           cat > "$RUNNER_TEMP/rag-input/raw/synthetic_ci_fixture.txt.metadata.json" <<'EOF'
-          {"approved":true,"title":"Synthetic CI retrieval fixture","publisher":"StatIQ CI","source_url":"https://example.invalid/ci-fixture","document_id":"ci-rag-compat-fixture","version":"1","source_classification":"test_fixture","license":"CI only"}
+          {"approved":true,"title":"Synthetic CI retrieval fixture","publisher":"StatIQ CI","source_url":"https://example.org/ci-fixture","document_id":"ci-rag-compat-fixture","version":"1","source_classification":"test_fixture","access_scope":"public","license":"CI only"}
           EOF
           export STATIQ_KNOWLEDGE_BASE_DIR="$RUNNER_TEMP/rag-input"
           python nextgen-engine/rag/ingest_mospi.py
