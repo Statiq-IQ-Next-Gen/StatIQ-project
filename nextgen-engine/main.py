@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from live_recommendations import generate_live_recommendations
+from intelligence.domain_policy import build_grounded_messages, refusal_for, validate_generation_context
 
 # The deployed image packages this exact original research algorithm module.
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -1260,6 +1261,30 @@ def validate_chat_payload(body: Any) -> dict[str, Any]:
     }
 
 
+def response_numbers_supported(answer: str, context: dict[str, Any]) -> bool:
+    """Reject numeric claims not present in the current question or approved evidence."""
+    if context["purpose"] == "quiz_generation":
+        try:
+            payload = json.loads(answer)
+        except (TypeError, json.JSONDecodeError):
+            return False
+        questions = payload.get("questions") if isinstance(payload, dict) else None
+        if not isinstance(questions, list) or not questions:
+            return False
+        answer = " ".join(
+            text
+            for item in questions if isinstance(item, dict)
+            for text in [item.get("prompt"), *(item.get("options") if isinstance(item.get("options"), list) else []), item.get("explanation")]
+            if isinstance(text, str)
+        )
+    evidence_text = " ".join(item["content"] for item in context["evidence"])
+    source_text = f"{context['question']} {evidence_text}"
+    number_pattern = re.compile(r"(?<![A-Za-z])[-+]?\d{1,3}(?:,\d{3})*(?:\.\d+)?%?(?![A-Za-z])")
+    normalize = lambda value: value.replace(",", "").rstrip("%")
+    supported = {normalize(value) for value in number_pattern.findall(source_text)}
+    return all(normalize(value) in supported for value in number_pattern.findall(answer))
+
+
 @app.post("/api/v1/tutor/chat")
 async def tutor_chat(request: Request):
     """
@@ -1285,7 +1310,23 @@ async def tutor_chat(request: Request):
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid JSON body")
 
+    user_key = request.headers.get("x-statiq-user-key", "")
+    if not re.fullmatch(r"[a-fA-F0-9]{64}", user_key):
+        raise HTTPException(status_code=401, detail="An authenticated user context is required.")
+
+    policy_context, policy_error = validate_generation_context(body.get("policy_context"), user_key)
+    if policy_error:
+        status_code = 403 if policy_error == "UNAUTHORIZED_DATA_ACCESS" else 422
+        return JSONResponse(
+            status_code=status_code,
+            content={"status": policy_error, "message": refusal_for(policy_error)},
+        )
+
+    # Caller-provided system/history messages are validated for shape and size,
+    # then discarded. NextGen owns the only system prompt and builds the model
+    # context from the separately validated question and approved evidence.
     payload = validate_chat_payload(body)
+    payload["messages"] = build_grounded_messages(policy_context)
     llm_config = configured_local_llm_endpoint()
     if not llm_config:
         raise HTTPException(
@@ -1294,9 +1335,6 @@ async def tutor_chat(request: Request):
         )
 
     endpoint, port_token, service_token, llm_model = llm_config
-    user_key = request.headers.get("x-statiq-user-key", "")
-    if not re.fullmatch(r"[a-fA-F0-9]{64}", user_key):
-        raise HTTPException(status_code=401, detail="An authenticated user context is required.")
     payload["model"] = llm_model
     global _local_llm_inflight, _local_llm_active, _local_llm_pending
     async with _local_llm_lock:
@@ -1360,6 +1398,32 @@ async def tutor_chat(request: Request):
             or not isinstance(result["choices"][0]["message"].get("content"), str)
         ):
             raise HTTPException(status_code=503, detail="Local model returned an unsupported response.")
+        answer = result["choices"][0]["message"]["content"].strip()
+        if not answer or len(answer) > 12_000:
+            raise HTTPException(status_code=503, detail="Local model response did not pass safety validation.")
+        if re.search(r"(?i)\b(?:Bearer\s+[A-Za-z0-9._~-]{20,}|(?:API[_ -]?KEY|LLM[_ -]?SERVICE[_ -]?TOKEN|PASSWORD)\s*[:=])", answer):
+            raise HTTPException(status_code=503, detail="Local model response did not pass safety validation.")
+        numeric_check_text = re.sub(r"\[S\d+\]", "", answer)
+        if not response_numbers_supported(numeric_check_text, policy_context):
+            raise HTTPException(status_code=422, detail="Generated answer contained a numerical claim outside the supplied evidence.")
+        allowed_refs = {f"S{index}" for index in range(1, len(policy_context["evidence"]) + 1)}
+        cited_refs = set(re.findall(r"\[S(\d+)\]", answer))
+        if cited_refs and any(f"S{reference}" not in allowed_refs for reference in cited_refs):
+            raise HTTPException(status_code=422, detail="Generated answer contained an unsupported source reference.")
+        if policy_context["purpose"] == "tutor_grounded" and any(item["kind"] == "document" for item in policy_context["evidence"]) and not cited_refs:
+            raise HTTPException(status_code=422, detail="Generated answer did not cite the approved evidence.")
+        if policy_context["purpose"] == "quiz_generation":
+            try:
+                quiz = json.loads(answer)
+                questions = quiz.get("questions", []) if isinstance(quiz, dict) else []
+            except json.JSONDecodeError:
+                questions = []
+            if not questions or any(
+                not isinstance(item, dict)
+                or not re.search(r"\[S\d+\]", str(item.get("explanation", "")))
+                for item in questions
+            ):
+                raise HTTPException(status_code=422, detail="Generated questions did not include approved source references.")
         return result
     except HTTPException:
         raise

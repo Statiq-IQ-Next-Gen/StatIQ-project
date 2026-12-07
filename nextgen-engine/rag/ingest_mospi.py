@@ -31,8 +31,9 @@ MAX_DOCUMENT_BYTES = 25 * 1024 * 1024
 CHUNK_CHARS = 1000
 CHUNK_OVERLAP = 200
 SUPPORTED_SUFFIXES = {".pdf", ".txt", ".md", ".csv"}
-REQUIRED_METADATA = {"title", "publisher", "source_url", "document_id", "version", "source_classification"}
+REQUIRED_METADATA = {"title", "publisher", "source_url", "document_id", "version", "source_classification", "access_scope"}
 SOURCE_CLASSIFICATIONS = {"official_publication", "official_methodology", "public_documentation", "project_owned_training", "test_fixture"}
+ACCESS_SCOPES = {"public", "authenticated_statiq"}
 
 
 def sha256(data: bytes) -> str:
@@ -94,6 +95,8 @@ def load_source_metadata(path: Path) -> dict[str, Any]:
         raise ValueError("source_url must use a public host")
     if raw["source_classification"] not in SOURCE_CLASSIFICATIONS:
         raise ValueError("source_classification is not an approved category")
+    if raw["access_scope"] not in ACCESS_SCOPES:
+        raise ValueError("access_scope must be public or authenticated_statiq")
     is_production = (
         os.environ.get("RAILWAY_ENVIRONMENT", "").lower() == "production"
         or os.environ.get("NODE_ENV", "").lower() == "production"
@@ -145,6 +148,8 @@ def prepare_document(path: Path, metadata: dict[str, Any] | None = None) -> dict
                 "id": stable_id,
                 "document": content,
                 "metadata": {
+                    "approved": True,
+                    "access_scope": str(metadata["access_scope"]),
                     "title": str(metadata["title"]).strip()[:300],
                     "publisher": str(metadata["publisher"]).strip()[:200],
                     "source_url": str(metadata["source_url"]).strip()[:2048],

@@ -7,6 +7,14 @@ export async function generateMcqsWithAI(input: {
   count: number;
   sourceExcerpt?: string;
   sourceDocId?: string;
+  sourceEvidence?: {
+    document_id: string;
+    title: string;
+    publisher: string;
+    source_url: string;
+    source_classification: string;
+    content: string;
+  };
   userId: string;
 }) {
   const requestedCount = Math.max(1, Math.min(input.count || 5, 20));
@@ -48,6 +56,14 @@ async function generateSingleBatchWithAI(input: {
   count: number;
   sourceExcerpt?: string;
   sourceDocId?: string;
+  sourceEvidence?: {
+    document_id: string;
+    title: string;
+    publisher: string;
+    source_url: string;
+    source_classification: string;
+    content: string;
+  };
   userId: string;
   batchIndex?: number;
 }) {
@@ -82,7 +98,14 @@ Return ONLY a valid JSON object matching this schema:
     const completion = await createCompletion([
           { role: "system", content: "You are an official psychometric exam designer. Always return pure JSON matching the requested schema." },
           { role: "user", content: prompt },
-        ], { temperature: 0.2, max_tokens: 512, userId: input.userId });
+        ], {
+          temperature: 0.2, max_tokens: 512, userId: input.userId,
+          policyContext: {
+            purpose: "quiz_generation",
+            question: `Generate exactly ${count} statistical assessment questions about ${input.topic} for competency ${input.competencyId} at ${input.difficulty} difficulty using the supplied source.`,
+            evidence: input.sourceEvidence ? [{ kind: "document", ...input.sourceEvidence }] : [],
+          },
+        });
 
     let rawContent = completion.content || "{}";
     

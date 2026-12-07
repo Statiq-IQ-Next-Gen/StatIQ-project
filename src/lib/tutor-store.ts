@@ -13,7 +13,7 @@ export interface StoredMessage {
   failoverOccurred?: boolean;
   failoverReason?: string;
   grounded?: boolean;
-  sourceStatus?: "general" | "grounded" | "retrieved_unverified";
+  sourceStatus?: "grounded" | "insufficient_evidence" | "out_of_scope" | "prompt_injection" | "unauthorized_data" | "source_unavailable";
   completionStatus?: "complete" | "incomplete" | "unknown";
   finishReason?: string;
   continuationDepth?: number;

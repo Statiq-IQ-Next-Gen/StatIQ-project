@@ -1,50 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
-import { db } from "@/db";
-import { aiInteractions } from "@/db/schema";
-import { createCompletion } from "@/lib/ai/nextgen-client";
-import { z } from "zod";
 import { readJsonBody } from "@/lib/http/read-json-body";
+import { z } from "zod";
 
-const bodySchema = z.object({ question: z.string().trim().min(1).max(8_000) });
+const bodySchema = z.object({ question: z.string().trim().min(1).max(1_000) });
 
-export async function POST(req: NextRequest) {
-  const user = await getSession(req);
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const body = await readJsonBody(req, 16 * 1024);
-  if (!body.ok) return NextResponse.json({ error: body.error }, { status: body.status });
-  const parsed = bodySchema.safeParse(body.value);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Question required." }, { status: 400 });
+/**
+ * Legacy chat endpoint has no approved retrieval service. Fail closed instead
+ * of sending an ungrounded prompt to the self-hosted model.
+ */
+export async function POST(request: NextRequest) {
+  const session = await getSession(request);
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const parsedBody = await readJsonBody(request, 8 * 1024);
+  if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
+  if (!bodySchema.safeParse(parsedBody.value).success) {
+    return NextResponse.json({ error: "Question must contain 1 to 1000 characters." }, { status: 400 });
   }
-  const question = parsed.data.question;
-
-  try {
-    const startTime = Date.now();
-    const completion = await createCompletion([
-      { role: "system", content: "You are StatIQ's general statistical learning tutor. No approved source context was retrieved. Explain concepts clearly, do not invent official statistics or citations, and identify unverified or time-sensitive claims." },
-      { role: "user", content: question },
-    ], { temperature: 0.2, userId: user.userId });
-    const answer = `No approved document evidence was retrieved, so this response is general and unverified. ${completion.content}`;
-    const latencyMs = Date.now() - startTime;
-
-    // Log the interaction
-    await db.insert(aiInteractions).values({
-      employeeId: user.employeeId ?? null,
-      interactionType: "TUTOR",
-      prompt: question,
-      retrievedChunkIds: [],
-      response: answer,
-      model: completion.modelUsed,
-      latencyMs,
-      tokensUsed: 0,
-    });
-
-    return NextResponse.json({ answer, grounded: false, sources: [] });
-
-  } catch (error) {
-    console.error("AI Tutor Error:", error);
-    return NextResponse.json({ error: "An error occurred while generating the answer." }, { status: 500 });
-  }
+  return NextResponse.json({
+    status: "insufficient_evidence",
+    error: "This chat route has no approved knowledge retrieval configured, so it cannot generate a factual answer.",
+  }, { status: 503 });
 }

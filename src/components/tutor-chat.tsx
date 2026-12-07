@@ -15,7 +15,7 @@ type Message = {
   failoverOccurred?: boolean;
   failoverReason?: string;
   grounded?: boolean;
-  sourceStatus?: "general" | "grounded" | "retrieved_unverified";
+  sourceStatus?: "grounded" | "insufficient_evidence" | "out_of_scope" | "prompt_injection" | "unauthorized_data" | "source_unavailable";
   completionStatus?: "complete" | "incomplete" | "unknown";
   continuationDepth?: number;
   isContinuation?: boolean;
@@ -545,11 +545,11 @@ export function TutorChat() {
   }
 
   const suggestedQuestions = [
-    "What is the best course for me to start learning MoSPI statistics?",
-    "How is Wholesale Price Index (WPI) calculated with Laspeyres formula?",
-    "Explain PLFS sampling design, FSUs, and multiplier weights.",
-    "How do Laspeyres and Paasche index formulas differ in national accounts?",
-    "How to load and filter survey microdata using Python & Pandas?",
+    "Explain stratified random sampling.",
+    "How is CPI calculated?",
+    "Explain my competency gaps.",
+    "How can I improve my role readiness?",
+    "How can I analyze survey data using Pandas?",
   ];
 
   return (
@@ -559,7 +559,7 @@ export function TutorChat() {
       <div className="w-full md:w-64 lg:w-72 border-b md:border-b-0 md:border-r border-outline-variant/30 flex flex-col bg-surface-container-lowest/50 shrink-0">
         <div className="p-4 border-b border-outline-variant/30 space-y-2">
           <p role="status" className="px-2 text-[11px] text-on-surface-variant">
-            Self-hosted Qwen: {pending ? "starting or generating…" : "starts only when you send a message"}
+            StatIQ Tutor checks scope and approved evidence before any model request.
           </p>
           <button
             onClick={startNewChat}
@@ -661,7 +661,7 @@ export function TutorChat() {
                 {t("tutor.title", "StatIQ AI Statistical Tutor")}
               </h2>
               <p className="text-on-surface-variant mb-8 leading-relaxed text-sm md:text-base">
-                {t("tutor.subtitle", "Grounded in official MoSPI methodologies, Sunbird Courses, National Accounts, and Sampling Theory.")}
+                {t("tutor.policyNotice", "Answers use only approved StatIQ learning materials or authorized application data. Unsupported questions are declined.")}
               </p>
               
               <div className="w-full grid gap-3 sm:grid-cols-2">
@@ -705,7 +705,7 @@ export function TutorChat() {
                         <Sparkles className="w-3.5 h-3.5" />
                       </span>
                       <span className="text-xs font-label-caps text-primary-container font-bold tracking-wider">
-                        STATIQ AI LOCAL TUTOR
+                        STATIQ AI TUTOR · STATISTICAL LEARNING ASSISTANT
                       </span>
 
                       {/* Engine Label Badge */}
@@ -717,7 +717,7 @@ export function TutorChat() {
                       )}
                       {msg.sourceStatus && (
                         <span className="text-[10px] px-2 py-0.5 rounded-full border border-outline-variant/30 bg-surface-container-high text-on-surface-variant">
-                          {msg.sourceStatus === "grounded" ? "Grounded in retrieved documents" : msg.sourceStatus === "retrieved_unverified" ? "Retrieved context not verified" : "General educational guidance"}
+                          {msg.sourceStatus === "grounded" ? "Grounded in approved material" : msg.sourceStatus === "out_of_scope" ? "Outside supported scope" : msg.sourceStatus === "prompt_injection" ? "Request rejected" : msg.sourceStatus === "unauthorized_data" ? "Access not authorized" : msg.sourceStatus === "source_unavailable" ? "Official source unavailable" : "Insufficient approved evidence"}
                         </span>
                       )}
                       {msg.completionStatus === "unknown" && (
@@ -759,7 +759,7 @@ export function TutorChat() {
                     <div className="mt-5 pt-4 border-t border-outline-variant/20 space-y-2">
                       <p className="text-[10px] font-label-caps font-bold text-on-surface-variant flex items-center gap-1.5 tracking-wider uppercase">
                         <Book className="w-3.5 h-3.5 text-primary-container" />
-                        VERIFIED STATISTICAL SOURCES
+                          APPROVED SOURCES
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {msg.sources.map((s: any, i: number) => (
@@ -818,7 +818,7 @@ export function TutorChat() {
           </form>
           <div className="text-center mt-3">
             <span className="text-[10px] text-on-surface-variant/70 font-label-caps">
-              {t("tutor.aiDisclaimer", "StatIQ AI provides guidance grounded in official Indian statistical standards.")}
+              {t("tutor.policyNotice", "Answers use only approved StatIQ learning materials or authorized application data. Unsupported questions are declined.")}
             </span>
           </div>
         </div>

@@ -42,6 +42,7 @@ class IngestionTests(unittest.TestCase):
                 "document_id": "manual-1",
                 "version": "1",
                 "source_classification": "project_owned_training",
+                "access_scope": "public",
                 "license": "test only",
             }), encoding="utf-8")
             prepared = ingest_mospi.prepare_document(source)
@@ -49,6 +50,8 @@ class IngestionTests(unittest.TestCase):
             self.assertEqual([c["id"] for c in prepared["chunks"]], [c["id"] for c in repeat["chunks"]])
             chunk = prepared["chunks"][0]
             self.assertEqual(chunk["metadata"]["publisher"], "Project-owned test publisher")
+            self.assertTrue(chunk["metadata"]["approved"])
+            self.assertEqual(chunk["metadata"]["access_scope"], "public")
             self.assertEqual(chunk["metadata"]["page"], 1)
             collection = FakeCollection()
             manifest = Path(directory) / "manifest.json"
@@ -76,6 +79,7 @@ class IngestionTests(unittest.TestCase):
                 "approved": True, "title": "Synthetic fixture", "publisher": "StatIQ CI",
                 "source_url": "https://example.org/fixture", "document_id": "fixture-1",
                 "version": "1", "source_classification": "test_fixture",
+                "access_scope": "public",
             }), encoding="utf-8")
             with patch.dict("os.environ", {"NODE_ENV": "production"}, clear=False):
                 with self.assertRaisesRegex(ValueError, "prohibited in production"):
@@ -89,6 +93,7 @@ class IngestionTests(unittest.TestCase):
                 "approved": True, "title": "Test", "publisher": "Test publisher",
                 "source_url": "https://example.org/source", "document_id": "doc-2",
                 "version": "1", "source_classification": "project_owned_training",
+                "access_scope": "public",
             }), encoding="utf-8")
             manifest = Path(directory) / "manifest.json"
             collection = FakeCollection()

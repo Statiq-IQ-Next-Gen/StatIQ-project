@@ -13,6 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
 WORKDIR /app/nextgen-engine
 COPY --chown=10001:10001 nextgen-engine/main.py ./main.py
 COPY --chown=10001:10001 nextgen-engine/live_recommendations.py ./live_recommendations.py
+COPY --chown=10001:10001 nextgen-engine/intelligence/ ./intelligence/
 COPY --chown=10001:10001 research/algorithms/__init__.py /app/research/algorithms/__init__.py
 COPY --chown=10001:10001 research/algorithms/gap_detection.py /app/research/algorithms/gap_detection.py
 COPY --chown=10001:10001 research/data/learners.csv /app/research/data/learners.csv

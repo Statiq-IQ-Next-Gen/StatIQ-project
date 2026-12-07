@@ -23,12 +23,15 @@ export async function createCompletion(messages: ChatMessage[], options: Record<
   }
   const userId = typeof options.userId === "string" ? options.userId.trim() : "";
   if (!userId) throw new Error("AUTHENTICATED_USER_REQUIRED");
+  const policyContext = options.policyContext;
+  if (!policyContext || typeof policyContext !== "object") throw new Error("APPROVED_EVIDENCE_REQUIRED");
   const userKey = createHash("sha256").update(userId).digest("hex");
   const response = await fetch(`${getEngineUrl()}/api/v1/tutor/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-StatIQ-User-Key": userKey, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify({
       messages,
+      policy_context: policyContext,
       temperature: typeof options.temperature === "number" ? options.temperature : 0.2,
       max_tokens: typeof options.max_tokens === "number" ? options.max_tokens : 1024,
       ...(options.response_format ? { response_format: options.response_format } : {}),

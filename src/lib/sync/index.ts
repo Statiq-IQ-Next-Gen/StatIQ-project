@@ -89,7 +89,9 @@ export async function syncMospi() {
           payload,
         };
       });
-      const result = officialRepo.upsertRecords("ds-wpi", rows);
+      // A successful authenticated refresh replaces repository seed samples;
+      // those examples must never be mixed into official live observations.
+      const result = officialRepo.replaceRecords("ds-wpi", rows);
       inserted = result.inserted;
       updated = result.updated;
       try {

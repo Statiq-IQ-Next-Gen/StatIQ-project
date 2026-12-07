@@ -1,43 +1,27 @@
-import { createCompletion } from "./nextgen-client";
 import type { SkillGap } from "../competency/gap-engine";
 
-const QWEN_SKILL_GAP_SYSTEM_PROMPT = `You are StatIQ AI's Official Career Advisor.
-You are explaining validated competency skill gaps for a user trying to reach their Target Role.
-
-GROUNDING RULES:
-1. Do NOT introduce any numeric competency score, requirement, gap, or percentage that does not exist in the structured JSON.
-2. Do NOT invent fake courses or fake learning history.
-3. You must explain what the gaps mean for the target role, why the high priority gaps matter, and highlight the user's strengths (no gap).
-4. Keep your tone objective, rigorous, encouraging, and professional.
-5. If the user has no gaps, congratulate them on being fully competent for the target role.
-6. The output should be a single, cohesive 2-3 paragraph explanation. Avoid using Markdown tables or repetitive lists. Ensure it reads like a personalized career advisory memo.`;
-
+/** Deterministic explanation over the already-authorized gap calculation. */
 export async function explainSkillGaps(
-  userId: string,
+  _userId: string,
   currentRole: string,
   targetRole: string,
-  gaps: SkillGap[]
+  gaps: SkillGap[],
 ): Promise<string> {
-  // Filter out noise to avoid blowing up context or confusing the LLM
-  const highPriority = gaps.filter((g) => g.gap > 0).sort((a, b) => b.priority - a.priority).slice(0, 5);
-  const strengths = gaps.filter((g) => g.gap === 0);
+  if (gaps.length === 0) {
+    return `A competency gap analysis is not available yet for ${targetRole || "the selected target role"}. Check that role requirements and assessment evidence are configured.`;
+  }
 
-  const structuredData = {
-    currentRole: currentRole || "Unknown",
-    targetRole: targetRole || "Unknown",
-    topPriorityGaps: highPriority.map(g => ({
-      competency: g.competencyName,
-      domain: g.domain,
-      current: g.currentScore,
-      target: g.requiredLevel,
-      gap: g.gap
-    })),
-    strengths: strengths.map(g => g.competencyName)
-  };
-
-  const explainRes = await createCompletion([
-    { role: "system", content: QWEN_SKILL_GAP_SYSTEM_PROMPT },
-    { role: "user", content: `Explain my skill gap analysis results. Here is the validated data:\n${JSON.stringify(structuredData, null, 2)}` },
-  ], { temperature: 0.2, userId });
-  return explainRes.content;
+  const assessed = gaps.filter((gap) => Number.isFinite(gap.currentScore));
+  const priorities = assessed.filter((gap) => gap.gap > 0).sort((a, b) => b.priority - a.priority).slice(0, 5);
+  const strengths = assessed.filter((gap) => gap.gap === 0).slice(0, 5);
+  const opening = currentRole
+    ? `Based on the available competency records, this compares ${currentRole} with the target role ${targetRole || "selected role"}.`
+    : `Based on the available competency records for the target role ${targetRole || "selected role"}.`;
+  const gapText = priorities.length
+    ? ` Areas with a positive calculated gap include ${priorities.map((gap) => `${gap.competencyName} (${gap.currentScore} current, ${gap.requiredLevel} required)`).join("; ")}.`
+    : " No positive gaps were found among the assessed competencies in this result.";
+  const strengthText = strengths.length
+    ? ` Competencies meeting the listed requirement include ${strengths.map((gap) => gap.competencyName).join(", ")}.`
+    : " No competencies meeting the listed requirements were found in this result.";
+  return `${opening}${gapText}${strengthText} Scores and priorities come from the existing deterministic competency calculation; unassessed competencies are not inferred here.`;
 }

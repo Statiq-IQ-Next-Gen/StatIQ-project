@@ -1,4 +1,3 @@
-import { createCompletion } from "./nextgen-client";
 import type {
   AnalysisPlan,
   AnalysisResult,
@@ -6,43 +5,23 @@ import type {
 } from "./contracts";
 import { resolveOfficialDataset, extractDatasetMetadata } from "./dataset-registry";
 import { executePlanAnalysis } from "./statistical-engine";
+import { officialRepo } from "@/db/official-store";
+import { ensureOfficialData } from "@/lib/sync/ensure";
+import { inspectStatIQQuestion, POLICY_RESPONSES } from "./domain-policy";
 
-const QWEN_PLANNER_SYSTEM_PROMPT = `You are the StatIQ AI Query Planner.
-Your task is to analyze the user's statistical query about official Indian government data (MoSPI, NSO, CSO, NSSO, etc.) and generate a structured JSON AnalysisPlan.
-
-DO NOT answer the question directly.
-DO NOT invent statistics or numbers.
-
-Select:
-1. dataset: The official dataset keyword (e.g. "CPI", "WPI", "PLFS", "IIP", "ASI", "NAS", "ENERGY")
-2. intent: "latest_value" | "comparison" | "trend" | "ranking" | "distribution" | "summary" | "change" | "yoy" | "mom" | "cagr"
-3. operation: Descriptive string (e.g. "compare_rural_urban_inflation", "monthly_wpi_trend", "state_unemployment_comparison")
-4. dimensions: Array of grouping fields (e.g. ["sector"], ["region"], ["category"], ["majorgroup"])
-5. metric: The target metric name (e.g. "inflation_rate", "index_value", "unemployment_rate", "lfpr_percentage")
-6. chartType: "bar" | "line" | "area" | "table" | "scatter" | "donut"
-7. requiresOfficialData: true
-
-Return ONLY valid JSON matching this schema:
-{
-  "dataset": "CPI",
-  "intent": "comparison",
-  "operation": "compare_rural_urban_inflation",
-  "filters": {},
-  "dimensions": ["sector"],
-  "metric": "inflation_rate",
-  "chartType": "bar",
-  "requiresOfficialData": true
-}`;
-
-const QWEN_EXPLAINER_SYSTEM_PROMPT = `You are StatIQ AI's Official Statistical Explainer.
-You are explaining validated official statistical results retrieved from authoritative Indian government databases (MoSPI, NSO, CSO, NSSO).
-
-GROUNDING RULES:
-1. Do NOT introduce any numerical value, percentage, or rate that does not exist in the validated tool results.
-2. Do NOT invent missing values or fabricate historical trends.
-3. Clearly state the exact observed figures, comparison gaps, and reference period.
-4. Explain what the numbers mean economically and practically without speculating on unverified causes.
-5. Keep your tone objective, rigorous, and professional.`;
+function unavailableResult(answer: string): AnalysisResult {
+  return {
+    success: false,
+    answer,
+    title: "Verified statistical data unavailable",
+    dataset: { id: "unavailable", name: "No verified dataset", source: "StatIQ data policy" },
+    keyFindings: [],
+    methodology: { operation: "not_run", dataset: "unavailable", metric: "not_available", recordsUsed: 0 },
+    evidence: { source: "StatIQ data policy", dataset: "unavailable", datasetId: "unavailable", retrievedAt: new Date().toISOString(), recordsUsed: 0, mode: "STORED" },
+    limitations: ["No verified official observations were used."],
+    executionTrace: [],
+  };
+}
 
 /**
  * Deterministic planner used when local inference is unavailable.
@@ -140,40 +119,34 @@ export async function runCompleteAnalysis(
 
   console.log(`[AI][${reqId}] start question_chars=${question.length} session=${sessionId ? "authenticated" : "unknown"}`);
 
-  // -------------------------------------------------------------------------
-  // PASS 1: Self-hosted Qwen planning (or deterministic planner fallback).
-  // -------------------------------------------------------------------------
+  const scope = inspectStatIQQuestion(question);
+  if (scope.decision !== "allowed") {
+    const responseKey = scope.decision === "prompt_injection" ? "prompt_injection" : scope.decision === "unauthorized_data" ? "unauthorized_data" : scope.decision;
+    return unavailableResult(POLICY_RESPONSES[responseKey]);
+  }
+  if (!scope.requiresOfficialData) {
+    return unavailableResult("The Analyst answers questions only when they can be grounded in verified official statistical observations. Use the Tutor for approved learning-material questions.");
+  }
+
+  // Ensure a real authenticated sync completed before examining the in-memory
+  // repository; its defaults include synthetic research samples.
+  await ensureOfficialData().catch(() => undefined);
+  if (officialRepo.health.get("mospi-api")?.status !== "LIVE & AUTHENTICATED") {
+    return unavailableResult(POLICY_RESPONSES.source_unavailable);
+  }
+
+  // Dataset routing is deterministic so unsupported requests never wake Qwen.
   let plan: AnalysisPlan;
   const t0 = Date.now();
-
-  try {
-    const completion = await createCompletion([
-      { role: "system", content: QWEN_PLANNER_SYSTEM_PROMPT },
-      { role: "user", content: question },
-    ], { response_format: { type: "json_object" }, temperature: 0.1, userId: sessionId });
-    
-    const rawJson = completion.content || "{}";
-    const parsed = JSON.parse(rawJson);
-    plan = {
-      dataset: parsed.dataset || "CPI",
-      intent: parsed.intent || "latest_value",
-      operation: parsed.operation || "statistical_analysis",
-      filters: parsed.filters || {},
-      dimensions: parsed.dimensions || ["sector"],
-      metric: parsed.metric || "inflation_rate",
-      chartType: parsed.chartType || "bar",
-      requiresOfficialData: true,
-    };
-
-    trace.push({
-      stage: "1. Self-hosted Qwen Statistical Planning",
-      details: `Model: ${completion.modelUsed} | Intent: ${plan.intent} | Target: ${plan.dataset} | Metric: ${plan.metric}`,
-      durationMs: Date.now() - t0,
-    });
-    console.log(`[AI][${reqId}] plan model=${completion.modelUsed} dataset=${plan.dataset} intent=${plan.intent}`);
-  } catch {
-    throw new Error("LOCAL_MODEL_UNAVAILABLE");
+  plan = createDeterministicPlan(question);
+  if (plan.dataset !== "WPI") {
+    return unavailableResult("Verified live retrieval is currently available only for WPI. No answer was generated from sample records.");
   }
+  trace.push({
+    stage: "1. Deterministic Statistical Planning",
+    details: `Intent: ${plan.intent} | Target: ${plan.dataset} | Metric: ${plan.metric}`,
+    durationMs: Date.now() - t0,
+  });
 
   // -------------------------------------------------------------------------
   // STATIQ OFFICIAL DATA RETRIEVAL & METADATA EXPLORATION
@@ -235,39 +208,14 @@ export async function runCompleteAnalysis(
   });
   console.log(`[AI][${reqId}] calculation findings=${analysisOutput.keyFindings.length}`);
 
-  // -------------------------------------------------------------------------
-  // PASS 2: Self-hosted Qwen explanation synthesis.
-  // -------------------------------------------------------------------------
-  const t3 = Date.now();
-  let finalAnswer = "";
-
-  try {
-    const completion = await createCompletion([
-      { role: "system", content: QWEN_EXPLAINER_SYSTEM_PROMPT },
-      {
-        role: "user",
-        content: `User Question: "${question}"
-Dataset: ${dataset.name} (${dataset.source})
-Reference Period: ${dataset.referencePeriod}
-Calculated Key Findings:
-${analysisOutput.keyFindings.map((f) => `- ${f.label}: ${f.value}${f.unit ? " " + f.unit : ""} (${f.change || ""})`).join("\n")}
-Methodology Formula: ${analysisOutput.methodology.formula || "Direct official observation aggregation"}
-Records Used: ${analysisOutput.recordsUsedCount}
-
-Explain these validated results clearly and concisely.`,
-      },
-    ], { temperature: 0.2, userId: sessionId });
-
-    finalAnswer = completion.content || "";
-    trace.push({
-      stage: "4. Self-hosted Qwen Analytical Synthesis",
-      details: `Model: ${completion.modelUsed} | Synthesized grounded explanation based strictly on computed official metrics`,
-      durationMs: Date.now() - t3,
-    });
-    console.log(`[AI][${reqId}] qwen-final success`);
-  } catch {
-    throw new Error("LOCAL_MODEL_UNAVAILABLE");
-  }
+  // Results are already deterministically computed. Avoid asking a language
+  // model to restate values from a store that may contain demo fixtures.
+  const finalAnswer = buildDeterministicExplanation(question, dataset, analysisOutput);
+  trace.push({
+    stage: "4. Deterministic Statistical Summary",
+    details: "Summary uses the calculated result fields without additional inference.",
+    durationMs: 0,
+  });
 
   console.log(`[AI][${reqId}] success`);
 

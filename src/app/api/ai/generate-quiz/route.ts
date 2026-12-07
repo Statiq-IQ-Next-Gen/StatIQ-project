@@ -39,6 +39,14 @@ export async function POST(request: Request) {
       count,
       sourceExcerpt: excerpt,
       sourceDocId: retrievedDocs[0].id,
+      sourceEvidence: {
+        document_id: String(retrievedDocs[0].metadata.document_id),
+        title: retrievedDocs[0].title,
+        publisher: retrievedDocs[0].publisher,
+        source_url: retrievedDocs[0].sourceUrl,
+        source_classification: String(retrievedDocs[0].metadata.source_classification),
+        content: retrievedDocs[0].content,
+      },
       userId,
     });
 

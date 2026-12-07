@@ -126,6 +126,15 @@ class OfficialRepository {
     return { inserted, updated };
   }
 
+  replaceRecords(datasetId: string, incoming: OfficialRecord[]) {
+    const byExt = new Map(incoming.map((record) => [`${record.source}:${record.externalId}`, record]));
+    const rows = [...byExt.values()];
+    this.records.set(datasetId, rows);
+    const dataset = this.datasets.get(datasetId);
+    if (dataset) dataset.recordCount = rows.length;
+    return { inserted: rows.length, updated: 0 };
+  }
+
   listDatasets(filters?: { source?: string; q?: string; theme?: string }) {
     this.seedDefaultThematicDatasets();
     let rows = [...this.datasets.values()];
