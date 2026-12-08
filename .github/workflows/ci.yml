@@ -121,12 +121,53 @@ jobs:
       - name: Smoke test NextGen image, datasets, auth, and resource sample
         run: |
           set -euo pipefail
-          docker run --detach --name statiq-nextgen-ci --env ENGINE_API_TOKEN=ci-only-token --publish 127.0.0.1:8000:8000 statiq-nextgen:ci
-          trap 'docker rm --force statiq-nextgen-ci >/dev/null 2>&1 || true' EXIT
+          ENGINE_API_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          echo "::add-mask::$ENGINE_API_TOKEN"
+          export ENGINE_API_TOKEN
+          docker run --detach --name statiq-nextgen-ci --env ENGINE_API_TOKEN --publish 127.0.0.1:8000:8000 statiq-nextgen:ci
+          cleanup() {
+            result=$?
+            if [ "$result" -ne 0 ]; then
+              echo "NextGen smoke failed; container readiness and sanitized logs follow."
+              docker inspect --format 'container={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}not-configured{{end}}' statiq-nextgen-ci 2>/dev/null || true
+              docker logs statiq-nextgen-ci 2>&1 | python -c 'import os,sys; token=os.environ.get("ENGINE_API_TOKEN", ""); text=sys.stdin.read(); print(text.replace(token, "[REDACTED]") if token else text)' | tail -n 80 || true
+            fi
+            docker rm --force statiq-nextgen-ci >/dev/null 2>&1 || true
+            return "$result"
+          }
+          trap cleanup EXIT
           test "$(docker inspect --format '{{.Config.User}}' statiq-nextgen-ci)" = "10001:10001"
           python - <<'PY'
-          import json, time, urllib.error, urllib.request
+          import json, os, time, urllib.error, urllib.request
           base = "http://127.0.0.1:8000"
+          engine_token = os.environ["ENGINE_API_TOKEN"]
+
+          def assert_http(label, path, expected, headers=None, data=None, method=None):
+              request = urllib.request.Request(
+                  base + path,
+                  data=data,
+                  headers=headers or {},
+                  method=method,
+              )
+              body = ""
+              try:
+                  with urllib.request.urlopen(request, timeout=10) as response:
+                      actual = response.status
+                      response_bytes = response.read(1024 * 1024 + 1)
+                      if len(response_bytes) > 1024 * 1024:
+                          raise AssertionError(f"{label}: response exceeded the 1 MiB smoke-test limit")
+                      body = response_bytes.decode("utf-8", errors="replace")
+              except urllib.error.HTTPError as error:
+                  actual = error.code
+                  body = error.read(2048).decode("utf-8", errors="replace")
+              body = body.replace(engine_token, "[REDACTED]")
+              if actual != expected:
+                  raise AssertionError(
+                      f"{label}: {request.method} {path} expected HTTP {expected}, got HTTP {actual}; body={body[:512]!r}"
+                  )
+              print(f"PASS {label}: {request.method} {path} returned HTTP {actual}")
+              return json.loads(body) if body and actual < 400 else None
+
           for _ in range(30):
               try:
                   with urllib.request.urlopen(base + "/health", timeout=2) as response:
@@ -139,33 +180,38 @@ jobs:
               except Exception:
                   time.sleep(1)
           else:
-              raise RuntimeError("NextGen container did not become healthy")
-          try:
-              urllib.request.urlopen(base + "/api/v1/learners/not-found", timeout=2)
-              raise AssertionError("Unauthenticated request unexpectedly succeeded")
-          except urllib.error.HTTPError as error:
-              assert error.code == 401, error.code
-          request = urllib.request.Request(base + "/api/v1/learners/not-found", headers={"Authorization": "Bearer ci-only-token"})
-          try:
-              urllib.request.urlopen(request, timeout=2)
-          except urllib.error.HTTPError as error:
-              assert error.code == 404, error.code
-          request = urllib.request.Request(base + "/api/v1/learners", headers={"Authorization": "Bearer ci-only-token"})
-          with urllib.request.urlopen(request, timeout=10) as response:
-              learners = json.load(response)
+              raise RuntimeError("NextGen container did not become healthy; GET /health failed 30 readiness attempts")
+          assert_http("missing engine token is rejected", "/api/v1/learners", 401)
+          assert_http("incorrect engine token is rejected", "/api/v1/learners", 401,
+                      headers={"Authorization": "Bearer invalid-ci-token"})
+          engine_headers = {"Authorization": f"Bearer {engine_token}"}
+          assert_http("valid engine token reaches learner handler", "/api/v1/learners/not-found", 404,
+                      headers=engine_headers)
+          learners = assert_http("valid engine token reads synthetic research fixture", "/api/v1/learners", 200,
+                                 headers=engine_headers)
           assert learners["count"] > 0, learners
           assert learners["data_provenance"] == "synthetic_research_prototype", learners
-          request = urllib.request.Request(
-              base + "/api/v1/tutor/chat",
-              data=json.dumps({"messages": [{"role": "user", "content": "Explain sampling."}]}).encode(),
-              headers={"Authorization": "Bearer ci-only-token", "Content-Type": "application/json"},
-              method="POST",
-          )
-          try:
-              urllib.request.urlopen(request, timeout=2)
-              raise AssertionError("Tutor unexpectedly generated a response without a configured provider")
-          except urllib.error.HTTPError as error:
-              assert error.code == 503, error.code
+          tutor_payload = {
+              "messages": [{"role": "user", "content": "Explain sampling."}],
+              "policy_context": {
+                  "purpose": "tutor_grounded", "question": "Explain sampling.",
+                  "evidence": [{
+                      "kind": "document", "document_id": "approved-methods-ci",
+                      "title": "Approved Sampling Methods", "publisher": "StatIQ CI",
+                      "source_url": "https://statiq-web-production.up.railway.app/learning/methods",
+                      "source_classification": "project_owned_training", "approved": True,
+                      "access_scope": "public", "version": "1", "content_checksum": "a" * 64,
+                      "content": "Sampling methods include stratified random sampling. Divide the population into strata and select a sample from each stratum.",
+                  }],
+              },
+          }
+          tutor_headers = {**engine_headers, "Content-Type": "application/json"}
+          tutor_data = json.dumps(tutor_payload).encode()
+          assert_http("Tutor requires authenticated learner context", "/api/v1/tutor/chat", 401,
+                      headers=tutor_headers, data=tutor_data, method="POST")
+          assert_http("Tutor reports unavailable provider after valid user context", "/api/v1/tutor/chat", 503,
+                      headers={**tutor_headers, "X-StatIQ-User-Key": "a" * 64},
+                      data=tutor_data, method="POST")
           PY
           docker stats --no-stream --format 'NextGen smoke memory sample: {{.MemUsage}}; CPU: {{.CPUPerc}}' statiq-nextgen-ci
 
