@@ -163,9 +163,9 @@ jobs:
               body = body.replace(engine_token, "[REDACTED]")
               if actual != expected:
                   raise AssertionError(
-                      f"{label}: {request.method} {path} expected HTTP {expected}, got HTTP {actual}; body={body[:512]!r}"
+                      f"{label}: {request.get_method()} {path} expected HTTP {expected}, got HTTP {actual}; body={body[:512]!r}"
                   )
-              print(f"PASS {label}: {request.method} {path} returned HTTP {actual}")
+              print(f"PASS {label}: {request.get_method()} {path} returned HTTP {actual}")
               return json.loads(body) if body and actual < 400 else None
 
           for _ in range(30):
