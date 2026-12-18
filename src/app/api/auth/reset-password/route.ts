@@ -29,7 +29,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return fail("INVALID_REQUEST", "Enter a valid email and password.", 400);
+    }
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const currentPassword = typeof body.currentPassword === "string" ? body.currentPassword : "";
     const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
@@ -40,8 +43,8 @@ export async function POST(request: Request) {
     if (!currentPassword || currentPassword.length > 256) {
       return fail("INVALID_REQUEST", "Enter a valid email and password.", 400);
     }
-    if (newPassword.length < 12 || newPassword.length > 128) {
-      return fail("INVALID_NEW_PASSWORD", "Choose a new password between 12 and 128 characters.", 400);
+    if (newPassword.length < 12 || Buffer.byteLength(newPassword, "utf8") > 72) {
+      return fail("INVALID_NEW_PASSWORD", "Choose a new password of at least 12 characters and at most 72 UTF-8 bytes.", 400);
     }
     if (newPassword === currentPassword) {
       return fail("INVALID_NEW_PASSWORD", "Choose a password different from your current password.", 400);
@@ -60,11 +63,16 @@ export async function POST(request: Request) {
     }
 
     const passwordHash = await hash(newPassword, 12);
-    await db.transaction(async (tx) => {
+    const changed = await db.transaction(async (tx) => {
+      // Serialize concurrent changes and recheck the verified credential before updating.
+      const [locked] = await tx.select({ passwordHash: users.passwordHash, status: users.status, isActive: users.isActive })
+        .from(users).where(eq(users.id, user.id)).limit(1).for("update");
+      if (!locked || locked.passwordHash !== user.passwordHash || !locked.isActive || locked.status !== "ACTIVE") return false;
       await tx.update(users).set({ passwordHash, updatedAt: new Date() }).where(eq(users.id, user.id));
-      // Expire every existing session so a password change takes effect at once.
       await tx.delete(sessions).where(eq(sessions.userId, user.id));
+      return true;
     });
+    if (!changed) return fail("CREDENTIALS_CHANGED", "Account credentials changed. Please try again.", 409);
 
     return NextResponse.json({
       success: true,

@@ -5,17 +5,23 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft, KeyRound, ShieldCheck } from "lucide-react";
 
 export default function ResetPasswordPage() {
-  const [email, setEmail] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [pending, setPending] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     setError("");
+    const fields = new FormData(event.currentTarget);
+    const email = String(fields.get("email") ?? "").trim().toLowerCase();
+    const currentPassword = String(fields.get("currentPassword") ?? "");
+    const newPassword = String(fields.get("newPassword") ?? "");
+    const confirmPassword = String(fields.get("confirmPassword") ?? "");
+    if (newPassword.length < 12 || new TextEncoder().encode(newPassword).length > 72) {
+      setError("Use at least 12 characters and at most 72 UTF-8 bytes.");
+      return;
+    }
     if (newPassword !== confirmPassword) {
       setError("The new passwords do not match.");
       return;
@@ -26,17 +32,15 @@ export default function ResetPasswordPage() {
       const response = await fetch("/api/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ email, currentPassword, newPassword }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
+      if (!response.ok || result.success !== true) {
         setError(result.error?.message ?? "Password reset could not be completed.");
         return;
       }
       setDone(true);
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
     } catch {
       setError("Could not reach the account service. Try again later.");
     } finally {
@@ -67,17 +71,17 @@ export default function ResetPasswordPage() {
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-4">
             <label className="block text-sm font-medium" htmlFor="reset-email">Account email</label>
-            <input id="reset-email" type="email" autoComplete="username" required maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-on-surface outline-none focus:ring-2 focus:ring-primary-container" />
+            <input id="reset-email" name="email" type="email" autoComplete="username" required maxLength={255} className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-on-surface outline-none focus:ring-2 focus:ring-primary-container" />
 
             <label className="block text-sm font-medium" htmlFor="current-password">Current password</label>
-            <input id="current-password" type="password" autoComplete="current-password" required maxLength={256} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-on-surface outline-none focus:ring-2 focus:ring-primary-container" />
+            <input id="current-password" name="currentPassword" type="password" autoComplete="current-password" required maxLength={256} className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-on-surface outline-none focus:ring-2 focus:ring-primary-container" />
 
             <label className="block text-sm font-medium" htmlFor="new-password">New password</label>
-            <input id="new-password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-on-surface outline-none focus:ring-2 focus:ring-primary-container" />
-            <p className="-mt-2 text-xs text-on-surface-variant">Use 12–128 characters and avoid reusing your current password.</p>
+            <input id="new-password" name="newPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={72} className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-on-surface outline-none focus:ring-2 focus:ring-primary-container" />
+            <p className="-mt-2 text-xs text-on-surface-variant">Use at least 12 characters and at most 72 UTF-8 bytes, and avoid reusing your current password.</p>
 
             <label className="block text-sm font-medium" htmlFor="confirm-password">Confirm new password</label>
-            <input id="confirm-password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-on-surface outline-none focus:ring-2 focus:ring-primary-container" />
+            <input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={72} className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-on-surface outline-none focus:ring-2 focus:ring-primary-container" />
 
             {error && <p role="alert" className="rounded-lg bg-error/10 p-3 text-sm text-error">{error}</p>}
             <button type="submit" disabled={pending} className="w-full rounded-lg bg-primary-container px-4 py-3 font-semibold text-on-primary-container disabled:cursor-not-allowed disabled:opacity-60">

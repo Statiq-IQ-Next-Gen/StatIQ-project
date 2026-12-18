@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { dashboardRedirect, postAuth, readLoginForm } from "@/lib/auth/form-client";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -32,11 +33,8 @@ export default function LoginPage() {
 }
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const registrationComplete = searchParams.get("registered") === "1";
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -44,29 +42,26 @@ function LoginForm() {
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (pending) return;
+    const fields = readLoginForm(new FormData(event.currentTarget as HTMLFormElement));
+    if (!fields.email || !fields.password) {
+      setError("Email and password are required.");
+      return;
+    }
     setPending(true);
     setError("");
-    try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await response.json().catch(() => ({}));
-      setPending(false);
-      if (!response.ok) {
-        const message =
-          typeof data.error === "string"
-            ? data.error
-            : data.error?.message ?? "Sign-in failed.";
-        setError(message);
+    const result = await postAuth("/api/auth/login", fields);
+    if (result.ok) {
+      const target = dashboardRedirect(result.redirect);
+      if (target) {
+        window.location.assign(target);
         return;
       }
-      window.location.href = (data.redirect ?? data.data?.redirect ?? "/learner") as string;
-    } catch {
-      setPending(false);
-      setError("Could not reach the sign-in service. Is the app running?");
+      setError("Sign-in could not be confirmed. Please try again.");
+    } else {
+      setError(result.message);
     }
+    setPending(false);
   }
 
   return (
@@ -186,8 +181,6 @@ function LoginForm() {
                 <Mail className="absolute left-4 w-4 h-4 text-on-surface-variant/50 z-10 pointer-events-none" />
                 <input
                   className="auth-input w-full pl-11 pr-4 py-3.5 rounded-xl bg-surface-container border border-white/10 text-on-surface placeholder:text-on-surface-variant/40 text-sm outline-none transition-all duration-200 focus:border-primary-container/60 focus:ring-2 focus:ring-primary-container/15 focus:bg-surface-container-high"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
                   onFocus={() => setFocusedField("email")}
                   onBlur={() => setFocusedField(null)}
                   type="email"
@@ -217,8 +210,6 @@ function LoginForm() {
                 <Lock className="absolute left-4 w-4 h-4 text-on-surface-variant/50 z-10 pointer-events-none" />
                 <input
                   className="auth-input w-full pl-11 pr-12 py-3.5 rounded-xl bg-surface-container border border-white/10 text-on-surface placeholder:text-on-surface-variant/40 text-sm outline-none transition-all duration-200 focus:border-primary-container/60 focus:ring-2 focus:ring-primary-container/15 focus:bg-surface-container-high"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
                   onFocus={() => setFocusedField("password")}
                   onBlur={() => setFocusedField(null)}
                   type={showPassword ? "text" : "password"}

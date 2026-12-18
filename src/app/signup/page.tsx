@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { dashboardRedirect, postAuth, readSignupForm } from "@/lib/auth/form-client";
 import {
   Mail,
   Lock,
@@ -47,48 +48,51 @@ export default function SignupPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (form.password !== form.confirmPassword) {
+    if (pending) return;
+    const fields = readSignupForm(new FormData(e.currentTarget as HTMLFormElement));
+    if (!fields.name || !fields.email) {
+      setError("Name and email are required.");
+      return;
+    }
+    if (fields.password !== fields.confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
-    if (form.password.length < 12 || new TextEncoder().encode(form.password).length > 72) {
+    if (fields.password.length < 12 || new TextEncoder().encode(fields.password).length > 72) {
       setError("Use a password of at least 12 characters and no more than 72 UTF-8 bytes.");
       return;
     }
     setPending(true);
     setError("");
-
-    try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          role: form.role,
-          password: form.password,
-        }),
-      });
-
-      const data = await response.json().catch(() => ({}));
+    const registered = await postAuth("/api/auth/register", {
+      name: fields.name,
+      email: fields.email,
+      role: "learner",
+      password: fields.password,
+    });
+    if (!registered.ok) {
+      setError(registered.message);
       setPending(false);
+      return;
+    }
 
-      if (!response.ok) {
-        setError(typeof data.error === "string" ? data.error : data.error?.message || "Registration failed.");
+    // Only after the database confirms registration, sign in with the same submitted
+    // credentials through the existing full password and session verification flow.
+    const signedIn = await postAuth("/api/auth/login", {
+      email: fields.email,
+      password: fields.password,
+    });
+    if (signedIn.ok) {
+      const target = dashboardRedirect(signedIn.redirect);
+      if (target === "/learner") {
+        window.location.assign(target);
         return;
       }
-
-      setSuccess(true);
-      
-      // Redirect after showing the success screen for a brief moment
-      setTimeout(() => {
-        window.location.href = data.redirect || "/login?registered=1";
-      }, 1500);
-
-    } catch (err) {
-      setPending(false);
-      setError("An unexpected error occurred. Please try again.");
     }
+
+    // Registration succeeded, but login did not. Never submit registration twice.
+    setSuccess(true);
+    setPending(false);
   }
 
   const selectedRole = ROLES.find((r) => r.value === form.role)!;
@@ -112,7 +116,7 @@ export default function SignupPage() {
           <div className="space-y-3">
             <h2 className="text-2xl font-bold text-on-surface font-display">Account Created!</h2>
             <p className="text-on-surface-variant text-sm leading-relaxed">
-              Your learner account has been linked to StatIQ Learning Academy. Sign in to finish your profile and explore available courses and assessments.
+              Your learner account was created successfully. Automatic sign-in could not be completed. Sign in with your registered email and password; there is no need to register again.
             </p>
           </div>
           <Link
@@ -259,10 +263,11 @@ export default function SignupPage() {
                 <User className="absolute left-4 w-4 h-4 text-on-surface-variant/50 z-10 pointer-events-none" />
                 <input
                   className="auth-input w-full pl-11 pr-4 py-3.5 rounded-xl bg-surface-container border border-white/10 text-on-surface placeholder:text-on-surface-variant/40 text-sm outline-none transition-all duration-200 focus:border-primary-container/60 focus:ring-2 focus:ring-primary-container/15 focus:bg-surface-container-high"
-                  value={form.name}
+                  defaultValue=""
                   onChange={(e) => update("name", e.target.value)}
                   onFocus={() => setFocusedField("name")}
                   onBlur={() => setFocusedField(null)}
+                  name="name"
                   type="text"
                   placeholder="Ananya Sharma"
                   autoComplete="name"
@@ -281,10 +286,11 @@ export default function SignupPage() {
                 <Mail className="absolute left-4 w-4 h-4 text-on-surface-variant/50 z-10 pointer-events-none" />
                 <input
                   className="auth-input w-full pl-11 pr-4 py-3.5 rounded-xl bg-surface-container border border-white/10 text-on-surface placeholder:text-on-surface-variant/40 text-sm outline-none transition-all duration-200 focus:border-primary-container/60 focus:ring-2 focus:ring-primary-container/15 focus:bg-surface-container-high"
-                  value={form.email}
+                  defaultValue=""
                   onChange={(e) => update("email", e.target.value)}
                   onFocus={() => setFocusedField("email")}
                   onBlur={() => setFocusedField(null)}
+                  name="email"
                   type="email"
                   placeholder="officer@nic.in"
                   autoComplete="email"
@@ -303,8 +309,9 @@ export default function SignupPage() {
                 <Lock className="absolute left-4 w-4 h-4 text-on-surface-variant/50 z-10 pointer-events-none" />
                 <input
                   className="auth-input w-full pl-11 pr-12 py-3.5 rounded-xl bg-surface-container border border-white/10 text-on-surface placeholder:text-on-surface-variant/40 text-sm outline-none transition-all duration-200 focus:border-primary-container/60 focus:ring-2 focus:ring-primary-container/15 focus:bg-surface-container-high"
-                  value={form.password}
+                  defaultValue=""
                   onChange={(e) => update("password", e.target.value)}
+                  name="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="At least 12 characters"
                   autoComplete="new-password"
@@ -356,8 +363,9 @@ export default function SignupPage() {
                 <Lock className="absolute left-4 w-4 h-4 text-on-surface-variant/50 z-10 pointer-events-none" />
                 <input
                   className="auth-input w-full pl-11 pr-12 py-3.5 rounded-xl bg-surface-container border border-white/10 text-on-surface placeholder:text-on-surface-variant/40 text-sm outline-none transition-all duration-200 focus:border-primary-container/60 focus:ring-2 focus:ring-primary-container/15 focus:bg-surface-container-high"
-                  value={form.confirmPassword}
+                  defaultValue=""
                   onChange={(e) => update("confirmPassword", e.target.value)}
+                  name="confirmPassword"
                   type={showConfirm ? "text" : "password"}
                   placeholder="Re-enter password"
                   autoComplete="new-password"

@@ -22,6 +22,8 @@ COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/Api/DATA_SOURCE_REGISTRY.csv ./Api/DATA_SOURCE_REGISTRY.csv
 COPY --from=build /app/next.config.ts ./next.config.ts
+COPY --from=build /app/scripts/reset-user-password.mjs ./scripts/reset-user-password.mjs
+COPY --from=build /app/src/db/mysql-tls.ts ./src/db/mysql-tls.ts
 RUN test -s /app/Api/DATA_SOURCE_REGISTRY.csv
 EXPOSE 3000
 CMD ["sh", "-c", "npm run start -- --hostname 0.0.0.0 --port ${PORT:-3000}"]

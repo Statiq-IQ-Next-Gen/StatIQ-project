@@ -42,9 +42,13 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json().catch(() => ({}));
-    const email = String(body.email ?? "").trim().toLowerCase();
-    const password = String(body.password ?? "");
+    const body: unknown = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return fail("MISSING_FIELDS", "Email and password are required.", 400);
+    }
+    const credentials = body as Record<string, unknown>;
+    const email = typeof credentials.email === "string" ? credentials.email.trim().toLowerCase() : "";
+    const password = typeof credentials.password === "string" ? credentials.password : "";
 
     if (!email || !password) {
       return fail("MISSING_FIELDS", "Email and password are required.", 400);
@@ -124,7 +128,7 @@ export async function POST(request: Request) {
               || user.email.split("@")[0];
             const landing = redirectForAuthenticatedUser(user.role as Role);
 
-            return issueSession(
+            return await issueSession(
               toSessionUser({
                 id: user.id,
                 email: user.email,
@@ -153,7 +157,7 @@ export async function POST(request: Request) {
       return fail("INVALID_CREDENTIALS", "Invalid email or password.", 401);
     }
 
-    return issueSession(
+    return await issueSession(
       toSessionUser({
         id: local.id,
         email: local.email,
