@@ -206,12 +206,12 @@ function LoginForm() {
                 <label className="block text-sm font-medium text-on-surface-variant font-label-caps text-label-caps">
                   Password
                 </label>
-                <button
-                  type="button"
+                <Link
+                  href="/reset-password"
                   className="text-xs text-primary-container hover:underline underline-offset-4 font-label-caps"
                 >
-                  Forgot password?
-                </button>
+                  Reset password
+                </Link>
               </div>
               <div className="relative flex items-center">
                 <Lock className="absolute left-4 w-4 h-4 text-on-surface-variant/50 z-10 pointer-events-none" />
